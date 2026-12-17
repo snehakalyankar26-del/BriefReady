@@ -195,6 +195,12 @@ function BriefReadyWorkspace() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-stone-900 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to workspace
+      </a>
       {/* Header & Stepper */}
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -241,7 +247,7 @@ function BriefReadyWorkspace() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {draft.stage === "paste" && (
           <StagePaste
             requestText={draft.requestText}

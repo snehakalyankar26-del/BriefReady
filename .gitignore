@@ -40,8 +40,9 @@ yarn-error.log*
 /blob-report/
 /playwright/.cache/
 
-# vercel
+# vercel / netlify
 .vercel
+.netlify
 
 # typescript
 *.tsbuildinfo

@@ -28,7 +28,6 @@ export function StagePaste({
   errorMessage,
 }: StagePasteProps) {
   const charCount = requestText.length;
-  const trimmedEmpty = requestText.trim().length === 0;
   const overLimit = charCount > MAX_INPUT_CHARS;
 
   return (
@@ -96,6 +95,19 @@ export function StagePaste({
           </div>
         </div>
 
+        {overLimit && !errorMessage && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-950"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+            <span>
+              Your request is {charCount.toLocaleString()} characters. Please trim it to{" "}
+              {MAX_INPUT_CHARS.toLocaleString()} characters or fewer before reviewing.
+            </span>
+          </div>
+        )}
+
         {errorMessage && (
           <div
             role="alert"
@@ -143,7 +155,7 @@ export function StagePaste({
           <button
             type="button"
             onClick={onAnalyze}
-            disabled={isAnalyzing || trimmedEmpty || overLimit}
+            disabled={isAnalyzing}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600 sm:w-auto"
           >
             {isAnalyzing ? (

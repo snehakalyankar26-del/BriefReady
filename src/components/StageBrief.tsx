@@ -187,7 +187,10 @@ export function StageBrief({
 
         {/* Checklist & Ask-First Ranked Questions */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+          <div
+            data-testid="deliverables-checklist"
+            className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs"
+          >
             <h3 className="text-sm font-semibold text-stone-900">
               Confirmed deliverables checklist ({deliverables.length})
             </h3>
