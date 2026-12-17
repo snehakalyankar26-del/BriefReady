@@ -386,7 +386,7 @@ function extractExplicitItems(
 
     // 3. Explicit page count or named pages
     const pageCountMatch =
-      /\b(\d+[-\s]page(?:\s+[a-z0-9\s-]+?)?(?:website|site|web\s+app)?(?:\s*\([^)]+\))?)/i.exec(
+      /\b(\d+[-\s]pages?(?:\s+[a-z0-9-]+){0,5}\s+(?:websites?|sites?|web\s+apps?|landing\s+pages?)(?:\s*\([^)]+\))?|\d+[-\s]pages?(?:\s*\([^)]+\))?)/i.exec(
         clause.text
       );
     if (pageCountMatch) {

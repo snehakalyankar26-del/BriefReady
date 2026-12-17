@@ -12,6 +12,7 @@ import {
 } from "@/lib/schema";
 import type { SampleRequest } from "@/lib/samples";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
+import { generateBriefMarkdown } from "@/lib/brief-template";
 import { StagePaste } from "./StagePaste";
 import { StageReview } from "./StageReview";
 import { StageBrief } from "./StageBrief";
@@ -148,6 +149,10 @@ function BriefReadyWorkspace() {
         engine: parsed.data.engine,
         fallbackReason: parsed.data.fallbackReason,
         notice: parsed.data.notice,
+        briefMarkdown: generateBriefMarkdown(
+          parsed.data.items,
+          parsed.data.projectType
+        ),
         briefEditedByUser: false,
       }));
     } catch {
@@ -160,9 +165,25 @@ function BriefReadyWorkspace() {
   }
 
   function handleUpdateItem(updated: Item) {
+    setDraft((prev) => {
+      const nextItems = prev.items.map((it) =>
+        it.id === updated.id ? updated : it
+      );
+      return {
+        ...prev,
+        items: nextItems,
+        briefMarkdown: prev.briefEditedByUser
+          ? prev.briefMarkdown
+          : generateBriefMarkdown(nextItems, prev.projectType),
+      };
+    });
+  }
+
+  function handleResetBriefFromItems() {
     setDraft((prev) => ({
       ...prev,
-      items: prev.items.map((it) => (it.id === updated.id ? updated : it)),
+      briefMarkdown: generateBriefMarkdown(prev.items, prev.projectType),
+      briefEditedByUser: false,
     }));
   }
 
@@ -256,6 +277,7 @@ function BriefReadyWorkspace() {
           <StageBrief
             items={draft.items}
             briefMarkdown={draft.briefMarkdown}
+            briefEditedByUser={draft.briefEditedByUser}
             onChangeBrief={(value) =>
               setDraft((prev) => ({
                 ...prev,
@@ -263,6 +285,7 @@ function BriefReadyWorkspace() {
                 briefEditedByUser: true,
               }))
             }
+            onResetBriefFromItems={handleResetBriefFromItems}
             checkedDeliverables={draft.checkedDeliverables}
             onToggleDeliverable={(id) =>
               setDraft((prev) => ({

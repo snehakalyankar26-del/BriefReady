@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, RotateCcw, FileText } from "lucide-react";
+import { Check, Copy, RotateCcw, FileText, RefreshCw } from "lucide-react";
 import type { Item } from "@/lib/schema";
+import { EditedByUserBadge } from "./StatusBadge";
 
 interface StageBriefProps {
   items: Item[];
   briefMarkdown: string;
+  briefEditedByUser: boolean;
   onChangeBrief: (value: string) => void;
+  onResetBriefFromItems: () => void;
   checkedDeliverables: Record<string, boolean>;
   onToggleDeliverable: (id: string) => void;
   onClearAll: () => void;
@@ -17,7 +20,9 @@ interface StageBriefProps {
 export function StageBrief({
   items,
   briefMarkdown,
+  briefEditedByUser,
   onChangeBrief,
+  onResetBriefFromItems,
   checkedDeliverables,
   onToggleDeliverable,
   onClearAll,
@@ -47,7 +52,7 @@ export function StageBrief({
       setCopiedType(kind);
       window.setTimeout(() => setCopiedType(null), 2000);
     } catch {
-      // Clipboard fallback ignored safely
+      // Clipboard API unavailable in restricted contexts
     }
   }
 
@@ -80,7 +85,7 @@ export function StageBrief({
             3. Editable project brief
           </h2>
           <p className="text-sm text-stone-600">
-            Built deterministically from verified items. Unresolved fields read &ldquo;To be confirmed&rdquo;.
+            Generated from a fixed template using verified quotes. Unresolved fields read &ldquo;To be confirmed&rdquo;.
           </p>
         </div>
 
@@ -137,15 +142,32 @@ export function StageBrief({
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Editable Markdown brief */}
         <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs lg:col-span-7">
-          <label
-            htmlFor="editable-brief-markdown"
-            className="block text-sm font-semibold text-stone-900"
-          >
-            Markdown brief (editable)
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="editable-brief-markdown"
+                className="text-sm font-semibold text-stone-900"
+              >
+                Markdown brief (editable)
+              </label>
+              {briefEditedByUser && <EditedByUserBadge />}
+            </div>
+
+            {briefEditedByUser && (
+              <button
+                type="button"
+                onClick={onResetBriefFromItems}
+                className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                <span>Sync from review</span>
+              </button>
+            )}
+          </div>
+
           <textarea
             id="editable-brief-markdown"
-            rows={18}
+            rows={20}
             value={briefMarkdown}
             onChange={(e) => onChangeBrief(e.target.value)}
             className="mt-2.5 w-full rounded-lg border border-stone-300 bg-stone-50/50 p-3.5 font-mono text-xs leading-relaxed text-stone-900 focus:border-blue-700 focus:bg-white sm:text-sm"
@@ -166,6 +188,12 @@ export function StageBrief({
               <ul className="mt-3 space-y-2">
                 {deliverables.map((item) => {
                   const checked = !!checkedDeliverables[item.id];
+                  const label =
+                    item.source === "user"
+                      ? item.text
+                      : item.quote
+                      ? `"${item.quote}"`
+                      : item.text;
                   return (
                     <li key={item.id}>
                       <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-stone-200 bg-stone-50/60 p-2.5 text-sm">
@@ -175,8 +203,17 @@ export function StageBrief({
                           onChange={() => onToggleDeliverable(item.id)}
                           className="mt-0.5 h-4 w-4 rounded border-stone-300 text-stone-900"
                         />
-                        <span className={checked ? "text-stone-500 line-through" : "text-stone-900"}>
-                          {item.text}
+                        <span className="flex-1 space-y-1">
+                          <span
+                            className={`block ${
+                              checked
+                                ? "text-stone-500 line-through"
+                                : "text-stone-900"
+                            }`}
+                          >
+                            {label}
+                          </span>
+                          {item.source === "user" && <EditedByUserBadge />}
                         </span>
                       </label>
                     </li>
