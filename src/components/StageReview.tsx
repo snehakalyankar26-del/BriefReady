@@ -5,6 +5,7 @@ import { ArrowRight, FileText, Info, ListChecks } from "lucide-react";
 import type { AnalysisEngine, Item, ItemStatus } from "@/lib/schema";
 import { StatusBadge } from "./StatusBadge";
 import { ItemCard } from "./ItemCard";
+import { SourceQuoteViewer } from "./SourceQuoteViewer";
 
 interface StageReviewProps {
   requestText: string;
@@ -46,6 +47,7 @@ export function StageReview({
   onGoToBrief,
 }: StageReviewProps) {
   const [mobileTab, setMobileTab] = useState<"items" | "source">("items");
+  const [activeItemId, setActiveItemId] = useState<string | null>(null);
 
   if (!requestText.trim()) {
     return (
@@ -68,11 +70,18 @@ export function StageReview({
     );
   }
 
+  const activeItem = items.find((i) => i.id === activeItemId) ?? null;
+
   const grouped: Record<ItemStatus, Item[]> = {
     confirmed: items.filter((item) => item.status === "confirmed"),
     unclear: items.filter((item) => item.status === "unclear"),
     missing: items.filter((item) => item.status === "missing"),
   };
+
+  function handleLocateInSource(item: Item) {
+    setActiveItemId(item.id);
+    setMobileTab("source");
+  }
 
   return (
     <section aria-labelledby="stage-review-heading" className="mx-auto max-w-6xl space-y-4">
@@ -82,7 +91,7 @@ export function StageReview({
             2. Review evidence &amp; gaps
           </h2>
           <p className="text-sm text-stone-600">
-            Every confirmed point is backed by an exact quote from the client&apos;s words.
+            Every confirmed point is backed by an exact quote. Hover or tap an item to lock onto its quote.
           </p>
         </div>
         <button
@@ -158,25 +167,17 @@ export function StageReview({
 
       {/* Desktop split / Mobile tabbed layout */}
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* Left: Original Request */}
+        {/* Left: Original Request with Evidence Lock */}
         <div
           className={`lg:col-span-5 ${
             mobileTab === "source" ? "block" : "hidden lg:block"
           }`}
         >
-          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs lg:sticky lg:top-6">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-2.5">
-              <h3 className="text-sm font-semibold text-stone-900">
-                Original client request
-              </h3>
-              <span className="text-xs text-stone-500">
-                {requestText.length.toLocaleString()} chars
-              </span>
-            </div>
-            <div className="mt-3 max-h-[65vh] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3.5 text-sm leading-relaxed text-stone-800">
-              {requestText}
-            </div>
-          </div>
+          <SourceQuoteViewer
+            requestText={requestText}
+            activeItem={activeItem}
+            onClearHighlight={() => setActiveItemId(null)}
+          />
         </div>
 
         {/* Right: Grouped Items */}
@@ -215,6 +216,9 @@ export function StageReview({
                         <ItemCard
                           key={item.id}
                           item={item}
+                          isHighlighted={item.id === activeItemId}
+                          onHighlight={(it) => setActiveItemId(it.id)}
+                          onLocateInSource={handleLocateInSource}
                           onUpdateItem={onUpdateItem}
                         />
                       ))}

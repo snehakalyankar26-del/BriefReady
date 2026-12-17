@@ -454,12 +454,12 @@ function extractExplicitItems(
         decisionKey: "features",
       });
     } else if (
-      /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer)\b/i.test(
+      /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer|blog|online\s+shop|e-?commerce|crm\s+integration|wearable\s+sync|social\s+sharing)\b/i.test(
         clause.text
       )
     ) {
       const concreteFeat =
-        /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer)\b/i.exec(
+        /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer|blog|online\s+shop|e-?commerce|crm\s+integration|wearable\s+sync|social\s+sharing)\b/i.exec(
           clause.text
         );
       if (concreteFeat) {

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, RotateCcw, FileText, RefreshCw } from "lucide-react";
+import { Check, Copy, RotateCcw, FileText, RefreshCw, ListOrdered } from "lucide-react";
 import type { Item } from "@/lib/schema";
+import { formatWhatsAppQuestions, rankAskFirstQuestions } from "@/lib/ask-first";
 import { EditedByUserBadge } from "./StatusBadge";
+import { ReplyLoopPanel } from "./ReplyLoopPanel";
 
 interface StageBriefProps {
   items: Item[];
@@ -13,6 +15,10 @@ interface StageBriefProps {
   onResetBriefFromItems: () => void;
   checkedDeliverables: Record<string, boolean>;
   onToggleDeliverable: (id: string) => void;
+  replyText: string;
+  onChangeReplyText: (value: string) => void;
+  rulesOnly: boolean;
+  onApplyReplyUpdates: (nextItems: Item[]) => void;
   onClearAll: () => void;
   onGoToPaste: () => void;
 }
@@ -25,6 +31,10 @@ export function StageBrief({
   onResetBriefFromItems,
   checkedDeliverables,
   onToggleDeliverable,
+  replyText,
+  onChangeReplyText,
+  rulesOnly,
+  onApplyReplyUpdates,
   onClearAll,
   onGoToPaste,
 }: StageBriefProps) {
@@ -35,15 +45,16 @@ export function StageBrief({
       item.status === "confirmed" &&
       (item.category === "deliverable" || item.category === "feature")
   );
-  const questionItems = items.filter(
+  const rankedQuestions = rankAskFirstQuestions(items, 5);
+  const rankedIds = new Set(rankedQuestions.map((q) => q.id));
+  const otherQuestionItems = items.filter(
     (item) =>
       (item.status === "unclear" || item.status === "missing") &&
-      item.question.trim().length > 0
+      item.question.trim().length > 0 &&
+      !rankedIds.has(item.id)
   );
 
-  const questionsText = questionItems
-    .map((item, idx) => `${idx + 1}. ${item.question}`)
-    .join("\n");
+  const questionsText = formatWhatsAppQuestions(rankedQuestions);
 
   async function handleCopy(kind: "brief" | "questions", text: string) {
     if (!text.trim()) return;
@@ -52,7 +63,7 @@ export function StageBrief({
       setCopiedType(kind);
       window.setTimeout(() => setCopiedType(null), 2000);
     } catch {
-      // Clipboard API unavailable in restricted contexts
+      // Clipboard API unavailable
     }
   }
 
@@ -78,7 +89,7 @@ export function StageBrief({
   }
 
   return (
-    <section aria-labelledby="stage-brief-heading" className="mx-auto max-w-6xl space-y-5">
+    <section aria-labelledby="stage-brief-heading" className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="stage-brief-heading" className="text-lg font-semibold text-stone-900">
@@ -174,7 +185,7 @@ export function StageBrief({
           />
         </div>
 
-        {/* Checklist & Questions */}
+        {/* Checklist & Ask-First Ranked Questions */}
         <div className="space-y-5 lg:col-span-5">
           <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
             <h3 className="text-sm font-semibold text-stone-900">
@@ -223,24 +234,76 @@ export function StageBrief({
             )}
           </div>
 
+          {/* Ask-First Ranking */}
           <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
-            <h3 className="text-sm font-semibold text-stone-900">
-              Questions for the client ({questionItems.length})
-            </h3>
-            {questionItems.length === 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-900">
+                <ListOrdered className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                <span>Ask-First Ranking (Top {rankedQuestions.length})</span>
+              </h3>
+              <span className="text-[11px] font-medium text-stone-500">
+                WhatsApp-ready
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-stone-600">
+              Ordered by impact: Scope → Deadline → Responsibility &amp; Budget → Style.
+            </p>
+
+            {rankedQuestions.length === 0 ? (
               <p className="mt-2 text-xs text-stone-500">
                 No open questions remaining.
               </p>
             ) : (
-              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-800">
-                {questionItems.map((item) => (
-                  <li key={item.id}>{item.question}</li>
+              <ol className="mt-3 space-y-2.5">
+                {rankedQuestions.map((q) => (
+                  <li
+                    key={q.id}
+                    className="rounded-lg border border-stone-200 bg-stone-50/70 p-2.5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 text-[11px] font-bold text-white">
+                        {q.rank}
+                      </span>
+                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900 border border-blue-200">
+                        {q.tier}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm font-medium text-stone-900">
+                      {q.question}
+                    </p>
+                    <p className="mt-1 text-xs text-stone-600">
+                      Why it matters: {q.whyItMatters}
+                    </p>
+                  </li>
                 ))}
               </ol>
+            )}
+
+            {otherQuestionItems.length > 0 && (
+              <details className="mt-3 border-t border-stone-200 pt-2.5">
+                <summary className="cursor-pointer text-xs font-medium text-stone-700 hover:text-stone-900">
+                  +{otherQuestionItems.length} lower-priority question
+                  {otherQuestionItems.length === 1 ? "" : "s"}
+                </summary>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs text-stone-700">
+                  {otherQuestionItems.map((item) => (
+                    <li key={item.id}>{item.question}</li>
+                  ))}
+                </ol>
+              </details>
             )}
           </div>
         </div>
       </div>
+
+      {/* Reply Loop */}
+      <ReplyLoopPanel
+        replyText={replyText}
+        onChangeReplyText={onChangeReplyText}
+        rulesOnly={rulesOnly}
+        existingItems={items}
+        onApplyUpdates={(nextItems) => onApplyReplyUpdates(nextItems)}
+      />
     </section>
   );
 }

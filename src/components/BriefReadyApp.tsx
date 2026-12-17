@@ -296,6 +296,20 @@ function BriefReadyWorkspace() {
                 },
               }))
             }
+            replyText={draft.replyText}
+            onChangeReplyText={(value) =>
+              setDraft((prev) => ({ ...prev, replyText: value }))
+            }
+            rulesOnly={draft.rulesOnly}
+            onApplyReplyUpdates={(nextItems) =>
+              setDraft((prev) => ({
+                ...prev,
+                items: nextItems,
+                briefMarkdown: prev.briefEditedByUser
+                  ? prev.briefMarkdown
+                  : generateBriefMarkdown(nextItems, prev.projectType),
+              }))
+            }
             onClearAll={handleClearAll}
             onGoToPaste={() =>
               setDraft((prev) => ({ ...prev, stage: "paste" }))

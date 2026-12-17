@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Pencil, X } from "lucide-react";
+import { Check, Crosshair, Pencil, X } from "lucide-react";
 import type { Item, ItemStatus } from "@/lib/schema";
 import {
   EditedByUserBadge,
@@ -13,6 +13,7 @@ interface ItemCardProps {
   item: Item;
   isHighlighted?: boolean;
   onHighlight?: (item: Item) => void;
+  onLocateInSource?: (item: Item) => void;
   onUpdateItem: (updated: Item) => void;
 }
 
@@ -20,6 +21,7 @@ export function ItemCard({
   item,
   isHighlighted = false,
   onHighlight,
+  onLocateInSource,
   onUpdateItem,
 }: ItemCardProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -87,18 +89,34 @@ export function ItemCard({
         </div>
 
         {!isEditing && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              startEdit();
-            }}
-            aria-label={`Edit item: ${item.text}`}
-            className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100"
-          >
-            <Pencil className="h-3 w-3" aria-hidden="true" />
-            <span>Edit</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            {hasQuote && onLocateInSource && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLocateInSource(item);
+                }}
+                aria-label={`Locate quote for: ${item.text}`}
+                className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-900 hover:bg-blue-100"
+              >
+                <Crosshair className="h-3 w-3" aria-hidden="true" />
+                <span>Locate</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                startEdit();
+              }}
+              aria-label={`Edit item: ${item.text}`}
+              className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100"
+            >
+              <Pencil className="h-3 w-3" aria-hidden="true" />
+              <span>Edit</span>
+            </button>
+          </div>
         )}
       </div>
 
