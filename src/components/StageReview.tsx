@@ -3,11 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, FileText, Info, ListChecks } from "lucide-react";
 import type { AnalysisEngine, Item, ItemStatus } from "@/lib/schema";
-import {
-  EditedByUserBadge,
-  NeedsCheckBadge,
-  StatusBadge,
-} from "./StatusBadge";
+import { StatusBadge } from "./StatusBadge";
+import { ItemCard } from "./ItemCard";
 
 interface StageReviewProps {
   requestText: string;
@@ -15,6 +12,7 @@ interface StageReviewProps {
   engine: AnalysisEngine | null;
   fallbackReason: string | null;
   notice: string | null;
+  onUpdateItem: (updated: Item) => void;
   onGoToPaste: () => void;
   onGoToBrief: () => void;
 }
@@ -43,6 +41,7 @@ export function StageReview({
   engine,
   fallbackReason,
   notice,
+  onUpdateItem,
   onGoToPaste,
   onGoToBrief,
 }: StageReviewProps) {
@@ -104,7 +103,9 @@ export function StageReview({
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
           <div>
             <strong className="font-semibold">Rules-only review</strong>
-            {fallbackReason ? ` — ${fallbackReason}` : " — Running deterministic rule checks without AI."}
+            {fallbackReason
+              ? ` — ${fallbackReason}`
+              : " — Running deterministic rule checks without AI."}
           </div>
         </div>
       )}
@@ -186,7 +187,7 @@ export function StageReview({
         >
           {items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600">
-              No extracted items yet. Click &ldquo;Review request&rdquo; on the Paste step once analysis is enabled.
+              No extracted items yet. Return to Paste and click &ldquo;Review request&rdquo;.
             </div>
           ) : (
             GROUP_ORDER.map(({ status, title, emptyCopy }) => {
@@ -211,30 +212,11 @@ export function StageReview({
                   ) : (
                     <ul className="mt-3 space-y-2.5">
                       {groupItems.map((item) => (
-                        <li
+                        <ItemCard
                           key={item.id}
-                          className="rounded-lg border border-stone-200 bg-stone-50/60 p-3"
-                        >
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <StatusBadge status={item.status} compact />
-                            <span className="rounded-md bg-stone-200/70 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-stone-700">
-                              {item.category}
-                            </span>
-                            {item.needsCheck && <NeedsCheckBadge />}
-                            {item.source === "user" && <EditedByUserBadge />}
-                          </div>
-                          <p className="mt-2 text-sm font-medium text-stone-900">
-                            {item.text}
-                          </p>
-                          {item.quote && (
-                            <blockquote className="mt-2 border-l-2 border-stone-300 pl-2.5 text-xs italic text-stone-700">
-                              &ldquo;{item.quote}&rdquo;
-                            </blockquote>
-                          )}
-                          {item.reason && (
-                            <p className="mt-1.5 text-xs text-stone-600">{item.reason}</p>
-                          )}
-                        </li>
+                          item={item}
+                          onUpdateItem={onUpdateItem}
+                        />
                       ))}
                     </ul>
                   )}

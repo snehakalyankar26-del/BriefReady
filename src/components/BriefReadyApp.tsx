@@ -3,9 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { FileCheck2 } from "lucide-react";
 import {
+  AnalyzeResponseSchema,
   EMPTY_DRAFT_STATE,
   MAX_INPUT_CHARS,
   type DraftState,
+  type Item,
   type Stage,
 } from "@/lib/schema";
 import type { SampleRequest } from "@/lib/samples";
@@ -93,7 +95,7 @@ function BriefReadyWorkspace() {
     }));
   }
 
-  function handleAnalyze() {
+  async function handleAnalyze() {
     const trimmed = draft.requestText.trim();
     if (!trimmed) {
       setErrorMessage("Please paste a client message or pick a sample request first.");
@@ -108,16 +110,60 @@ function BriefReadyWorkspace() {
 
     setErrorMessage(null);
     setIsAnalyzing(true);
-    // Phase 1 shell: transitions to Review stage with source text loaded.
-    // Phase 2 & 3 will wire the deterministic rule engine and /api/analyze route.
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: draft.requestText,
+          rulesOnly: draft.rulesOnly,
+          mode: "request",
+        }),
+      });
+
+      const json: unknown = await res.json();
+      if (!res.ok) {
+        const msg =
+          typeof json === "object" &&
+          json !== null &&
+          "error" in json &&
+          typeof (json as { error: unknown }).error === "string"
+            ? (json as { error: string }).error
+            : "Could not review the request. Please try again.";
+        setErrorMessage(msg);
+        return;
+      }
+
+      const parsed = AnalyzeResponseSchema.safeParse(json);
+      if (!parsed.success) {
+        setErrorMessage("Received an unexpected review response from the server.");
+        return;
+      }
+
+      setDraft((prev) => ({
+        ...prev,
+        stage: "review",
+        items: parsed.data.items,
+        projectType: parsed.data.projectType,
+        engine: parsed.data.engine,
+        fallbackReason: parsed.data.fallbackReason,
+        notice: parsed.data.notice,
+        briefEditedByUser: false,
+      }));
+    } catch {
+      setErrorMessage(
+        "Network error while contacting the review service. You can switch on 'Rules only' or retry."
+      );
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }
+
+  function handleUpdateItem(updated: Item) {
     setDraft((prev) => ({
       ...prev,
-      stage: "review",
-      engine: prev.rulesOnly ? "rules" : null,
-      notice:
-        "Phase 1 layout preview — rule engine and AI verification will run here starting in Phase 2–3.",
+      items: prev.items.map((it) => (it.id === updated.id ? updated : it)),
     }));
-    setIsAnalyzing(false);
   }
 
   function handleClearAll() {
@@ -196,6 +242,7 @@ function BriefReadyWorkspace() {
             engine={draft.engine}
             fallbackReason={draft.fallbackReason}
             notice={draft.notice}
+            onUpdateItem={handleUpdateItem}
             onGoToPaste={() =>
               setDraft((prev) => ({ ...prev, stage: "paste" }))
             }
