@@ -1,5 +1,8 @@
 # BriefReady
 
+**Live Demo:** https://briefready-review-app.netlify.app  
+**Repository:** https://github.com/snehakalyankar26-del/BriefReady
+
 **BriefReady** turns messy client messages into an editable, quote-verified project brief. Built for freelancers and small teams, it separates **Confirmed** requirements (backed by exact client quotes) from **Unclear** wording and **Missing** decisions — so assumptions are never presented as facts.
 
 ---
