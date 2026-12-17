@@ -1,0 +1,209 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Copy, RotateCcw, FileText } from "lucide-react";
+import type { Item } from "@/lib/schema";
+
+interface StageBriefProps {
+  items: Item[];
+  briefMarkdown: string;
+  onChangeBrief: (value: string) => void;
+  checkedDeliverables: Record<string, boolean>;
+  onToggleDeliverable: (id: string) => void;
+  onClearAll: () => void;
+  onGoToPaste: () => void;
+}
+
+export function StageBrief({
+  items,
+  briefMarkdown,
+  onChangeBrief,
+  checkedDeliverables,
+  onToggleDeliverable,
+  onClearAll,
+  onGoToPaste,
+}: StageBriefProps) {
+  const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(null);
+
+  const deliverables = items.filter(
+    (item) =>
+      item.status === "confirmed" &&
+      (item.category === "deliverable" || item.category === "feature")
+  );
+  const questionItems = items.filter(
+    (item) =>
+      (item.status === "unclear" || item.status === "missing") &&
+      item.question.trim().length > 0
+  );
+
+  const questionsText = questionItems
+    .map((item, idx) => `${idx + 1}. ${item.question}`)
+    .join("\n");
+
+  async function handleCopy(kind: "brief" | "questions", text: string) {
+    if (!text.trim()) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedType(kind);
+      window.setTimeout(() => setCopiedType(null), 2000);
+    } catch {
+      // Clipboard fallback ignored safely
+    }
+  }
+
+  if (items.length === 0 && !briefMarkdown.trim()) {
+    return (
+      <section className="mx-auto max-w-3xl rounded-xl border border-stone-200 bg-white p-6 text-center shadow-xs">
+        <FileText className="mx-auto h-8 w-8 text-stone-400" aria-hidden="true" />
+        <h2 className="mt-3 text-base font-semibold text-stone-900">
+          Your draft brief is empty
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Paste and review a client request first to generate an editable brief, checklist, and client questions.
+        </p>
+        <button
+          type="button"
+          onClick={onGoToPaste}
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
+        >
+          Go to Paste
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="stage-brief-heading" className="mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="stage-brief-heading" className="text-lg font-semibold text-stone-900">
+            3. Editable project brief
+          </h2>
+          <p className="text-sm text-stone-600">
+            Built deterministically from verified items. Unresolved fields read &ldquo;To be confirmed&rdquo;.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => handleCopy("brief", briefMarkdown)}
+            disabled={!briefMarkdown.trim()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:bg-stone-300 disabled:text-stone-600"
+          >
+            {copiedType === "brief" ? (
+              <>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copied brief</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy brief</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleCopy("questions", questionsText)}
+            disabled={!questionsText.trim()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50 disabled:opacity-50"
+          >
+            {copiedType === "questions" ? (
+              <>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copied questions</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy questions</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClearAll}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Clear all</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        {/* Editable Markdown brief */}
+        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs lg:col-span-7">
+          <label
+            htmlFor="editable-brief-markdown"
+            className="block text-sm font-semibold text-stone-900"
+          >
+            Markdown brief (editable)
+          </label>
+          <textarea
+            id="editable-brief-markdown"
+            rows={18}
+            value={briefMarkdown}
+            onChange={(e) => onChangeBrief(e.target.value)}
+            className="mt-2.5 w-full rounded-lg border border-stone-300 bg-stone-50/50 p-3.5 font-mono text-xs leading-relaxed text-stone-900 focus:border-blue-700 focus:bg-white sm:text-sm"
+          />
+        </div>
+
+        {/* Checklist & Questions */}
+        <div className="space-y-5 lg:col-span-5">
+          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+            <h3 className="text-sm font-semibold text-stone-900">
+              Confirmed deliverables checklist ({deliverables.length})
+            </h3>
+            {deliverables.length === 0 ? (
+              <p className="mt-2 text-xs text-stone-500">
+                No confirmed deliverables yet. Unclear or excluded items stay off this checklist.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {deliverables.map((item) => {
+                  const checked = !!checkedDeliverables[item.id];
+                  return (
+                    <li key={item.id}>
+                      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-stone-200 bg-stone-50/60 p-2.5 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => onToggleDeliverable(item.id)}
+                          className="mt-0.5 h-4 w-4 rounded border-stone-300 text-stone-900"
+                        />
+                        <span className={checked ? "text-stone-500 line-through" : "text-stone-900"}>
+                          {item.text}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+            <h3 className="text-sm font-semibold text-stone-900">
+              Questions for the client ({questionItems.length})
+            </h3>
+            {questionItems.length === 0 ? (
+              <p className="mt-2 text-xs text-stone-500">
+                No open questions remaining.
+              </p>
+            ) : (
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-800">
+                {questionItems.map((item) => (
+                  <li key={item.id}>{item.question}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
