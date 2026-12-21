@@ -210,6 +210,12 @@ test.describe("BriefReady End-to-End", () => {
       /Approved by client/i
     );
     await expect(page.getByText(/gluten-free menu note/i)).toBeVisible();
+
+    // Export approved PDF
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: /Export approved PDF/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^briefready-approved-brief-v\d+\.pdf$/);
   });
 
   test("logs change requests, accepts into a new version, rejects another, and restores an earlier version", async ({
