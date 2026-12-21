@@ -1,22 +1,69 @@
 "use client";
 
-import { CheckCircle2, FileText, MessageSquare } from "lucide-react";
-import type { Item } from "@/lib/schema";
-import { StatusBadge, EditedByUserBadge } from "./StatusBadge";
+import { useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  ExternalLink,
+  FileText,
+  Link2,
+  Loader2,
+  MessageSquare,
+  RefreshCw,
+} from "lucide-react";
+import type { ApprovalRecord, ApprovalStatus, Item } from "@/lib/schema";
+import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
 
 interface StageApprovalProps {
   items: Item[];
   briefMarkdown: string;
+  approvalId: string | null;
+  approvalRecord: ApprovalRecord | null;
+  isPublishingApproval: boolean;
+  isRefreshingApproval: boolean;
+  approvalError: string | null;
+  onCreateOrUpdateApprovalLink: () => void;
+  onRefreshApprovalStatus: () => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
 }
 
+const APPROVAL_BADGE: Record<
+  ApprovalStatus,
+  { label: string; className: string }
+> = {
+  pending: {
+    label: "Pending client review",
+    className: "border-amber-300 bg-amber-50 text-amber-950",
+  },
+  approved: {
+    label: "Approved by client",
+    className: "border-emerald-300 bg-emerald-50 text-emerald-950",
+  },
+  changes_requested: {
+    label: "Changes requested",
+    className: "border-rose-300 bg-rose-50 text-rose-950",
+  },
+};
+
 export function StageApproval({
   items,
   briefMarkdown,
+  approvalId,
+  approvalRecord,
+  isPublishingApproval,
+  isRefreshingApproval,
+  approvalError,
+  onCreateOrUpdateApprovalLink,
+  onRefreshApprovalStatus,
   onGoToPaste,
   onGoToBudgetTimeline,
 }: StageApprovalProps) {
+  const [copiedLink, setCopiedLink] = useState(false);
+
   if (items.length === 0 && !briefMarkdown.trim()) {
     return (
       <section className="mx-auto max-w-3xl rounded-xl border border-stone-200 bg-white p-6 text-center shadow-xs">
@@ -25,7 +72,7 @@ export function StageApproval({
           Nothing ready for client approval yet
         </h2>
         <p className="mt-1 text-sm text-stone-600">
-          Paste client messages and review requirements before preparing an approval record.
+          Paste client messages and review requirements before sharing an approval link.
         </p>
         <button
           type="button"
@@ -42,6 +89,23 @@ export function StageApproval({
   const assumedCount = items.filter((i) => i.status === "assumed").length;
   const missingCount = items.filter((i) => i.status === "missing").length;
 
+  const sharePath = approvalId ? `/approve/${approvalId}` : null;
+  const fullShareUrl =
+    sharePath && typeof window !== "undefined"
+      ? `${window.location.origin}${sharePath}`
+      : sharePath ?? "";
+
+  async function handleCopyLink() {
+    if (!fullShareUrl) return;
+    try {
+      await navigator.clipboard.writeText(fullShareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  }
+
   return (
     <section
       aria-labelledby="stage-approval-heading"
@@ -53,7 +117,7 @@ export function StageApproval({
             4. Client approval record
           </h2>
           <p className="text-sm text-stone-600">
-            Review the summary of confirmed requirements, open gaps, and source evidence before sharing with the client.
+            Share an approval link with your client to collect comments and written sign-off.
           </p>
         </div>
 
@@ -64,6 +128,172 @@ export function StageApproval({
         >
           Back to Budget and timeline
         </button>
+      </div>
+
+      {/* Shareable Client Approval Link Box */}
+      <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+              <Link2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
+              <span>Shareable client approval link</span>
+            </h3>
+            <p className="mt-0.5 text-xs text-stone-600">
+              Clients can open this link, comment on specific requirements, and click Approve or Request changes.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onCreateOrUpdateApprovalLink}
+            disabled={isPublishingApproval}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:bg-stone-300"
+          >
+            {isPublishingApproval ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>Saving link...</span>
+              </>
+            ) : (
+              <span>
+                {approvalId ? "Update shared brief" : "Create shareable approval link"}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {approvalError && (
+          <div
+            role="alert"
+            className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-950"
+          >
+            <span className="flex items-center gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />
+              {approvalError}
+            </span>
+            <button
+              type="button"
+              onClick={onCreateOrUpdateApprovalLink}
+              className="rounded border border-rose-400 bg-white px-2.5 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {sharePath && (
+          <div className="mt-4 space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <code
+                data-testid="shareable-approval-url"
+                className="break-all rounded bg-white px-2.5 py-1.5 text-xs text-stone-800 border border-stone-200"
+              >
+                {fullShareUrl}
+              </code>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100"
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copied link</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copy link</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={sharePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                >
+                  <span>Open client view</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={onRefreshApprovalStatus}
+                  disabled={isRefreshingApproval}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${isRefreshingApproval ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>Refresh feedback</span>
+                </button>
+              </div>
+            </div>
+
+            {approvalRecord && (
+              <div className="border-t border-stone-200 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    data-testid="approval-record-status"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      APPROVAL_BADGE[approvalRecord.status].className
+                    }`}
+                  >
+                    {approvalRecord.status === "approved" ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{APPROVAL_BADGE[approvalRecord.status].label}</span>
+                  </span>
+
+                  {approvalRecord.clientName && (
+                    <span className="text-xs text-stone-600">
+                      Reviewer: <strong>{approvalRecord.clientName}</strong>
+                    </span>
+                  )}
+                </div>
+
+                {approvalRecord.comments.length > 0 ? (
+                  <ul className="mt-3 space-y-2">
+                    {approvalRecord.comments.map((cmt) => {
+                      const target = cmt.itemId
+                        ? items.find((i) => i.id === cmt.itemId)
+                        : null;
+                      return (
+                        <li
+                          key={cmt.id}
+                          className="rounded-md border border-stone-200 bg-white p-2.5 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-stone-900">
+                              {cmt.authorName} ({cmt.authorRole})
+                            </span>
+                            <span className="text-[11px] text-stone-500">
+                              {new Date(cmt.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                          {target && (
+                            <p className="mt-1 text-[11px] text-stone-600">
+                              Re: {target.text}
+                            </p>
+                          )}
+                          <p className="mt-1 text-sm text-stone-800">{cmt.text}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-stone-500">
+                    No client comments recorded yet.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Summary Counts */}
@@ -108,7 +338,7 @@ export function StageApproval({
           </h3>
         </div>
 
-        <pre className="mt-3 max-h-[360px] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3.5 font-mono text-xs leading-relaxed text-stone-800">
+        <pre className="mt-3 max-h-[340px] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3.5 font-mono text-xs leading-relaxed text-stone-800">
           {briefMarkdown}
         </pre>
 
@@ -128,7 +358,7 @@ export function StageApproval({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={item.status} compact />
                     {item.messageLabel && item.source !== "user" && (
-                      <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-600 border border-stone-200">
+                      <span className="inline-flex items-center gap-1 rounded border border-stone-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-600">
                         <MessageSquare className="h-3 w-3" aria-hidden="true" />
                         {item.messageLabel}
                       </span>

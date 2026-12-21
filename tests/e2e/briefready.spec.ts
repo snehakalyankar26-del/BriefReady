@@ -170,6 +170,48 @@ test.describe("BriefReady End-to-End", () => {
     await expect(page.getByText("Contradiction").first()).toBeVisible();
   });
 
+  test("creates a shareable client approval link, records client comments and approval", async ({
+    page,
+    context,
+  }) => {
+    await page.getByRole("button", { name: /Try a sample project/i }).click();
+    await page.locator("main").getByRole("button", { name: /Review requirements/i }).click();
+    await page.locator("main").getByRole("button", { name: /Budget and timeline/i }).click();
+    await page.locator("main").getByRole("button", { name: /Client approval/i }).click();
+
+    await page
+      .getByRole("button", { name: /Create shareable approval link/i })
+      .click();
+    const urlCode = page.getByTestId("shareable-approval-url");
+    await expect(urlCode).toBeVisible();
+    const shareUrl = (await urlCode.innerText()).trim();
+
+    const clientPage = await context.newPage();
+    await clientPage.goto(shareUrl);
+    await expect(
+      clientPage.getByRole("heading", { name: /Project brief/i })
+    ).toBeVisible();
+
+    await clientPage.locator("#client-approval-name").fill("Priya Sharma");
+    await clientPage
+      .locator("#client-approval-comment")
+      .fill("Approved! Please include gluten-free menu note.");
+    await clientPage.getByRole("button", { name: /Approve brief/i }).click();
+
+    await expect(clientPage.getByTestId("client-approval-status")).toContainText(
+      /Approved by client/i
+    );
+    await expect(clientPage.getByText(/gluten-free menu note/i)).toBeVisible();
+    await clientPage.close();
+
+    // Refresh feedback back in freelancer workspace
+    await page.getByRole("button", { name: /Refresh feedback/i }).click();
+    await expect(page.getByTestId("approval-record-status")).toContainText(
+      /Approved by client/i
+    );
+    await expect(page.getByText(/gluten-free menu note/i)).toBeVisible();
+  });
+
   test("End-to-end: paste, edit, copy, refresh persists draft", async ({
     page,
     context,

@@ -120,6 +120,66 @@ export const StageSchema = z.enum([
 ]);
 export type Stage = z.infer<typeof StageSchema>;
 
+export const ApprovalStatusSchema = z.enum([
+  "pending",
+  "approved",
+  "changes_requested",
+]);
+export type ApprovalStatus = z.infer<typeof ApprovalStatusSchema>;
+
+export const ApprovalCommentSchema = z.object({
+  id: z.string().min(1),
+  authorName: z.string().trim().min(1).max(80),
+  authorRole: z.enum(["client", "freelancer"]),
+  itemId: z.string().nullable().optional().default(null),
+  text: z.string().trim().min(1).max(1000),
+  createdAt: z.string().min(1),
+});
+export type ApprovalComment = z.infer<typeof ApprovalCommentSchema>;
+
+export const ApprovalRecordSchema = z.object({
+  id: z.string().regex(/^[a-zA-Z0-9_-]{6,40}$/),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+  status: ApprovalStatusSchema,
+  clientName: z.string().max(80).default(""),
+  projectType: ProjectTypeSchema,
+  briefMarkdown: z.string().max(30000),
+  items: z.array(ItemSchema),
+  comments: z.array(ApprovalCommentSchema),
+  versionNumber: z.number().int().positive().default(1),
+});
+export type ApprovalRecord = z.infer<typeof ApprovalRecordSchema>;
+
+export const CreateApprovalRequestSchema = z.object({
+  existingId: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{6,40}$/)
+    .nullable()
+    .optional(),
+  projectType: ProjectTypeSchema,
+  briefMarkdown: z.string().trim().min(1).max(30000),
+  items: z.array(ItemSchema).min(1),
+  versionNumber: z.number().int().positive().optional().default(1),
+});
+
+export const SubmitApprovalActionSchema = z
+  .object({
+    authorName: z.string().trim().min(1, "Please enter your name.").max(80),
+    authorRole: z.enum(["client", "freelancer"]).optional().default("client"),
+    commentText: z.string().trim().max(1000).optional().default(""),
+    itemId: z.string().nullable().optional().default(null),
+    decision: z.enum(["approved", "changes_requested"]).optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (!val.decision && val.commentText.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Please write a comment or select an approval decision.",
+      });
+    }
+  });
+
 export const DraftStateSchema = z.object({
   version: z.literal(2),
   stage: StageSchema,
@@ -134,6 +194,8 @@ export const DraftStateSchema = z.object({
   briefEditedByUser: z.boolean(),
   checkedDeliverables: z.record(z.string(), z.boolean()),
   replyText: z.string().max(MAX_INPUT_CHARS),
+  approvalId: z.string().nullable().optional().default(null),
+  approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -162,4 +224,6 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   briefEditedByUser: false,
   checkedDeliverables: {},
   replyText: "",
+  approvalId: null,
+  approvalRecord: null,
 };

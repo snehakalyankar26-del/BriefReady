@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronRight, FileCheck2 } from "lucide-react";
 import {
   AnalyzeResponseSchema,
+  ApprovalRecordSchema,
   createDefaultMessages,
   EMPTY_DRAFT_STATE,
   MAX_INPUT_CHARS,
@@ -75,6 +76,9 @@ function BriefReadyWorkspace() {
   const [draft, setDraft] = useState<DraftState>(() => loadDraft());
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isPublishingApproval, setIsPublishingApproval] = useState(false);
+  const [isRefreshingApproval, setIsRefreshingApproval] = useState(false);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
 
   useEffect(() => {
     saveDraft(draft);
@@ -245,7 +249,90 @@ function BriefReadyWorkspace() {
   function handleClearAll() {
     clearDraft();
     setErrorMessage(null);
+    setApprovalError(null);
     setDraft(EMPTY_DRAFT_STATE);
+  }
+
+  async function handleCreateOrUpdateApprovalLink() {
+    setApprovalError(null);
+    setIsPublishingApproval(true);
+    try {
+      const res = await fetch("/api/approvals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          existingId: draft.approvalId ?? null,
+          projectType: draft.projectType,
+          briefMarkdown: draft.briefMarkdown,
+          items: draft.items,
+          versionNumber: 1,
+        }),
+      });
+      const json: unknown = await res.json();
+      if (!res.ok) {
+        const msg =
+          typeof json === "object" &&
+          json !== null &&
+          "error" in json &&
+          typeof (json as { error: unknown }).error === "string"
+            ? (json as { error: string }).error
+            : "Could not create shareable approval link.";
+        setApprovalError(msg);
+        return;
+      }
+
+      const parsed = ApprovalRecordSchema.safeParse(
+        typeof json === "object" && json !== null && "record" in json
+          ? (json as { record: unknown }).record
+          : null
+      );
+      if (!parsed.success) {
+        setApprovalError("Unexpected approval link response.");
+        return;
+      }
+
+      setDraft((prev) => ({
+        ...prev,
+        approvalId: parsed.data.id,
+        approvalRecord: parsed.data,
+      }));
+    } catch {
+      setApprovalError("Network error while creating shareable link.");
+    } finally {
+      setIsPublishingApproval(false);
+    }
+  }
+
+  async function handleRefreshApprovalStatus() {
+    if (!draft.approvalId) return;
+    setApprovalError(null);
+    setIsRefreshingApproval(true);
+    try {
+      const res = await fetch(
+        `/api/approvals/${encodeURIComponent(draft.approvalId)}`
+      );
+      const json: unknown = await res.json();
+      if (!res.ok) {
+        setApprovalError("Could not refresh client feedback.");
+        return;
+      }
+
+      const parsed = ApprovalRecordSchema.safeParse(
+        typeof json === "object" && json !== null && "record" in json
+          ? (json as { record: unknown }).record
+          : null
+      );
+      if (parsed.success) {
+        setDraft((prev) => ({
+          ...prev,
+          approvalRecord: parsed.data,
+        }));
+      }
+    } catch {
+      setApprovalError("Network error while refreshing client feedback.");
+    } finally {
+      setIsRefreshingApproval(false);
+    }
   }
 
   return (
@@ -405,6 +492,15 @@ function BriefReadyWorkspace() {
               <StageApproval
                 items={draft.items}
                 briefMarkdown={draft.briefMarkdown}
+                approvalId={draft.approvalId ?? null}
+                approvalRecord={draft.approvalRecord ?? null}
+                isPublishingApproval={isPublishingApproval}
+                isRefreshingApproval={isRefreshingApproval}
+                approvalError={approvalError}
+                onCreateOrUpdateApprovalLink={() =>
+                  void handleCreateOrUpdateApprovalLink()
+                }
+                onRefreshApprovalStatus={() => void handleRefreshApprovalStatus()}
                 onGoToPaste={() =>
                   setDraft((prev) => ({ ...prev, stage: "paste" }))
                 }
