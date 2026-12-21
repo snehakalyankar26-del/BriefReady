@@ -1,6 +1,7 @@
 import type {
   AnalyzeMode,
   AnalyzeResponse,
+  ClientMessage,
   DecisionKey,
   Item,
   ItemCategory,
@@ -372,7 +373,7 @@ function extractExplicitItems(
         id: nextId("opt"),
         category: "feature",
         text: `Optional / future idea: ${clause.text}`,
-        status: "unclear",
+        status: "assumed",
         quote: clause.text,
         source: "request",
         start: clause.start,
@@ -666,7 +667,7 @@ function extractVagueItems(
           id: `rule-vague-${counter++}`,
           category: rule.category,
           text: `${rule.label}: "${matchedQuote}"`,
-          status: "unclear",
+          status: "assumed",
           quote: matchedQuote,
           source: "request",
           start,
@@ -692,6 +693,8 @@ export function runRuleEngine(
   options?: {
     mode?: AnalyzeMode;
     fallbackReason?: string | null;
+    messageId?: string;
+    messageLabel?: string;
   }
 ): AnalyzeResponse {
   const mode = options?.mode ?? "request";
@@ -708,7 +711,10 @@ export function runRuleEngine(
 
   const items: Item[] = [...explicitItems, ...vagueItems].map((item) => ({
     ...item,
+    id: options?.messageId ? `${options.messageId}-${item.id}` : item.id,
     source: mode === "reply" ? "reply" : "request",
+    messageId: options?.messageId,
+    messageLabel: options?.messageLabel,
   }));
 
   if (mode === "request") {
@@ -742,6 +748,81 @@ export function runRuleEngine(
     engine: "rules",
     fallbackReason: options?.fallbackReason ?? null,
     notice,
+  };
+}
+
+export function runRuleEngineOnMessages(
+  messages: ClientMessage[],
+  options?: {
+    mode?: AnalyzeMode;
+    fallbackReason?: string | null;
+  }
+): AnalyzeResponse {
+  const nonEmpty = messages.filter((m) => m.text.trim().length > 0);
+  if (nonEmpty.length <= 1) {
+    const single = nonEmpty[0];
+    return runRuleEngine(single?.text ?? "", {
+      ...options,
+      messageId: single?.id,
+      messageLabel: single
+        ? `${single.label}${single.channel ? ` (${single.channel})` : ""}`
+        : undefined,
+    });
+  }
+
+  const mode = options?.mode ?? "request";
+  const combinedText = nonEmpty.map((m) => m.text).join("\n");
+  const projectType = detectProjectType(combinedText);
+  const collected: Item[] = [];
+  const addressed = new Set<DecisionKey>();
+
+  for (const msg of nonEmpty) {
+    const msgLabel = `${msg.label}${msg.channel ? ` (${msg.channel})` : ""}`;
+    const res = runRuleEngine(msg.text, {
+      mode: "reply", // extract per-message items first without duplicating missing decisions
+      messageId: msg.id,
+      messageLabel: msgLabel,
+    });
+    for (const item of res.items) {
+      collected.push({
+        ...item,
+        source: mode === "reply" ? "reply" : "request",
+      });
+      if (item.decisionKey && item.status === "confirmed") {
+        addressed.add(item.decisionKey);
+      }
+    }
+  }
+
+  if (mode === "request") {
+    for (const def of REQUIRED_DECISIONS) {
+      if (addressed.has(def.key)) continue;
+      collected.push({
+        id: `rule-missing-${def.key}`,
+        category: def.category,
+        text: def.titleByType[projectType],
+        status: "missing",
+        quote: null,
+        source: "request",
+        start: null,
+        end: null,
+        reason: def.reason,
+        question: def.questionByType[projectType],
+        impact: def.impact,
+        decisionKey: def.key,
+      });
+    }
+  }
+
+  const hasMixedOrHindi = detectMixedOrHindiLanguage(combinedText);
+  return {
+    items: collected,
+    projectType,
+    engine: "rules",
+    fallbackReason: options?.fallbackReason ?? null,
+    notice: hasMixedOrHindi
+      ? "Mixed-language or Hindi text detected. Non-English phrasing may not be fully parsed in rules mode — review quotes and confirm missing details directly."
+      : null,
   };
 }
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AnalyzeRequestSchema, AnalyzeResponseSchema } from "@/lib/schema";
-import { analyzeClientText } from "@/lib/gemini";
+import { analyzeClientMessages } from "@/lib/gemini";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 function getClientIp(req: NextRequest): string {
@@ -44,8 +44,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  // Note: We intentionally never log `parsed.data.text` (pasted client text).
-  const result = await analyzeClientText(parsed.data);
+  // Note: We intentionally never log `parsed.data` text/messages (pasted client text).
+  const result = await analyzeClientMessages(parsed.data);
   const validatedOut = AnalyzeResponseSchema.safeParse(result);
 
   if (!validatedOut.success) {

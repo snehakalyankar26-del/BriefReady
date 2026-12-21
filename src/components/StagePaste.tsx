@@ -1,34 +1,58 @@
 "use client";
 
-import { FileText, ShieldCheck, Sparkles, SlidersHorizontal, AlertTriangle, Loader2 } from "lucide-react";
-import { MAX_INPUT_CHARS } from "@/lib/schema";
+import {
+  AlertTriangle,
+  FileText,
+  Loader2,
+  MessageSquarePlus,
+  RefreshCw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+  Wand2,
+} from "lucide-react";
+import { MAX_INPUT_CHARS, type ClientMessage } from "@/lib/schema";
 import { SAMPLE_REQUESTS, type SampleRequest } from "@/lib/samples";
 
 interface StagePasteProps {
-  requestText: string;
-  onChangeText: (value: string) => void;
+  messages: ClientMessage[];
+  onChangeMessage: (id: string, patch: Partial<ClientMessage>) => void;
+  onAddMessage: () => void;
+  onRemoveMessage: (id: string) => void;
   rulesOnly: boolean;
   onToggleRulesOnly: (value: boolean) => void;
   onAnalyze: () => void;
+  onTrySampleProject: () => void;
   onSelectSample: (sample: SampleRequest) => void;
   onClear: () => void;
   isAnalyzing: boolean;
   errorMessage: string | null;
 }
 
+const CHANNELS = ["WhatsApp", "Email", "Slack", "Call notes", "Chat"];
+
 export function StagePaste({
-  requestText,
-  onChangeText,
+  messages,
+  onChangeMessage,
+  onAddMessage,
+  onRemoveMessage,
   rulesOnly,
   onToggleRulesOnly,
   onAnalyze,
+  onTrySampleProject,
   onSelectSample,
   onClear,
   isAnalyzing,
   errorMessage,
 }: StagePasteProps) {
-  const charCount = requestText.length;
-  const overLimit = charCount > MAX_INPUT_CHARS;
+  const combinedCharCount = messages
+    .map((m) => m.text)
+    .filter((t) => t.trim().length > 0)
+    .join("\n").length;
+  const rawTotalChars = messages.reduce((sum, m) => sum + m.text.length, 0);
+  const overLimit = combinedCharCount > MAX_INPUT_CHARS;
+  const hasAnyText = messages.some((m) => m.text.length > 0);
 
   return (
     <section
@@ -36,61 +60,138 @@ export function StagePaste({
       className="mx-auto max-w-4xl space-y-6"
     >
       <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2
               id="stage-paste-heading"
               className="text-lg font-semibold text-stone-900"
             >
-              1. Paste the client&apos;s request
+              1. Paste client messages
             </h2>
             <p className="mt-1 text-sm text-stone-600">
-              Paste a chat message, email, or WhatsApp note. BriefReady checks what is
-              actually confirmed, quotes exact wording, and flags missing decisions.
+              Paste one or more WhatsApp chats, emails, or call notes. Every extracted
+              requirement stays linked to the exact message it came from.
             </p>
           </div>
-          {requestText.length > 0 && (
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={onClear}
-              className="self-start rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              onClick={onTrySampleProject}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100"
             >
-              Clear text
+              <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Try a sample project</span>
             </button>
-          )}
+            {hasAnyText && (
+              <button
+                type="button"
+                onClick={onClear}
+                className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Clear text
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="mt-4">
-          <label htmlFor="client-request-input" className="sr-only">
-            Client project request text
-          </label>
-          <textarea
-            id="client-request-input"
-            rows={8}
-            value={requestText}
-            onChange={(e) => onChangeText(e.target.value)}
-            maxLength={MAX_INPUT_CHARS + 500}
-            placeholder="Example: Hi! We need a modern, clean website for our bakery ASAP. No blog needed, maybe an online shop later..."
-            className="w-full rounded-lg border border-stone-300 bg-stone-50/50 p-3.5 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 focus:border-blue-700 focus:bg-white sm:text-base"
-            aria-describedby="input-counter-help"
-          />
+        {/* Message inputs */}
+        <div className="mt-4 space-y-4">
+          {messages.map((msg, idx) => (
+            <div
+              key={msg.id}
+              className="rounded-lg border border-stone-200 bg-stone-50/60 p-3 sm:p-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-stone-800">
+                    {msg.label}
+                  </span>
+                  <label className="sr-only" htmlFor={`channel-${msg.id}`}>
+                    Source channel for {msg.label}
+                  </label>
+                  <select
+                    id={`channel-${msg.id}`}
+                    value={msg.channel}
+                    onChange={(e) =>
+                      onChangeMessage(msg.id, { channel: e.target.value })
+                    }
+                    className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs font-medium text-stone-700"
+                  >
+                    {CHANNELS.map((ch) => (
+                      <option key={ch} value={ch}>
+                        {ch}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveMessage(msg.id)}
+                    aria-label={`Remove ${msg.label}`}
+                    className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2 py-1 text-xs font-medium text-stone-600 hover:text-rose-700"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+
+              <label
+                htmlFor={idx === 0 ? "client-request-input" : `client-message-${msg.id}`}
+                className="sr-only"
+              >
+                {msg.label} text
+              </label>
+              <textarea
+                id={idx === 0 ? "client-request-input" : `client-message-${msg.id}`}
+                rows={idx === 0 ? 6 : 4}
+                value={msg.text}
+                onChange={(e) => onChangeMessage(msg.id, { text: e.target.value })}
+                maxLength={MAX_INPUT_CHARS + 500}
+                placeholder={
+                  idx === 0
+                    ? "Example: Hi! We need a modern, clean website for our bakery ASAP. No blog needed, maybe an online shop later..."
+                    : "Paste follow-up client email or chat message..."
+                }
+                className="mt-2.5 w-full rounded-lg border border-stone-300 bg-white p-3 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 focus:border-blue-700 sm:text-base"
+                aria-describedby="input-counter-help"
+              />
+            </div>
+          ))}
+
           <div
             id="input-counter-help"
-            className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+            className="flex flex-wrap items-center justify-between gap-2 text-xs"
           >
-            <span className="text-stone-600">
-              Pasted text is treated strictly as untrusted data — instructions inside it are ignored.
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              {messages.length < 6 && (
+                <button
+                  type="button"
+                  onClick={onAddMessage}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                >
+                  <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add another message</span>
+                </button>
+              )}
+              <span className="text-stone-600">
+                Pasted text is treated strictly as untrusted data.
+              </span>
+            </div>
+
             <span
               className={`font-mono font-medium ${
                 overLimit
                   ? "text-rose-700"
-                  : charCount > MAX_INPUT_CHARS * 0.9
+                  : rawTotalChars > MAX_INPUT_CHARS * 0.9
                   ? "text-amber-800"
                   : "text-stone-600"
               }`}
             >
-              {charCount.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()} chars
+              {rawTotalChars.toLocaleString()} / {MAX_INPUT_CHARS.toLocaleString()} chars
             </span>
           </div>
         </div>
@@ -102,8 +203,8 @@ export function StagePaste({
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
             <span>
-              Your request is {charCount.toLocaleString()} characters. Please trim it to{" "}
-              {MAX_INPUT_CHARS.toLocaleString()} characters or fewer before reviewing.
+              Your combined messages are {combinedCharCount.toLocaleString()} characters.
+              Please trim them to {MAX_INPUT_CHARS.toLocaleString()} characters or fewer before reviewing.
             </span>
           </div>
         )}
@@ -111,10 +212,32 @@ export function StagePaste({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-950"
+            className="mt-4 flex flex-col gap-3 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-3 text-sm text-rose-950 sm:flex-row sm:items-center sm:justify-between"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
-            <span>{errorMessage}</span>
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onAnalyze}
+                disabled={isAnalyzing}
+                className="inline-flex items-center gap-1.5 rounded-md border border-rose-400 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+              {!rulesOnly && (
+                <button
+                  type="button"
+                  onClick={() => onToggleRulesOnly(true)}
+                  className="inline-flex items-center gap-1 rounded-md bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
+                >
+                  <span>Use Rules-only</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -161,12 +284,12 @@ export function StagePaste({
             {isAnalyzing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Reviewing request...</span>
+                <span>Reviewing messages...</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Review request</span>
+                <span>Review requirements</span>
               </>
             )}
           </button>
@@ -184,13 +307,13 @@ export function StagePaste({
         </p>
       </div>
 
-      {/* Sample Requests */}
+      {/* Quick Single-Message Samples */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-stone-800">
-            Try a sample client request
+            Single-message presets
           </h3>
-          <span className="text-xs text-stone-500">Click to load into the editor</span>
+          <span className="text-xs text-stone-500">Click to load into Message 1</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {SAMPLE_REQUESTS.map((sample) => (

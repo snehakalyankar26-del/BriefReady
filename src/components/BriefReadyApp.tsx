@@ -1,26 +1,35 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { FileCheck2 } from "lucide-react";
+import { ChevronRight, FileCheck2 } from "lucide-react";
 import {
   AnalyzeResponseSchema,
+  createDefaultMessages,
   EMPTY_DRAFT_STATE,
   MAX_INPUT_CHARS,
+  type ClientMessage,
   type DraftState,
   type Item,
   type Stage,
 } from "@/lib/schema";
-import type { SampleRequest } from "@/lib/samples";
+import { SAMPLE_PROJECT_MESSAGES, type SampleRequest } from "@/lib/samples";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
 import { generateBriefMarkdown } from "@/lib/brief-template";
 import { StagePaste } from "./StagePaste";
 import { StageReview } from "./StageReview";
-import { StageBrief } from "./StageBrief";
+import { StageBudgetTimeline } from "./StageBudgetTimeline";
+import { StageApproval } from "./StageApproval";
+import { AnalysisSkeleton } from "./AnalysisSkeleton";
 
 const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
-  { id: "paste", label: "1. Paste", shortLabel: "1. Paste" },
-  { id: "review", label: "2. Review", shortLabel: "2. Review" },
-  { id: "brief", label: "3. Brief", shortLabel: "3. Brief" },
+  { id: "paste", label: "Paste messages", shortLabel: "1. Paste" },
+  { id: "review", label: "Review requirements", shortLabel: "2. Review" },
+  {
+    id: "budget_timeline",
+    label: "Budget and timeline",
+    shortLabel: "3. Budget & time",
+  },
+  { id: "approval", label: "Client approval", shortLabel: "4. Approval" },
 ];
 
 const emptySubscribe = () => () => {};
@@ -53,9 +62,7 @@ export function BriefReadyApp() {
           </div>
         </header>
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          <div className="mx-auto max-w-4xl rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-500">
-            Loading workspace...
-          </div>
+          <AnalysisSkeleton />
         </main>
       </div>
     );
@@ -73,11 +80,53 @@ function BriefReadyWorkspace() {
     saveDraft(draft);
   }, [draft]);
 
-  function handleChangeText(value: string) {
+  function handleChangeMessage(id: string, patch: Partial<ClientMessage>) {
     setErrorMessage(null);
     setDraft((prev) => ({
       ...prev,
-      requestText: value,
+      messages: prev.messages.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+    }));
+  }
+
+  function handleAddMessage() {
+    setErrorMessage(null);
+    setDraft((prev) => {
+      const nextNum = prev.messages.length + 1;
+      const newMsg: ClientMessage = {
+        id: `msg-${Date.now()}`,
+        label: `Message ${nextNum}`,
+        channel: "Email",
+        text: "",
+      };
+      return {
+        ...prev,
+        messages: [...prev.messages, newMsg],
+      };
+    });
+  }
+
+  function handleRemoveMessage(id: string) {
+    setErrorMessage(null);
+    setDraft((prev) => {
+      const remaining = prev.messages.filter((m) => m.id !== id);
+      const relabeled = (
+        remaining.length > 0 ? remaining : createDefaultMessages("")
+      ).map((m, idx) => ({
+        ...m,
+        label: `Message ${idx + 1}`,
+      }));
+      return {
+        ...prev,
+        messages: relabeled,
+      };
+    });
+  }
+
+  function handleTrySampleProject() {
+    setErrorMessage(null);
+    setDraft((prev) => ({
+      ...prev,
+      messages: SAMPLE_PROJECT_MESSAGES.map((m) => ({ ...m })),
     }));
   }
 
@@ -85,7 +134,9 @@ function BriefReadyWorkspace() {
     setErrorMessage(null);
     setDraft((prev) => ({
       ...prev,
-      requestText: sample.text,
+      messages: sample.messages
+        ? sample.messages.map((m) => ({ ...m }))
+        : createDefaultMessages(sample.text),
     }));
   }
 
@@ -97,14 +148,18 @@ function BriefReadyWorkspace() {
   }
 
   async function handleAnalyze() {
-    const trimmed = draft.requestText.trim();
-    if (!trimmed) {
-      setErrorMessage("Please paste a client message or pick a sample request first.");
+    const combinedText = draft.messages
+      .map((m) => m.text)
+      .filter((t) => t.trim().length > 0)
+      .join("\n");
+
+    if (!combinedText.trim()) {
+      setErrorMessage("Please paste a client message or try a sample project first.");
       return;
     }
-    if (draft.requestText.length > MAX_INPUT_CHARS) {
+    if (combinedText.length > MAX_INPUT_CHARS) {
       setErrorMessage(
-        `Request is too long (${draft.requestText.length.toLocaleString()} characters). Please keep it under ${MAX_INPUT_CHARS.toLocaleString()} characters.`
+        `Combined messages are too long (${combinedText.length.toLocaleString()} characters). Please keep them under ${MAX_INPUT_CHARS.toLocaleString()} characters.`
       );
       return;
     }
@@ -116,7 +171,7 @@ function BriefReadyWorkspace() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: draft.requestText,
+          messages: draft.messages,
           rulesOnly: draft.rulesOnly,
           mode: "request",
         }),
@@ -157,7 +212,7 @@ function BriefReadyWorkspace() {
       }));
     } catch {
       setErrorMessage(
-        "Network error while contacting the review service. You can switch on 'Rules only' or retry."
+        "Network error while contacting the review service. You can retry or switch on 'Rules only'."
       );
     } finally {
       setIsAnalyzing(false);
@@ -201,9 +256,10 @@ function BriefReadyWorkspace() {
       >
         Skip to workspace
       </a>
-      {/* Header & Stepper */}
+
+      {/* Header & 4-Step Stepper */}
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between sm:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-900 text-white">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
@@ -213,31 +269,38 @@ function BriefReadyWorkspace() {
                 BriefReady
               </h1>
               <p className="text-xs text-stone-600">
-                Evidence-backed project briefs without guesswork
+                Evidence-backed briefs, budgets, timelines &amp; client approval
               </p>
             </div>
           </div>
 
-          <nav aria-label="Workflow stages" className="w-full sm:w-auto">
-            <ol className="grid grid-cols-3 gap-1.5 rounded-lg border border-stone-200 bg-stone-100 p-1">
-              {STAGES.map((stage) => {
+          <nav aria-label="Workflow steps" className="w-full lg:w-auto">
+            <ol className="grid grid-cols-2 gap-1.5 rounded-lg border border-stone-200 bg-stone-100 p-1 sm:flex sm:flex-wrap sm:items-center">
+              {STAGES.map((stage, idx) => {
                 const active = draft.stage === stage.id;
                 return (
-                  <li key={stage.id}>
+                  <li key={stage.id} className="flex items-center">
                     <button
                       type="button"
                       onClick={() =>
                         setDraft((prev) => ({ ...prev, stage: stage.id }))
                       }
                       aria-current={active ? "step" : undefined}
-                      className={`w-full rounded-md px-3 py-1.5 text-center text-xs font-semibold transition-colors sm:text-sm ${
+                      className={`w-full rounded-md px-2.5 py-1.5 text-center text-xs font-semibold transition-colors sm:w-auto sm:text-xs ${
                         active
                           ? "bg-white text-stone-900 shadow-xs"
                           : "text-stone-600 hover:text-stone-900"
                       }`}
                     >
-                      {stage.shortLabel}
+                      <span className="sm:hidden">{stage.shortLabel}</span>
+                      <span className="hidden sm:inline">{stage.label}</span>
                     </button>
+                    {idx < STAGES.length - 1 && (
+                      <ChevronRight
+                        className="mx-0.5 hidden h-3.5 w-3.5 shrink-0 text-stone-400 sm:inline"
+                        aria-hidden="true"
+                      />
+                    )}
                   </li>
                 );
               })}
@@ -248,79 +311,109 @@ function BriefReadyWorkspace() {
 
       {/* Main Content */}
       <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {draft.stage === "paste" && (
-          <StagePaste
-            requestText={draft.requestText}
-            onChangeText={handleChangeText}
-            rulesOnly={draft.rulesOnly}
-            onToggleRulesOnly={handleToggleRulesOnly}
-            onAnalyze={handleAnalyze}
-            onSelectSample={handleSelectSample}
-            onClear={() => handleChangeText("")}
-            isAnalyzing={isAnalyzing}
-            errorMessage={errorMessage}
-          />
-        )}
+        {isAnalyzing ? (
+          <AnalysisSkeleton />
+        ) : (
+          <>
+            {draft.stage === "paste" && (
+              <StagePaste
+                messages={draft.messages}
+                onChangeMessage={handleChangeMessage}
+                onAddMessage={handleAddMessage}
+                onRemoveMessage={handleRemoveMessage}
+                rulesOnly={draft.rulesOnly}
+                onToggleRulesOnly={handleToggleRulesOnly}
+                onAnalyze={handleAnalyze}
+                onTrySampleProject={handleTrySampleProject}
+                onSelectSample={handleSelectSample}
+                onClear={() =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    messages: createDefaultMessages(""),
+                  }))
+                }
+                isAnalyzing={isAnalyzing}
+                errorMessage={errorMessage}
+              />
+            )}
 
-        {draft.stage === "review" && (
-          <StageReview
-            requestText={draft.requestText}
-            items={draft.items}
-            engine={draft.engine}
-            fallbackReason={draft.fallbackReason}
-            notice={draft.notice}
-            onUpdateItem={handleUpdateItem}
-            onGoToPaste={() =>
-              setDraft((prev) => ({ ...prev, stage: "paste" }))
-            }
-            onGoToBrief={() =>
-              setDraft((prev) => ({ ...prev, stage: "brief" }))
-            }
-          />
-        )}
+            {draft.stage === "review" && (
+              <StageReview
+                messages={draft.messages}
+                items={draft.items}
+                engine={draft.engine}
+                fallbackReason={draft.fallbackReason}
+                notice={draft.notice}
+                onUpdateItem={handleUpdateItem}
+                onGoToPaste={() =>
+                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                }
+                onGoToBudgetTimeline={() =>
+                  setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
+                }
+              />
+            )}
 
-        {draft.stage === "brief" && (
-          <StageBrief
-            items={draft.items}
-            briefMarkdown={draft.briefMarkdown}
-            briefEditedByUser={draft.briefEditedByUser}
-            onChangeBrief={(value) =>
-              setDraft((prev) => ({
-                ...prev,
-                briefMarkdown: value,
-                briefEditedByUser: true,
-              }))
-            }
-            onResetBriefFromItems={handleResetBriefFromItems}
-            checkedDeliverables={draft.checkedDeliverables}
-            onToggleDeliverable={(id) =>
-              setDraft((prev) => ({
-                ...prev,
-                checkedDeliverables: {
-                  ...prev.checkedDeliverables,
-                  [id]: !prev.checkedDeliverables[id],
-                },
-              }))
-            }
-            replyText={draft.replyText}
-            onChangeReplyText={(value) =>
-              setDraft((prev) => ({ ...prev, replyText: value }))
-            }
-            rulesOnly={draft.rulesOnly}
-            onApplyReplyUpdates={(nextItems) =>
-              setDraft((prev) => ({
-                ...prev,
-                items: nextItems,
-                briefMarkdown: prev.briefEditedByUser
-                  ? prev.briefMarkdown
-                  : generateBriefMarkdown(nextItems, prev.projectType),
-              }))
-            }
-            onClearAll={handleClearAll}
-            onGoToPaste={() =>
-              setDraft((prev) => ({ ...prev, stage: "paste" }))
-            }
-          />
+            {draft.stage === "budget_timeline" && (
+              <StageBudgetTimeline
+                items={draft.items}
+                briefMarkdown={draft.briefMarkdown}
+                briefEditedByUser={draft.briefEditedByUser}
+                onChangeBrief={(value) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    briefMarkdown: value,
+                    briefEditedByUser: true,
+                  }))
+                }
+                onResetBriefFromItems={handleResetBriefFromItems}
+                checkedDeliverables={draft.checkedDeliverables}
+                onToggleDeliverable={(id) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    checkedDeliverables: {
+                      ...prev.checkedDeliverables,
+                      [id]: !prev.checkedDeliverables[id],
+                    },
+                  }))
+                }
+                replyText={draft.replyText}
+                onChangeReplyText={(value) =>
+                  setDraft((prev) => ({ ...prev, replyText: value }))
+                }
+                rulesOnly={draft.rulesOnly}
+                onApplyReplyUpdates={(nextItems) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    items: nextItems,
+                    briefMarkdown: prev.briefEditedByUser
+                      ? prev.briefMarkdown
+                      : generateBriefMarkdown(nextItems, prev.projectType),
+                  }))
+                }
+                onClearAll={handleClearAll}
+                onGoToPaste={() =>
+                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                }
+                onGoToApproval={() =>
+                  setDraft((prev) => ({ ...prev, stage: "approval" }))
+                }
+              />
+            )}
+
+            {draft.stage === "approval" && (
+              <StageApproval
+                items={draft.items}
+                briefMarkdown={draft.briefMarkdown}
+                onGoToPaste={() =>
+                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                }
+                onGoToBudgetTimeline={() =>
+                  setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
+                }
+              />
+            )}
+          </>
         )}
       </main>
     </div>

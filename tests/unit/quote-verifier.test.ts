@@ -19,7 +19,7 @@ describe("quote-verifier", () => {
     expect(source.slice(match2!.start, match2!.end)).toBe("with ‘daily menu’");
   });
 
-  it("downgrades a mocked AI confirmed item with an invented quote to unclear + Needs your check", () => {
+  it("downgrades a mocked AI confirmed item with an invented quote to assumed + Needs your check", () => {
     const source = "Build a modern website quickly.";
     const inventedItem: Item = {
       id: "ai-1",
@@ -36,7 +36,7 @@ describe("quote-verifier", () => {
     };
 
     const verified = verifyItemAgainstSource(inventedItem, source);
-    expect(verified.status).toBe("unclear");
+    expect(verified.status).toBe("assumed");
     expect(verified.quote).toBeNull();
     expect(verified.start).toBeNull();
     expect(verified.end).toBeNull();
@@ -77,6 +77,6 @@ describe("quote-verifier", () => {
       impact: "high",
     };
     const verifiedOpt = verifyItemAgainstSource(optionalDeliverable, source);
-    expect(verifiedOpt.status).toBe("unclear");
+    expect(verifiedOpt.status).toBe("assumed");
   });
 });

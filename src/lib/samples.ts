@@ -1,10 +1,28 @@
+import type { ClientMessage } from "./schema";
+
 export interface SampleRequest {
   id: string;
   title: string;
   tag: string;
   summary: string;
   text: string;
+  messages?: ClientMessage[];
 }
+
+export const SAMPLE_PROJECT_MESSAGES: ClientMessage[] = [
+  {
+    id: "msg-1",
+    label: "Message 1",
+    channel: "WhatsApp",
+    text: `Hi! We need a modern, clean 5-page website for our neighborhood bakery (Home, Menu, Story, Catering, Contact form). No blog needed, maybe an online shop later. Please share a draft quickly!`,
+  },
+  {
+    id: "msg-2",
+    label: "Message 2",
+    channel: "Email",
+    text: `Following up: our target launch is launching by 15 June. Budget is $2,800 fixed with up to 2 rounds of revisions. We will provide all written copy and photos, and deploy to our existing Vercel account.`,
+  },
+];
 
 export const SAMPLE_REQUESTS: SampleRequest[] = [
   {

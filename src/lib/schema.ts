@@ -12,7 +12,7 @@ export const ItemCategorySchema = z.enum([
 ]);
 export type ItemCategory = z.infer<typeof ItemCategorySchema>;
 
-export const ItemStatusSchema = z.enum(["confirmed", "unclear", "missing"]);
+export const ItemStatusSchema = z.enum(["confirmed", "assumed", "missing"]);
 export type ItemStatus = z.infer<typeof ItemStatusSchema>;
 
 export const ItemSourceSchema = z.enum(["request", "reply", "user"]);
@@ -38,6 +38,14 @@ export type DecisionKey = z.infer<typeof DecisionKeySchema>;
 export const ProjectTypeSchema = z.enum(["website", "app", "design", "other"]);
 export type ProjectType = z.infer<typeof ProjectTypeSchema>;
 
+export const ClientMessageSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  channel: z.string().min(1).default("Chat"),
+  text: z.string().max(MAX_INPUT_CHARS),
+});
+export type ClientMessage = z.infer<typeof ClientMessageSchema>;
+
 export const ItemSchema = z.object({
   id: z.string().min(1),
   category: ItemCategorySchema,
@@ -52,24 +60,44 @@ export const ItemSchema = z.object({
   impact: ItemImpactSchema,
   decisionKey: DecisionKeySchema.optional(),
   needsCheck: z.boolean().optional(),
+  messageId: z.string().optional(),
+  messageLabel: z.string().optional(),
 });
 export type Item = z.infer<typeof ItemSchema>;
 
 export const AnalyzeModeSchema = z.enum(["request", "reply"]);
 export type AnalyzeMode = z.infer<typeof AnalyzeModeSchema>;
 
-export const AnalyzeRequestSchema = z.object({
-  text: z
-    .string()
-    .trim()
-    .min(1, "Please paste a client message before analysing.")
-    .max(
-      MAX_INPUT_CHARS,
-      `Input exceeds the ${MAX_INPUT_CHARS.toLocaleString()} character limit.`
-    ),
-  rulesOnly: z.boolean().optional().default(false),
-  mode: AnalyzeModeSchema.optional().default("request"),
-});
+export const AnalyzeRequestSchema = z
+  .object({
+    text: z.string().optional(),
+    messages: z.array(ClientMessageSchema).min(1).max(10).optional(),
+    rulesOnly: z.boolean().optional().default(false),
+    mode: AnalyzeModeSchema.optional().default("request"),
+  })
+  .superRefine((val, ctx) => {
+    const combinedText = val.messages
+      ? val.messages
+          .map((m) => m.text)
+          .filter((t) => t.trim().length > 0)
+          .join("\n")
+      : val.text ?? "";
+
+    if (combinedText.trim().length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Please paste a client message before analysing.",
+      });
+      return;
+    }
+
+    if (combinedText.length > MAX_INPUT_CHARS) {
+      ctx.addIssue({
+        code: "custom",
+        message: `Input exceeds the ${MAX_INPUT_CHARS.toLocaleString()} character limit.`,
+      });
+    }
+  });
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
 export const AnalysisEngineSchema = z.enum(["ai", "rules"]);
@@ -84,13 +112,18 @@ export const AnalyzeResponseSchema = z.object({
 });
 export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
 
-export const StageSchema = z.enum(["paste", "review", "brief"]);
+export const StageSchema = z.enum([
+  "paste",
+  "review",
+  "budget_timeline",
+  "approval",
+]);
 export type Stage = z.infer<typeof StageSchema>;
 
 export const DraftStateSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   stage: StageSchema,
-  requestText: z.string().max(MAX_INPUT_CHARS),
+  messages: z.array(ClientMessageSchema).min(1),
   rulesOnly: z.boolean(),
   items: z.array(ItemSchema),
   projectType: ProjectTypeSchema,
@@ -104,10 +137,21 @@ export const DraftStateSchema = z.object({
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
+export function createDefaultMessages(text = ""): ClientMessage[] {
+  return [
+    {
+      id: "msg-1",
+      label: "Message 1",
+      channel: "WhatsApp",
+      text,
+    },
+  ];
+}
+
 export const EMPTY_DRAFT_STATE: DraftState = {
-  version: 1,
+  version: 2,
   stage: "paste",
-  requestText: "",
+  messages: createDefaultMessages(""),
   rulesOnly: false,
   items: [],
   projectType: "website",

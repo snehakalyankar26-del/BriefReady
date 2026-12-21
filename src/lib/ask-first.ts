@@ -84,7 +84,7 @@ export function rankAskFirstQuestions(
 ): RankedQuestion[] {
   const openItems = items.filter(
     (item) =>
-      (item.status === "unclear" || item.status === "missing") &&
+      (item.status === "assumed" || item.status === "missing") &&
       item.question.trim().length > 0
   );
 

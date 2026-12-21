@@ -19,7 +19,7 @@ describe("Phase 3 AI analysis, verification, and /api/analyze route", () => {
     expect(res.fallbackReason).toContain("No GEMINI_API_KEY");
   });
 
-  it("downgrades a mocked AI response with an invented quote to unclear + Needs your check", async () => {
+  it("downgrades a mocked AI response with an invented quote to assumed + Needs your check", async () => {
     const res = await analyzeClientText(
       { text: "Need a bakery site with a daily menu." },
       {
@@ -54,7 +54,7 @@ describe("Phase 3 AI analysis, verification, and /api/analyze route", () => {
     expect(res.engine).toBe("ai");
     const invented = res.items.find((i) => i.text.includes("10-page"));
     expect(invented).toBeDefined();
-    expect(invented?.status).toBe("unclear");
+    expect(invented?.status).toBe("assumed");
     expect(invented?.quote).toBeNull();
     expect(invented?.needsCheck).toBe(true);
     expect(invented?.reason).toContain("Needs your check");
@@ -154,5 +154,35 @@ describe("Phase 3 AI analysis, verification, and /api/analyze route", () => {
     expect(okRes.status).toBe(200);
     const data = await okRes.json();
     expect(data.engine).toBe("rules");
+
+    const multiReq = new NextRequest("http://localhost:3000/api/analyze", {
+      method: "POST",
+      body: JSON.stringify({
+        messages: [
+          {
+            id: "msg-1",
+            label: "Message 1",
+            channel: "WhatsApp",
+            text: "Need a 5-page website.",
+          },
+          {
+            id: "msg-2",
+            label: "Message 2",
+            channel: "Email",
+            text: "Budget is $2,500 fixed launching by 15 June.",
+          },
+        ],
+        rulesOnly: true,
+      }),
+      headers: { "content-type": "application/json", "x-forwarded-for": "1.2.3.6" },
+    });
+    const multiRes = await POST(multiReq);
+    expect(multiRes.status).toBe(200);
+    const multiData = await multiRes.json();
+    expect(
+      multiData.items.some((i: { messageLabel?: string }) =>
+        i.messageLabel?.includes("Message 2")
+      )
+    ).toBe(true);
   });
 });

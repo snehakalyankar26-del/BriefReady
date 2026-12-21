@@ -1,13 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, RotateCcw, FileText, RefreshCw, ListOrdered } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  Check,
+  Copy,
+  FileText,
+  ListOrdered,
+  MessageSquare,
+  RefreshCw,
+  RotateCcw,
+  Wallet,
+} from "lucide-react";
 import type { Item } from "@/lib/schema";
 import { formatWhatsAppQuestions, rankAskFirstQuestions } from "@/lib/ask-first";
-import { EditedByUserBadge } from "./StatusBadge";
+import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
 import { ReplyLoopPanel } from "./ReplyLoopPanel";
 
-interface StageBriefProps {
+interface StageBudgetTimelineProps {
   items: Item[];
   briefMarkdown: string;
   briefEditedByUser: boolean;
@@ -21,9 +32,10 @@ interface StageBriefProps {
   onApplyReplyUpdates: (nextItems: Item[]) => void;
   onClearAll: () => void;
   onGoToPaste: () => void;
+  onGoToApproval: () => void;
 }
 
-export function StageBrief({
+export function StageBudgetTimeline({
   items,
   briefMarkdown,
   briefEditedByUser,
@@ -37,8 +49,20 @@ export function StageBrief({
   onApplyReplyUpdates,
   onClearAll,
   onGoToPaste,
-}: StageBriefProps) {
+  onGoToApproval,
+}: StageBudgetTimelineProps) {
   const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(null);
+
+  const budgetItems = items.filter(
+    (i) =>
+      i.decisionKey === "budget" ||
+      i.decisionKey === "revisions" ||
+      (i.category === "constraint" &&
+        /\b(budget|cost|price|revision|fixed|\$|₹|€|£)\b/i.test(i.text))
+  );
+  const timelineItems = items.filter(
+    (i) => i.category === "date" || i.decisionKey === "deadline"
+  );
 
   const deliverables = items.filter(
     (item) =>
@@ -49,7 +73,7 @@ export function StageBrief({
   const rankedIds = new Set(rankedQuestions.map((q) => q.id));
   const otherQuestionItems = items.filter(
     (item) =>
-      (item.status === "unclear" || item.status === "missing") &&
+      (item.status === "assumed" || item.status === "missing") &&
       item.question.trim().length > 0 &&
       !rankedIds.has(item.id)
   );
@@ -72,31 +96,35 @@ export function StageBrief({
       <section className="mx-auto max-w-3xl rounded-xl border border-stone-200 bg-white p-6 text-center shadow-xs">
         <FileText className="mx-auto h-8 w-8 text-stone-400" aria-hidden="true" />
         <h2 className="mt-3 text-base font-semibold text-stone-900">
-          Your draft brief is empty
+          Your brief, budget &amp; timeline are empty
         </h2>
         <p className="mt-1 text-sm text-stone-600">
-          Paste and review a client request first to generate an editable brief, checklist, and client questions.
+          Paste and review client messages first to populate budget constraints, timelines, and deliverables.
         </p>
         <button
           type="button"
           onClick={onGoToPaste}
           className="mt-4 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
         >
-          Go to Paste
+          Go to Paste messages
         </button>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="stage-brief-heading" className="mx-auto max-w-6xl space-y-6">
+    <section
+      aria-labelledby="stage-budget-heading"
+      className="mx-auto max-w-6xl space-y-6"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="stage-brief-heading" className="text-lg font-semibold text-stone-900">
-            3. Editable project brief
+          <h2 id="stage-budget-heading" className="text-lg font-semibold text-stone-900">
+            3. Budget, timeline &amp; editable brief
           </h2>
           <p className="text-sm text-stone-600">
-            Generated from a fixed template using verified quotes. Unresolved fields read &ldquo;To be confirmed&rdquo;.
+            Review confirmed commercial constraints and dates alongside the deterministic brief.
+            Unresolved fields read &ldquo;To be confirmed&rdquo;.
           </p>
         </div>
 
@@ -147,6 +175,94 @@ export function StageBrief({
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear all</span>
           </button>
+
+          <button
+            type="button"
+            onClick={onGoToApproval}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+          >
+            <span>Client approval</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Budget & Timeline Summary Cards */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center gap-2 border-b border-stone-100 pb-2.5">
+            <Wallet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-stone-900">
+              Budget &amp; commercial terms
+            </h3>
+          </div>
+          {budgetItems.length === 0 ? (
+            <p className="mt-3 text-xs text-stone-600">To be confirmed</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {budgetItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="rounded-lg border border-stone-200 bg-stone-50/70 p-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={item.status} compact />
+                    {item.messageLabel && item.source !== "user" && (
+                      <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-600 border border-stone-200">
+                        <MessageSquare className="h-3 w-3" aria-hidden="true" />
+                        {item.messageLabel}
+                      </span>
+                    )}
+                    {item.source === "user" && <EditedByUserBadge />}
+                  </div>
+                  <p className="mt-1.5 text-sm font-medium text-stone-900">
+                    {item.status === "confirmed" ? item.text : `${item.text} — To be confirmed`}
+                  </p>
+                  {item.quote && item.source !== "user" && (
+                    <p className="mt-1 italic text-stone-600">&ldquo;{item.quote}&rdquo;</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center gap-2 border-b border-stone-100 pb-2.5">
+            <CalendarClock className="h-4 w-4 text-blue-700" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-stone-900">
+              Timeline &amp; target dates
+            </h3>
+          </div>
+          {timelineItems.length === 0 ? (
+            <p className="mt-3 text-xs text-stone-600">To be confirmed</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {timelineItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="rounded-lg border border-stone-200 bg-stone-50/70 p-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={item.status} compact />
+                    {item.messageLabel && item.source !== "user" && (
+                      <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-600 border border-stone-200">
+                        <MessageSquare className="h-3 w-3" aria-hidden="true" />
+                        {item.messageLabel}
+                      </span>
+                    )}
+                    {item.source === "user" && <EditedByUserBadge />}
+                  </div>
+                  <p className="mt-1.5 text-sm font-medium text-stone-900">
+                    {item.status === "confirmed" ? item.text : `${item.text} — To be confirmed`}
+                  </p>
+                  {item.quote && item.source !== "user" && (
+                    <p className="mt-1 italic text-stone-600">&ldquo;{item.quote}&rdquo;</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 
@@ -178,7 +294,7 @@ export function StageBrief({
 
           <textarea
             id="editable-brief-markdown"
-            rows={20}
+            rows={18}
             value={briefMarkdown}
             onChange={(e) => onChangeBrief(e.target.value)}
             className="mt-2.5 w-full rounded-lg border border-stone-300 bg-stone-50/50 p-3.5 font-mono text-xs leading-relaxed text-stone-900 focus:border-blue-700 focus:bg-white sm:text-sm"
@@ -196,7 +312,7 @@ export function StageBrief({
             </h3>
             {deliverables.length === 0 ? (
               <p className="mt-2 text-xs text-stone-500">
-                No confirmed deliverables yet. Unclear or excluded items stay off this checklist.
+                No confirmed deliverables yet. Assumed or excluded items stay off this checklist.
               </p>
             ) : (
               <ul className="mt-3 space-y-2">
@@ -227,7 +343,14 @@ export function StageBrief({
                           >
                             {label}
                           </span>
-                          {item.source === "user" && <EditedByUserBadge />}
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            {item.messageLabel && item.source !== "user" && (
+                              <span className="text-[11px] text-stone-500">
+                                {item.messageLabel}
+                              </span>
+                            )}
+                            {item.source === "user" && <EditedByUserBadge />}
+                          </span>
                         </span>
                       </label>
                     </li>
@@ -237,7 +360,6 @@ export function StageBrief({
             )}
           </div>
 
-          {/* Ask-First Ranking */}
           <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-900">
@@ -267,7 +389,7 @@ export function StageBrief({
                       <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 text-[11px] font-bold text-white">
                         {q.rank}
                       </span>
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900 border border-blue-200">
+                      <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
                         {q.tier}
                       </span>
                     </div>
@@ -299,7 +421,6 @@ export function StageBrief({
         </div>
       </div>
 
-      {/* Reply Loop */}
       <ReplyLoopPanel
         replyText={replyText}
         onChangeReplyText={onChangeReplyText}

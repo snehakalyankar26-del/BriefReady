@@ -35,7 +35,7 @@ export function generateBriefMarkdown(
 ): string {
   const confirmed = items.filter((i) => i.status === "confirmed");
   const unresolved = items.filter(
-    (i) => i.status === "unclear" || i.status === "missing"
+    (i) => i.status === "assumed" || i.status === "missing"
   );
 
   const scopeItems = confirmed.filter(
@@ -73,7 +73,7 @@ export function generateBriefMarkdown(
     lines.push("- None — all reviewed items are confirmed.");
   } else {
     for (const item of unresolved) {
-      const tag = item.status === "unclear" ? "Unclear" : "Missing";
+      const tag = item.status === "assumed" ? "Assumed" : "Missing";
       const quoteNote =
         item.quote && item.source !== "user" ? ` (Quote: "${item.quote}")` : "";
       lines.push(`- **${tag} — ${item.text}**${quoteNote}: To be confirmed`);

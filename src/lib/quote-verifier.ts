@@ -136,9 +136,9 @@ export function isOptionalText(text: string): boolean {
  * - User edits keep `source: "user"` and have no client quote.
  * - Missing items never carry a quote or offsets.
  * - Confirmed items MUST have a verified exact substring quote in `sourceText`;
- *   otherwise status is downgraded to `unclear`, quote is cleared, and `needsCheck` is set.
+ *   otherwise status is downgraded to `assumed`, quote is cleared, and `needsCheck` is set.
  * - Negated or optional quotes cannot remain confirmed deliverables/features.
- * - Unclear items with a quote must also have that quote verified; if not found, clear quote + `needsCheck`.
+ * - Assumed items with a quote must also have that quote verified; if not found, clear quote + `needsCheck`.
  */
 export function verifyItemAgainstSource(item: Item, sourceText: string): Item {
   if (item.source === "user") {
@@ -166,7 +166,7 @@ export function verifyItemAgainstSource(item: Item, sourceText: string): Item {
     if (!verified) {
       return {
         ...item,
-        status: "unclear",
+        status: "assumed",
         quote: null,
         start: null,
         end: null,
@@ -207,7 +207,7 @@ export function verifyItemAgainstSource(item: Item, sourceText: string): Item {
     ) {
       return {
         ...item,
-        status: "unclear",
+        status: "assumed",
         quote: verified.quote,
         start: verified.start,
         end: verified.end,
@@ -228,7 +228,7 @@ export function verifyItemAgainstSource(item: Item, sourceText: string): Item {
     };
   }
 
-  // status === "unclear"
+  // status === "assumed"
   if (item.quote && !verified) {
     return {
       ...item,

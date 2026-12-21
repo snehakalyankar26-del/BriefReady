@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Crosshair, Pencil, X } from "lucide-react";
+import { Check, Crosshair, MessageSquare, Pencil, X } from "lucide-react";
 import type { Item, ItemStatus } from "@/lib/schema";
 import {
   EditedByUserBadge,
@@ -84,6 +84,19 @@ export function ItemCard({
           <span className="rounded-md bg-stone-200/70 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-stone-700">
             {item.category}
           </span>
+          {item.messageLabel && item.source !== "user" && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (hasQuote && onLocateInSource) onLocateInSource(item);
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:border-blue-400 hover:text-blue-900"
+            >
+              <MessageSquare className="h-3 w-3" aria-hidden="true" />
+              <span>{item.messageLabel}</span>
+            </button>
+          )}
           {item.needsCheck && <NeedsCheckBadge />}
           {item.source === "user" && <EditedByUserBadge />}
         </div>
@@ -152,7 +165,7 @@ export function ItemCard({
                 className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs text-stone-900"
               >
                 <option value="confirmed">Confirmed</option>
-                <option value="unclear">Unclear</option>
+                <option value="assumed">Assumed</option>
                 <option value="missing">Missing</option>
               </select>
             </label>

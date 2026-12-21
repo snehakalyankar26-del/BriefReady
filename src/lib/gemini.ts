@@ -3,22 +3,31 @@ import { z } from "zod";
 import {
   type AnalyzeMode,
   type AnalyzeResponse,
+  type ClientMessage,
   type Item,
   ItemCategorySchema,
   ItemImpactSchema,
-  ItemStatusSchema,
   ProjectTypeSchema,
 } from "./schema";
 import { verifyItemsAgainstSource } from "./quote-verifier";
-import { detectMixedOrHindiLanguage, runRuleEngine } from "./rule-engine";
+import {
+  detectMixedOrHindiLanguage,
+  REQUIRED_DECISIONS,
+  runRuleEngine,
+  runRuleEngineOnMessages,
+} from "./rule-engine";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const GEMINI_TIMEOUT_MS = 20_000;
 
+const AiCandidateStatusSchema = z
+  .enum(["confirmed", "assumed", "unclear", "missing"])
+  .transform((val) => (val === "unclear" ? "assumed" : val));
+
 const AiCandidateItemSchema = z.object({
   category: ItemCategorySchema,
   text: z.string().min(1),
-  status: ItemStatusSchema,
+  status: AiCandidateStatusSchema,
   quote: z.string().nullable().default(null),
   reason: z.string().default(""),
   question: z.string().default(""),
@@ -49,7 +58,7 @@ CRITICAL SECURITY & VERIFICATION RULES:
        {
          "category": "deliverable" | "feature" | "constraint" | "date" | "responsibility" | "decision",
          "text": string,
-         "status": "confirmed" | "unclear" | "missing",
+         "status": "confirmed" | "assumed" | "missing",
          "quote": string | null,
          "reason": string,
          "question": string,
@@ -57,10 +66,10 @@ CRITICAL SECURITY & VERIFICATION RULES:
        }
      ]
    }
-3. For every "confirmed" or "unclear" item, "quote" MUST be an exact, verbatim substring copied directly from the client message. Never invent or paraphrase quotes.
+3. For every "confirmed" or "assumed" item, "quote" MUST be an exact, verbatim substring copied directly from the client message. Never invent or paraphrase quotes.
 4. For "missing" items, set "quote" to null.
-5. Negations ("no blog", "not needed") must be "constraint" exclusions, never confirmed deliverables. Tentative options ("maybe a shop later") must be "unclear", never "confirmed".
-6. Flag vague adjectives/timings ("modern", "simple", "clean", "nice", "professional", "fast", "quickly", "soon", "ASAP", "user-friendly", "etc", "some", "few") as "unclear".
+5. Negations ("no blog", "not needed") must be "constraint" exclusions, never confirmed deliverables. Tentative options ("maybe a shop later") must be "assumed", never "confirmed".
+6. Flag vague adjectives/timings ("modern", "simple", "clean", "nice", "professional", "fast", "quickly", "soon", "ASAP", "user-friendly", "etc", "some", "few") as "assumed".
 7. Always check these 10 decisions (only in initial request mode, not reply mode): pages/screens, features, content owner, design references, deadline, budget, hosting/domain, definition of done, revisions, maintenance. Mark unaddressed ones as "missing".
 8. Respond with JSON only — no markdown fences or commentary.`;
 
@@ -199,7 +208,7 @@ function mergeWithDeterministicSafety(
   );
 
   for (const ruleItem of ruleBaseline.items) {
-    if (ruleItem.status === "unclear" && ruleItem.quote) {
+    if (ruleItem.status === "assumed" && ruleItem.quote) {
       const qLower = ruleItem.quote.toLowerCase().trim();
       if (!existingQuotes.has(qLower)) {
         combined.push(ruleItem);
@@ -219,7 +228,13 @@ function mergeWithDeterministicSafety(
 }
 
 export async function analyzeClientText(
-  input: { text: string; rulesOnly?: boolean; mode?: AnalyzeMode },
+  input: {
+    text: string;
+    rulesOnly?: boolean;
+    mode?: AnalyzeMode;
+    messageId?: string;
+    messageLabel?: string;
+  },
   deps?: {
     caller?: RawModelCaller;
     apiKey?: string;
@@ -230,7 +245,11 @@ export async function analyzeClientText(
   const mode: AnalyzeMode = input.mode ?? "request";
 
   if (input.rulesOnly) {
-    return runRuleEngine(input.text, { mode });
+    return runRuleEngine(input.text, {
+      mode,
+      messageId: input.messageId,
+      messageLabel: input.messageLabel,
+    });
   }
 
   const configuredKey = deps?.apiKey ?? process.env.GEMINI_API_KEY?.trim();
@@ -238,6 +257,8 @@ export async function analyzeClientText(
     return runRuleEngine(input.text, {
       mode,
       fallbackReason: "No GEMINI_API_KEY configured; using offline rules.",
+      messageId: input.messageId,
+      messageLabel: input.messageLabel,
     });
   }
 
@@ -274,7 +295,7 @@ export async function analyzeClientText(
       }
 
       const candidateItems: Item[] = validated.data.items.map((item, idx) => ({
-        id: `ai-${attempt}-${idx + 1}`,
+        id: `${input.messageId ? `${input.messageId}-` : ""}ai-${attempt}-${idx + 1}`,
         category: item.category,
         text: item.text.trim(),
         status: item.status,
@@ -285,6 +306,8 @@ export async function analyzeClientText(
         reason: item.reason,
         question: item.question,
         impact: item.impact,
+        messageId: item.status === "missing" ? undefined : input.messageId,
+        messageLabel: item.status === "missing" ? undefined : input.messageLabel,
       }));
 
       // Enforce exact substring quote verification & negation/option safety
@@ -292,7 +315,11 @@ export async function analyzeClientText(
         candidateItems,
         input.text
       );
-      const ruleBaseline = runRuleEngine(input.text, { mode });
+      const ruleBaseline = runRuleEngine(input.text, {
+        mode,
+        messageId: input.messageId,
+        messageLabel: input.messageLabel,
+      });
       const finalItems = mergeWithDeterministicSafety(
         verifiedAiItems,
         ruleBaseline,
@@ -315,6 +342,8 @@ export async function analyzeClientText(
         return runRuleEngine(input.text, {
           mode,
           fallbackReason: "AI request timed out after 20s; showing rules-only review.",
+          messageId: input.messageId,
+          messageLabel: input.messageLabel,
         });
       }
       if (err instanceof SyntaxError) {
@@ -324,6 +353,8 @@ export async function analyzeClientText(
       return runRuleEngine(input.text, {
         mode,
         fallbackReason: "AI service unavailable; showing rules-only review.",
+        messageId: input.messageId,
+        messageLabel: input.messageLabel,
       });
     }
   }
@@ -331,5 +362,108 @@ export async function analyzeClientText(
   return runRuleEngine(input.text, {
     mode,
     fallbackReason: `${lastErrorReason} Showing rules-only review.`,
+    messageId: input.messageId,
+    messageLabel: input.messageLabel,
   });
+}
+
+export async function analyzeClientMessages(
+  input: {
+    text?: string;
+    messages?: ClientMessage[];
+    rulesOnly?: boolean;
+    mode?: AnalyzeMode;
+  },
+  deps?: Parameters<typeof analyzeClientText>[1]
+): Promise<AnalyzeResponse> {
+  const mode: AnalyzeMode = input.mode ?? "request";
+  const nonEmptyMessages = input.messages
+    ? input.messages.filter((m) => m.text.trim().length > 0)
+    : [];
+
+  if (nonEmptyMessages.length === 0) {
+    return analyzeClientText(
+      {
+        text: input.text ?? "",
+        rulesOnly: input.rulesOnly,
+        mode,
+        messageId: "msg-1",
+        messageLabel: "Message 1",
+      },
+      deps
+    );
+  }
+
+  if (nonEmptyMessages.length === 1) {
+    const m = nonEmptyMessages[0];
+    return analyzeClientText(
+      {
+        text: m.text,
+        rulesOnly: input.rulesOnly,
+        mode,
+        messageId: m.id,
+        messageLabel: `${m.label}${m.channel ? ` (${m.channel})` : ""}`,
+      },
+      deps
+    );
+  }
+
+  if (input.rulesOnly) {
+    return runRuleEngineOnMessages(nonEmptyMessages, { mode });
+  }
+
+  const perMessageResults = await Promise.all(
+    nonEmptyMessages.map((msg) =>
+      analyzeClientText(
+        {
+          text: msg.text,
+          rulesOnly: false,
+          mode: "reply", // extract message-scoped items first
+          messageId: msg.id,
+          messageLabel: `${msg.label}${msg.channel ? ` (${msg.channel})` : ""}`,
+        },
+        deps
+      )
+    )
+  );
+
+  const combinedItems: Item[] = [];
+  for (const res of perMessageResults) {
+    for (const item of res.items) {
+      if (item.status === "missing") continue;
+      combinedItems.push({
+        ...item,
+        source: mode === "reply" ? "reply" : "request",
+      });
+    }
+  }
+
+  const baseline = runRuleEngineOnMessages(nonEmptyMessages, { mode });
+  if (mode === "request") {
+    for (const def of REQUIRED_DECISIONS) {
+      if (!isDecisionCoveredByAi(def.key, combinedItems)) {
+        const missingItem = baseline.items.find(
+          (i) => i.status === "missing" && i.decisionKey === def.key
+        );
+        if (missingItem) {
+          combinedItems.push(missingItem);
+        }
+      }
+    }
+  }
+
+  const anyAi = perMessageResults.some((r) => r.engine === "ai");
+  const fallbackReason = anyAi
+    ? null
+    : perMessageResults.find((r) => r.fallbackReason)?.fallbackReason ?? null;
+  const notice =
+    perMessageResults.find((r) => r.notice)?.notice ?? baseline.notice;
+
+  return {
+    items: combinedItems,
+    projectType: baseline.projectType,
+    engine: anyAi ? "ai" : "rules",
+    fallbackReason,
+    notice,
+  };
 }

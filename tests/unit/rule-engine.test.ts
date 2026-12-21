@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { runRuleEngine } from "@/lib/rule-engine";
+import { runRuleEngine, runRuleEngineOnMessages } from "@/lib/rule-engine";
 
 describe("rule-engine", () => {
-  it('flags "modern" and "quickly" as unclear and leaves pages, content, and deadline unconfirmed for "Build a modern website quickly"', () => {
+  it('flags "modern" and "quickly" as assumed and leaves pages, content, and deadline unconfirmed for "Build a modern website quickly"', () => {
     const res = runRuleEngine("Build a modern website quickly");
     expect(res.engine).toBe("rules");
     expect(res.projectType).toBe("website");
 
-    const unclearQuotes = res.items
-      .filter((i) => i.status === "unclear")
+    const assumedQuotes = res.items
+      .filter((i) => i.status === "assumed")
       .map((i) => i.quote?.toLowerCase());
-    expect(unclearQuotes).toContain("modern");
-    expect(unclearQuotes).toContain("quickly");
+    expect(assumedQuotes).toContain("modern");
+    expect(assumedQuotes).toContain("quickly");
 
     const confirmed = res.items.filter((i) => i.status === "confirmed");
     expect(confirmed).toHaveLength(0);
@@ -80,5 +80,40 @@ describe("rule-engine", () => {
     expect(res.items.some((i) => i.quote === "modern")).toBe(true);
     expect(res.items.some((i) => i.quote === "jaldi")).toBe(true);
     expect(res.items.some((i) => i.quote?.includes("25,000"))).toBe(true);
+  });
+
+  it("links extracted items to their exact source message in multi-message mode", () => {
+    const res = runRuleEngineOnMessages([
+      {
+        id: "msg-1",
+        label: "Message 1",
+        channel: "WhatsApp",
+        text: "We need a 5-page website. No blog needed.",
+      },
+      {
+        id: "msg-2",
+        label: "Message 2",
+        channel: "Email",
+        text: "Budget is $2,500 fixed launching by 20 June.",
+      },
+    ]);
+
+    const pages = res.items.find((i) => i.decisionKey === "pages_screens");
+    const budget = res.items.find((i) => i.decisionKey === "budget");
+    const deadline = res.items.find((i) => i.decisionKey === "deadline");
+
+    expect(pages?.messageId).toBe("msg-1");
+    expect(pages?.messageLabel).toBe("Message 1 (WhatsApp)");
+    expect(budget?.messageId).toBe("msg-2");
+    expect(budget?.messageLabel).toBe("Message 2 (Email)");
+    expect(deadline?.messageId).toBe("msg-2");
+
+    // Addressed decisions across messages should not stay missing
+    const missingKeys = res.items
+      .filter((i) => i.status === "missing")
+      .map((i) => i.decisionKey);
+    expect(missingKeys).not.toContain("pages_screens");
+    expect(missingKeys).not.toContain("budget");
+    expect(missingKeys).not.toContain("deadline");
   });
 });

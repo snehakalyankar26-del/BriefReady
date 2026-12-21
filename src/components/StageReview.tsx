@@ -2,20 +2,20 @@
 
 import { useState } from "react";
 import { ArrowRight, FileText, Info, ListChecks } from "lucide-react";
-import type { AnalysisEngine, Item, ItemStatus } from "@/lib/schema";
+import type { AnalysisEngine, ClientMessage, Item, ItemStatus } from "@/lib/schema";
 import { StatusBadge } from "./StatusBadge";
 import { ItemCard } from "./ItemCard";
 import { SourceQuoteViewer } from "./SourceQuoteViewer";
 
 interface StageReviewProps {
-  requestText: string;
+  messages: ClientMessage[];
   items: Item[];
   engine: AnalysisEngine | null;
   fallbackReason: string | null;
   notice: string | null;
   onUpdateItem: (updated: Item) => void;
   onGoToPaste: () => void;
-  onGoToBrief: () => void;
+  onGoToBudgetTimeline: () => void;
 }
 
 const GROUP_ORDER: { status: ItemStatus; title: string; emptyCopy: string }[] = [
@@ -25,9 +25,9 @@ const GROUP_ORDER: { status: ItemStatus; title: string; emptyCopy: string }[] = 
     emptyCopy: "No confirmed items with verified quotes yet.",
   },
   {
-    status: "unclear",
-    title: "Unclear",
-    emptyCopy: "No vague or unverified items flagged.",
+    status: "assumed",
+    title: "Assumed",
+    emptyCopy: "No vague, tentative, or unverified items flagged.",
   },
   {
     status: "missing",
@@ -37,34 +37,36 @@ const GROUP_ORDER: { status: ItemStatus; title: string; emptyCopy: string }[] = 
 ];
 
 export function StageReview({
-  requestText,
+  messages,
   items,
   engine,
   fallbackReason,
   notice,
   onUpdateItem,
   onGoToPaste,
-  onGoToBrief,
+  onGoToBudgetTimeline,
 }: StageReviewProps) {
   const [mobileTab, setMobileTab] = useState<"items" | "source">("items");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
 
-  if (!requestText.trim()) {
+  const hasText = messages.some((m) => m.text.trim().length > 0);
+
+  if (!hasText) {
     return (
       <section className="mx-auto max-w-3xl rounded-xl border border-stone-200 bg-white p-6 text-center shadow-xs">
         <FileText className="mx-auto h-8 w-8 text-stone-400" aria-hidden="true" />
         <h2 className="mt-3 text-base font-semibold text-stone-900">
-          No client request yet
+          No client messages yet
         </h2>
         <p className="mt-1 text-sm text-stone-600">
-          Paste a client request first so BriefReady can verify quotes and highlight missing decisions.
+          Paste client messages first so BriefReady can verify quotes and highlight missing decisions.
         </p>
         <button
           type="button"
           onClick={onGoToPaste}
           className="mt-4 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
         >
-          Go to Paste
+          Go to Paste messages
         </button>
       </section>
     );
@@ -74,7 +76,7 @@ export function StageReview({
 
   const grouped: Record<ItemStatus, Item[]> = {
     confirmed: items.filter((item) => item.status === "confirmed"),
-    unclear: items.filter((item) => item.status === "unclear"),
+    assumed: items.filter((item) => item.status === "assumed"),
     missing: items.filter((item) => item.status === "missing"),
   };
 
@@ -88,18 +90,18 @@ export function StageReview({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="stage-review-heading" className="text-lg font-semibold text-stone-900">
-            2. Review evidence &amp; gaps
+            2. Review requirements &amp; evidence
           </h2>
           <p className="text-sm text-stone-600">
-            Every confirmed point is backed by an exact quote. Hover or tap an item to lock onto its quote.
+            Every requirement is linked to the client message it came from. Hover or tap to highlight its quote.
           </p>
         </div>
         <button
           type="button"
-          onClick={onGoToBrief}
+          onClick={onGoToBudgetTimeline}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800"
         >
-          <span>Continue to Brief</span>
+          <span>Budget and timeline</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
@@ -147,7 +149,7 @@ export function StageReview({
           }`}
         >
           <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-          Review items ({items.length})
+          Requirements ({items.length})
         </button>
         <button
           type="button"
@@ -161,26 +163,24 @@ export function StageReview({
           }`}
         >
           <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-          Original text
+          Client messages
         </button>
       </div>
 
       {/* Desktop split / Mobile tabbed layout */}
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* Left: Original Request with Evidence Lock */}
         <div
           className={`lg:col-span-5 ${
             mobileTab === "source" ? "block" : "hidden lg:block"
           }`}
         >
           <SourceQuoteViewer
-            requestText={requestText}
+            messages={messages}
             activeItem={activeItem}
             onClearHighlight={() => setActiveItemId(null)}
           />
         </div>
 
-        {/* Right: Grouped Items */}
         <div
           className={`space-y-4 lg:col-span-7 ${
             mobileTab === "items" ? "block" : "hidden lg:block"
@@ -188,7 +188,7 @@ export function StageReview({
         >
           {items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600">
-              No extracted items yet. Return to Paste and click &ldquo;Review request&rdquo;.
+              No extracted items yet. Return to Paste messages and click &ldquo;Review requirements&rdquo;.
             </div>
           ) : (
             GROUP_ORDER.map(({ status, title, emptyCopy }) => {

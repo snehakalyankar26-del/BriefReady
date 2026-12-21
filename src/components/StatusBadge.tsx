@@ -1,4 +1,10 @@
-import { CheckCircle2, HelpCircle, AlertCircle, Pencil, ShieldAlert } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  HelpCircle,
+  Pencil,
+  ShieldAlert,
+} from "lucide-react";
 import type { ItemStatus } from "@/lib/schema";
 
 interface StatusBadgeProps {
@@ -19,8 +25,8 @@ const STATUS_META: Record<
     className: "bg-emerald-50 text-emerald-900 border-emerald-300",
     Icon: CheckCircle2,
   },
-  unclear: {
-    label: "Unclear",
+  assumed: {
+    label: "Assumed",
     className: "bg-amber-50 text-amber-950 border-amber-300",
     Icon: HelpCircle,
   },
