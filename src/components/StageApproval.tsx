@@ -14,19 +14,39 @@ import {
   MessageSquare,
   RefreshCw,
 } from "lucide-react";
-import type { ApprovalRecord, ApprovalStatus, Item } from "@/lib/schema";
+import type {
+  ApprovalRecord,
+  ApprovalStatus,
+  BriefVersion,
+  ChangeRequest,
+  Item,
+  ItemCategory,
+} from "@/lib/schema";
 import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
+import { VersionHistoryPanel } from "./VersionHistoryPanel";
 
 interface StageApprovalProps {
   items: Item[];
   briefMarkdown: string;
   approvalId: string | null;
   approvalRecord: ApprovalRecord | null;
+  versions: BriefVersion[];
+  changeRequests: ChangeRequest[];
   isPublishingApproval: boolean;
   isRefreshingApproval: boolean;
   approvalError: string | null;
   onCreateOrUpdateApprovalLink: () => void;
   onRefreshApprovalStatus: () => void;
+  onCreateChangeRequest: (input: {
+    title: string;
+    description: string;
+    category: ItemCategory;
+    impactSummary: string;
+    requestedBy: string;
+  }) => void;
+  onAcceptChangeRequest: (id: string) => void;
+  onRejectChangeRequest: (id: string) => void;
+  onRestoreVersion: (versionId: string) => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
 }
@@ -54,11 +74,17 @@ export function StageApproval({
   briefMarkdown,
   approvalId,
   approvalRecord,
+  versions,
+  changeRequests,
   isPublishingApproval,
   isRefreshingApproval,
   approvalError,
   onCreateOrUpdateApprovalLink,
   onRefreshApprovalStatus,
+  onCreateChangeRequest,
+  onAcceptChangeRequest,
+  onRejectChangeRequest,
+  onRestoreVersion,
   onGoToPaste,
   onGoToBudgetTimeline,
 }: StageApprovalProps) {
@@ -281,6 +307,23 @@ export function StageApproval({
                             </p>
                           )}
                           <p className="mt-1 text-sm text-stone-800">{cmt.text}</p>
+                          {cmt.authorRole === "client" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onCreateChangeRequest({
+                                  title: `Client feedback: ${cmt.text.slice(0, 60)}`,
+                                  description: cmt.text,
+                                  category: target?.category ?? "deliverable",
+                                  impactSummary: "Needs estimate",
+                                  requestedBy: cmt.authorName,
+                                })
+                              }
+                              className="mt-1.5 rounded border border-stone-300 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                            >
+                              Log as change request
+                            </button>
+                          )}
                         </li>
                       );
                     })}
@@ -371,6 +414,16 @@ export function StageApproval({
           </ul>
         </div>
       </div>
+
+      {/* Version History & Change Requests */}
+      <VersionHistoryPanel
+        versions={versions}
+        changeRequests={changeRequests}
+        onCreateChangeRequest={onCreateChangeRequest}
+        onAcceptChangeRequest={onAcceptChangeRequest}
+        onRejectChangeRequest={onRejectChangeRequest}
+        onRestoreVersion={onRestoreVersion}
+      />
     </section>
   );
 }

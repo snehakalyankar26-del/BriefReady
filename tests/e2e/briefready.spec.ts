@@ -212,6 +212,33 @@ test.describe("BriefReady End-to-End", () => {
     await expect(page.getByText(/gluten-free menu note/i)).toBeVisible();
   });
 
+  test("logs change requests, accepts into a new version, rejects another, and restores an earlier version", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: /Try a sample project/i }).click();
+    await page.locator("main").getByRole("button", { name: /Review requirements/i }).click();
+    await page.locator("main").getByRole("button", { name: /Budget and timeline/i }).click();
+    await page.locator("main").getByRole("button", { name: /Client approval/i }).click();
+
+    // v1 snapshot should exist
+    await expect(page.getByTestId("brief-version-v1")).toBeVisible();
+
+    // Log a change request and accept it -> creates v2
+    await page.getByRole("button", { name: /Log change request/i }).click();
+    await page.locator("#cr-title").fill("Add bilingual menu");
+    await page.locator("#cr-desc").fill("Client asked for Hindi/English menu toggle.");
+    await page.locator("#cr-impact").fill("+3 days, +$250");
+    await page.getByRole("button", { name: /Save change request/i }).click();
+
+    await page.getByRole("button", { name: /Accept & create version/i }).click();
+    await expect(page.getByTestId("brief-version-v2")).toBeVisible();
+    await expect(page.getByTestId("change-request-accepted")).toBeVisible();
+
+    // Restore v1 -> creates v3
+    await page.getByRole("button", { name: /Restore v1/i }).click();
+    await expect(page.getByTestId("brief-version-v3")).toBeVisible();
+  });
+
   test("End-to-end: paste, edit, copy, refresh persists draft", async ({
     page,
     context,

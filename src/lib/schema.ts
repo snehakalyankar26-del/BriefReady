@@ -180,6 +180,36 @@ export const SubmitApprovalActionSchema = z
     }
   });
 
+export const BriefVersionSchema = z.object({
+  id: z.string().min(1),
+  versionNumber: z.number().int().positive(),
+  createdAt: z.string().min(1),
+  label: z.string().min(1),
+  items: z.array(ItemSchema),
+  briefMarkdown: z.string(),
+});
+export type BriefVersion = z.infer<typeof BriefVersionSchema>;
+
+export const ChangeRequestStatusSchema = z.enum([
+  "pending",
+  "accepted",
+  "rejected",
+]);
+export type ChangeRequestStatus = z.infer<typeof ChangeRequestStatusSchema>;
+
+export const ChangeRequestSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(1).max(160),
+  description: z.string().trim().min(1).max(1000),
+  category: ItemCategorySchema,
+  impactSummary: z.string().trim().max(300).default(""),
+  requestedBy: z.string().trim().min(1).max(80).default("Client"),
+  status: ChangeRequestStatusSchema,
+  createdAt: z.string().min(1),
+  resolvedAt: z.string().nullable().default(null),
+});
+export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
+
 export const DraftStateSchema = z.object({
   version: z.literal(2),
   stage: StageSchema,
@@ -196,6 +226,8 @@ export const DraftStateSchema = z.object({
   replyText: z.string().max(MAX_INPUT_CHARS),
   approvalId: z.string().nullable().optional().default(null),
   approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
+  versions: z.array(BriefVersionSchema).optional().default([]),
+  changeRequests: z.array(ChangeRequestSchema).optional().default([]),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -226,4 +258,6 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   replyText: "",
   approvalId: null,
   approvalRecord: null,
+  versions: [],
+  changeRequests: [],
 };

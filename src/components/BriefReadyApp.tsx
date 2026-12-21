@@ -11,11 +11,19 @@ import {
   type ClientMessage,
   type DraftState,
   type Item,
+  type ItemCategory,
   type Stage,
 } from "@/lib/schema";
 import { SAMPLE_PROJECT_MESSAGES, type SampleRequest } from "@/lib/samples";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
 import { generateBriefMarkdown } from "@/lib/brief-template";
+import {
+  acceptChangeRequest,
+  createChangeRequestRecord,
+  createVersionSnapshot,
+  rejectChangeRequest,
+  restoreVersionSnapshot,
+} from "@/lib/versions";
 import { StagePaste } from "./StagePaste";
 import { StageReview } from "./StageReview";
 import { StageBudgetTimeline } from "./StageBudgetTimeline";
@@ -200,20 +208,29 @@ function BriefReadyWorkspace() {
         return;
       }
 
-      setDraft((prev) => ({
-        ...prev,
-        stage: "review",
-        items: parsed.data.items,
-        projectType: parsed.data.projectType,
-        engine: parsed.data.engine,
-        fallbackReason: parsed.data.fallbackReason,
-        notice: parsed.data.notice,
-        briefMarkdown: generateBriefMarkdown(
+      setDraft((prev) => {
+        const nextBrief = generateBriefMarkdown(
           parsed.data.items,
           parsed.data.projectType
-        ),
-        briefEditedByUser: false,
-      }));
+        );
+        const nextVersions = createVersionSnapshot(prev.versions ?? [], {
+          label: "Initial review",
+          items: parsed.data.items,
+          briefMarkdown: nextBrief,
+        });
+        return {
+          ...prev,
+          stage: "review",
+          items: parsed.data.items,
+          projectType: parsed.data.projectType,
+          engine: parsed.data.engine,
+          fallbackReason: parsed.data.fallbackReason,
+          notice: parsed.data.notice,
+          briefMarkdown: nextBrief,
+          briefEditedByUser: false,
+          versions: nextVersions,
+        };
+      });
     } catch {
       setErrorMessage(
         "Network error while contacting the review service. You can retry or switch on 'Rules only'."
@@ -228,12 +245,19 @@ function BriefReadyWorkspace() {
       const nextItems = prev.items.map((it) =>
         it.id === updated.id ? updated : it
       );
+      const nextBrief = prev.briefEditedByUser
+        ? prev.briefMarkdown
+        : generateBriefMarkdown(nextItems, prev.projectType);
+      const nextVersions = createVersionSnapshot(prev.versions ?? [], {
+        label: `Edited item: ${updated.text.slice(0, 40)}`,
+        items: nextItems,
+        briefMarkdown: nextBrief,
+      });
       return {
         ...prev,
         items: nextItems,
-        briefMarkdown: prev.briefEditedByUser
-          ? prev.briefMarkdown
-          : generateBriefMarkdown(nextItems, prev.projectType),
+        briefMarkdown: nextBrief,
+        versions: nextVersions,
       };
     });
   }
@@ -257,6 +281,10 @@ function BriefReadyWorkspace() {
     setApprovalError(null);
     setIsPublishingApproval(true);
     try {
+      const currentVersionNumber =
+        draft.versions && draft.versions.length > 0
+          ? draft.versions[draft.versions.length - 1].versionNumber
+          : 1;
       const res = await fetch("/api/approvals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -265,7 +293,7 @@ function BriefReadyWorkspace() {
           projectType: draft.projectType,
           briefMarkdown: draft.briefMarkdown,
           items: draft.items,
-          versionNumber: 1,
+          versionNumber: currentVersionNumber,
         }),
       });
       const json: unknown = await res.json();
@@ -333,6 +361,61 @@ function BriefReadyWorkspace() {
     } finally {
       setIsRefreshingApproval(false);
     }
+  }
+
+  function handleCreateChangeRequest(input: {
+    title: string;
+    description: string;
+    category: ItemCategory;
+    impactSummary: string;
+    requestedBy: string;
+  }) {
+    const newCr = createChangeRequestRecord(input);
+    setDraft((prev) => ({
+      ...prev,
+      changeRequests: [newCr, ...(prev.changeRequests ?? [])],
+    }));
+  }
+
+  function handleAcceptChangeRequest(id: string) {
+    setDraft((prev) => {
+      const res = acceptChangeRequest({
+        changeRequests: prev.changeRequests ?? [],
+        changeRequestId: id,
+        items: prev.items,
+        projectType: prev.projectType,
+        versions: prev.versions ?? [],
+      });
+      return {
+        ...prev,
+        changeRequests: res.changeRequests,
+        items: res.items,
+        briefMarkdown: res.briefMarkdown,
+        briefEditedByUser: false,
+        versions: res.versions,
+      };
+    });
+  }
+
+  function handleRejectChangeRequest(id: string) {
+    setDraft((prev) => ({
+      ...prev,
+      changeRequests: rejectChangeRequest(prev.changeRequests ?? [], id),
+    }));
+  }
+
+  function handleRestoreVersion(versionId: string) {
+    setDraft((prev) => {
+      const restored = restoreVersionSnapshot(prev.versions ?? [], versionId);
+      if (!restored) return prev;
+      return {
+        ...prev,
+        items: restored.items,
+        briefMarkdown: restored.briefMarkdown,
+        briefEditedByUser: false,
+        versions: restored.versions,
+      };
+    });
   }
 
   return (
@@ -470,13 +553,21 @@ function BriefReadyWorkspace() {
                 }
                 rulesOnly={draft.rulesOnly}
                 onApplyReplyUpdates={(nextItems) =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    items: nextItems,
-                    briefMarkdown: prev.briefEditedByUser
+                  setDraft((prev) => {
+                    const nextBrief = prev.briefEditedByUser
                       ? prev.briefMarkdown
-                      : generateBriefMarkdown(nextItems, prev.projectType),
-                  }))
+                      : generateBriefMarkdown(nextItems, prev.projectType);
+                    return {
+                      ...prev,
+                      items: nextItems,
+                      briefMarkdown: nextBrief,
+                      versions: createVersionSnapshot(prev.versions ?? [], {
+                        label: "Applied client reply",
+                        items: nextItems,
+                        briefMarkdown: nextBrief,
+                      }),
+                    };
+                  })
                 }
                 onClearAll={handleClearAll}
                 onGoToPaste={() =>
@@ -494,6 +585,8 @@ function BriefReadyWorkspace() {
                 briefMarkdown={draft.briefMarkdown}
                 approvalId={draft.approvalId ?? null}
                 approvalRecord={draft.approvalRecord ?? null}
+                versions={draft.versions ?? []}
+                changeRequests={draft.changeRequests ?? []}
                 isPublishingApproval={isPublishingApproval}
                 isRefreshingApproval={isRefreshingApproval}
                 approvalError={approvalError}
@@ -501,6 +594,10 @@ function BriefReadyWorkspace() {
                   void handleCreateOrUpdateApprovalLink()
                 }
                 onRefreshApprovalStatus={() => void handleRefreshApprovalStatus()}
+                onCreateChangeRequest={handleCreateChangeRequest}
+                onAcceptChangeRequest={handleAcceptChangeRequest}
+                onRejectChangeRequest={handleRejectChangeRequest}
+                onRestoreVersion={handleRestoreVersion}
                 onGoToPaste={() =>
                   setDraft((prev) => ({ ...prev, stage: "paste" }))
                 }
