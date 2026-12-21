@@ -44,6 +44,11 @@ yarn-error.log*
 .vercel
 .netlify
 
+# local reference / submission files
+WhatsApp Image*.jpeg
+BriefReady_Problem_Statement.pdf
+BriefReady_Round1_Proposal.pdf
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

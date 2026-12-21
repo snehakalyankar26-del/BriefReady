@@ -55,7 +55,7 @@
 
 ## 3. Problem statement coverage
 
-Mapped against `BriefReady_Problem_Statement.pdf` in the repository root:
+Mapped against the BriefReady Project Brief Review problem statement:
 
 | Requirement | How it's met | File |
 | --- | --- | --- |
