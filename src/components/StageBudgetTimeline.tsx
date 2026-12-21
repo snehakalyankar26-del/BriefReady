@@ -34,6 +34,8 @@ interface StageBudgetTimelineProps {
   onClearAll: () => void;
   onGoToPaste: () => void;
   onGoToApproval: () => void;
+  onRunReview?: () => void;
+  hasInputText?: boolean;
 }
 
 export function StageBudgetTimeline({
@@ -51,6 +53,8 @@ export function StageBudgetTimeline({
   onClearAll,
   onGoToPaste,
   onGoToApproval,
+  onRunReview,
+  hasInputText = false,
 }: StageBudgetTimelineProps) {
   const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(null);
 
@@ -103,13 +107,24 @@ export function StageBudgetTimeline({
         <p className="mt-1 text-sm text-stone-600">
           Paste and review client messages first to populate budget constraints, timelines, and deliverables.
         </p>
-        <button
-          type="button"
-          onClick={onGoToPaste}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
-        >
-          Go to Paste messages
-        </button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {hasInputText && onRunReview && (
+            <button
+              type="button"
+              onClick={onRunReview}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+            >
+              Review messages now
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToPaste}
+            className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
+          >
+            Go to Paste messages
+          </button>
+        </div>
       </section>
     );
   }

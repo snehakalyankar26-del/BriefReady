@@ -17,6 +17,7 @@ interface StageReviewProps {
   onUpdateItem: (updated: Item) => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
+  onRunReview?: () => void;
 }
 
 const GROUP_ORDER: { status: ItemStatus; title: string; emptyCopy: string }[] = [
@@ -46,6 +47,7 @@ export function StageReview({
   onUpdateItem,
   onGoToPaste,
   onGoToBudgetTimeline,
+  onRunReview,
 }: StageReviewProps) {
   const [mobileTab, setMobileTab] = useState<"items" | "source">("items");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -221,7 +223,16 @@ export function StageReview({
         >
           {items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600">
-              No extracted items yet. Return to Paste messages and click &ldquo;Review requirements&rdquo;.
+              <p>No extracted items yet for these messages.</p>
+              {onRunReview && (
+                <button
+                  type="button"
+                  onClick={onRunReview}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
+                >
+                  Review messages now
+                </button>
+              )}
             </div>
           ) : (
             GROUP_ORDER.map(({ status, title, emptyCopy }) => {

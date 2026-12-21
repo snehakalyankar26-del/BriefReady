@@ -2,7 +2,7 @@
 
 **BriefReady** turns unstructured client messages into evidence-backed project briefs, budgets, timelines, clarifying questions, versioned change requests, and shareable client approval records — without guessing or presenting unverified assumptions as facts.
 
-**Live App:** [https://briefready-ai-assisted-development.netlify.app](https://briefready-ai-assisted-development.netlify.app)
+**Live App:** [https://briefready-review-app.netlify.app](https://briefready-review-app.netlify.app)
 
 ---
 

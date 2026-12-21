@@ -18,7 +18,6 @@ import {
   type ApprovalStatus,
 } from "@/lib/schema";
 import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
-import { downloadApprovedBriefPdf } from "@/lib/pdf-export";
 
 interface ClientApprovalViewProps {
   approvalId: string;
@@ -199,13 +198,15 @@ export function ClientApprovalView({ approvalId }: ClientApprovalViewProps) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  downloadApprovedBriefPdf({
-                    briefMarkdown: record.briefMarkdown,
-                    items: record.items,
-                    approvalRecord: record,
-                  })
-                }
+                onClick={() => {
+                  void import("@/lib/pdf-export").then(({ downloadApprovedBriefPdf }) => {
+                    downloadApprovedBriefPdf({
+                      briefMarkdown: record.briefMarkdown,
+                      items: record.items,
+                      approvalRecord: record,
+                    });
+                  });
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />

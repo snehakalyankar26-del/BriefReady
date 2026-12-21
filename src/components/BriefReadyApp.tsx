@@ -521,6 +521,7 @@ function BriefReadyWorkspace() {
                 onGoToBudgetTimeline={() =>
                   setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
                 }
+                onRunReview={() => void handleAnalyze()}
               />
             )}
 
@@ -576,6 +577,8 @@ function BriefReadyWorkspace() {
                 onGoToApproval={() =>
                   setDraft((prev) => ({ ...prev, stage: "approval" }))
                 }
+                hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
+                onRunReview={() => void handleAnalyze()}
               />
             )}
 
@@ -604,6 +607,8 @@ function BriefReadyWorkspace() {
                 onGoToBudgetTimeline={() =>
                   setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
                 }
+                hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
+                onRunReview={() => void handleAnalyze()}
               />
             )}
           </>

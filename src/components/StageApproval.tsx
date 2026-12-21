@@ -25,7 +25,6 @@ import type {
 } from "@/lib/schema";
 import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
 import { VersionHistoryPanel } from "./VersionHistoryPanel";
-import { downloadApprovedBriefPdf } from "@/lib/pdf-export";
 
 interface StageApprovalProps {
   items: Item[];
@@ -51,6 +50,8 @@ interface StageApprovalProps {
   onRestoreVersion: (versionId: string) => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
+  onRunReview?: () => void;
+  hasInputText?: boolean;
 }
 
 const APPROVAL_BADGE: Record<
@@ -89,8 +90,11 @@ export function StageApproval({
   onRestoreVersion,
   onGoToPaste,
   onGoToBudgetTimeline,
+  onRunReview,
+  hasInputText = false,
 }: StageApprovalProps) {
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   if (items.length === 0 && !briefMarkdown.trim()) {
     return (
@@ -102,13 +106,24 @@ export function StageApproval({
         <p className="mt-1 text-sm text-stone-600">
           Paste client messages and review requirements before sharing an approval link.
         </p>
-        <button
-          type="button"
-          onClick={onGoToPaste}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
-        >
-          Go to Paste messages
-        </button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {hasInputText && onRunReview && (
+            <button
+              type="button"
+              onClick={onRunReview}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+            >
+              Review messages now
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToPaste}
+            className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
+          >
+            Go to Paste messages
+          </button>
+        </div>
       </section>
     );
   }
@@ -139,13 +154,19 @@ export function StageApproval({
       ? versions[versions.length - 1].versionNumber
       : 1;
 
-  function handleExportPdf() {
-    downloadApprovedBriefPdf({
-      briefMarkdown,
-      items,
-      approvalRecord,
-      versionNumber: currentVersionNumber,
-    });
+  async function handleExportPdf() {
+    setIsExportingPdf(true);
+    try {
+      const { downloadApprovedBriefPdf } = await import("@/lib/pdf-export");
+      downloadApprovedBriefPdf({
+        briefMarkdown,
+        items,
+        approvalRecord,
+        versionNumber: currentVersionNumber,
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
   }
 
   return (
@@ -166,12 +187,15 @@ export function StageApproval({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={handleExportPdf}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
+            onClick={() => void handleExportPdf()}
+            disabled={isExportingPdf}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:bg-stone-300"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              {approvalRecord?.status === "approved"
+              {isExportingPdf
+                ? "Generating PDF..."
+                : approvalRecord?.status === "approved"
                 ? "Export approved PDF"
                 : "Export PDF"}
             </span>
