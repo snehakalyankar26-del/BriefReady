@@ -1,6 +1,8 @@
 import type { Item } from "./schema";
+import type { Contradiction } from "./contradictions";
 
 export type AskFirstTier =
+  | "Contradiction"
   | "Scope"
   | "Deadline"
   | "Responsibility & Budget"
@@ -16,6 +18,7 @@ export interface RankedQuestion {
 }
 
 const TIER_PRIORITY: Record<AskFirstTier, number> = {
+  Contradiction: 0,
   Scope: 1,
   Deadline: 2,
   "Responsibility & Budget": 3,
@@ -75,13 +78,35 @@ function toPoliteWhatsAppQuestion(rawQuestion: string): string {
 }
 
 /**
- * Ask-First Ranking: returns up to 5 open questions ordered by impact:
- * Scope -> Deadline -> Responsibility & Budget -> Style & Polish.
+ * Ask-First Ranking: returns up to `limit` open questions ordered by impact:
+ * Contradictions -> Scope -> Deadline -> Responsibility & Budget -> Style & Polish.
  */
 export function rankAskFirstQuestions(
   items: Item[],
-  limit = 5
+  limit = 5,
+  contradictions: Contradiction[] = []
 ): RankedQuestion[] {
+  const ranked: RankedQuestion[] = [];
+  const seenQuestions = new Set<string>();
+
+  for (const conflict of contradictions) {
+    const q = toPoliteWhatsAppQuestion(conflict.clarifyingQuestion);
+    const key = q.toLowerCase();
+    if (!q || seenQuestions.has(key)) continue;
+    seenQuestions.add(key);
+
+    ranked.push({
+      id: conflict.id,
+      rank: ranked.length + 1,
+      tier: "Contradiction",
+      question: q,
+      whyItMatters: conflict.whyItMatters,
+      itemText: conflict.topic,
+    });
+
+    if (ranked.length >= limit) return ranked;
+  }
+
   const openItems = items.filter(
     (item) =>
       (item.status === "assumed" || item.status === "missing") &&
@@ -105,10 +130,6 @@ export function rankAskFirstQuestions(
     if (a.impactOrder !== b.impactOrder) return a.impactOrder - b.impactOrder;
     return a.originalIndex - b.originalIndex;
   });
-
-  // Deduplicate identical questions while keeping top `limit`
-  const seenQuestions = new Set<string>();
-  const ranked: RankedQuestion[] = [];
 
   for (const entry of scored) {
     const q = toPoliteWhatsAppQuestion(entry.item.question);

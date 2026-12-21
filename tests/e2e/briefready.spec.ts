@@ -123,7 +123,7 @@ test.describe("BriefReady End-to-End", () => {
     await page.locator("main").getByRole("button", { name: /Budget and timeline/i }).click();
 
     await expect(
-      page.getByRole("heading", { name: /Ask-First Ranking \(Top 5\)/i })
+      page.getByRole("heading", { name: /Clarifying questions/i })
     ).toBeVisible();
 
     await page
@@ -143,6 +143,31 @@ test.describe("BriefReady End-to-End", () => {
     await expect(page.getByText(/Applied 1 accepted change/i)).toBeVisible();
     await expect(page.locator("#editable-brief-markdown")).toHaveValue(/15 June/);
     await expect(page.locator("#editable-brief-markdown")).toHaveValue(/No blog needed/);
+  });
+
+  test("detects contradictions across two pasted messages and surfaces clarifying questions", async ({
+    page,
+  }) => {
+    await page
+      .locator("#client-request-input")
+      .fill("We need a 5-page website launching by 30 May. No blog needed.");
+    await page.getByRole("button", { name: /Add another message/i }).click();
+    await page
+      .locator("textarea[id^=client-message-]")
+      .last()
+      .fill("Actually launch date is 15 June and we need a blog.");
+
+    await page.locator("main").getByRole("button", { name: /Review requirements/i }).click();
+    const conflictsPanel = page.getByTestId("contradictions-panel");
+    await expect(conflictsPanel).toBeVisible();
+    await expect(conflictsPanel).toContainText(/Conflicting deadline/i);
+    await expect(conflictsPanel).toContainText(/blog/i);
+
+    await page.locator("main").getByRole("button", { name: /Budget and timeline/i }).click();
+    await expect(
+      page.getByRole("heading", { name: /Clarifying questions — gaps & contradictions/i })
+    ).toBeVisible();
+    await expect(page.getByText("Contradiction").first()).toBeVisible();
   });
 
   test("End-to-end: paste, edit, copy, refresh persists draft", async ({

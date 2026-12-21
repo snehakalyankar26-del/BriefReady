@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Item } from "@/lib/schema";
+import { detectContradictions } from "@/lib/contradictions";
 import { formatWhatsAppQuestions, rankAskFirstQuestions } from "@/lib/ask-first";
 import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
 import { ReplyLoopPanel } from "./ReplyLoopPanel";
@@ -69,7 +70,8 @@ export function StageBudgetTimeline({
       item.status === "confirmed" &&
       (item.category === "deliverable" || item.category === "feature")
   );
-  const rankedQuestions = rankAskFirstQuestions(items, 5);
+  const contradictions = detectContradictions(items);
+  const rankedQuestions = rankAskFirstQuestions(items, 5, contradictions);
   const rankedIds = new Set(rankedQuestions.map((q) => q.id));
   const otherQuestionItems = items.filter(
     (item) =>
@@ -364,14 +366,14 @@ export function StageBudgetTimeline({
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-900">
                 <ListOrdered className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <span>Ask-First Ranking (Top {rankedQuestions.length})</span>
+                <span>Clarifying questions — gaps &amp; contradictions (Top {rankedQuestions.length})</span>
               </h3>
               <span className="text-[11px] font-medium text-stone-500">
                 WhatsApp-ready
               </span>
             </div>
             <p className="mt-1 text-xs text-stone-600">
-              Ordered by impact: Scope → Deadline → Responsibility &amp; Budget → Style.
+              Ordered by impact: Contradictions → Scope → Deadline → Responsibility &amp; Budget → Style.
             </p>
 
             {rankedQuestions.length === 0 ? (

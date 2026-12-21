@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, FileText, Info, ListChecks } from "lucide-react";
+import { AlertTriangle, ArrowRight, FileText, Info, ListChecks } from "lucide-react";
 import type { AnalysisEngine, ClientMessage, Item, ItemStatus } from "@/lib/schema";
+import { detectContradictions } from "@/lib/contradictions";
 import { StatusBadge } from "./StatusBadge";
 import { ItemCard } from "./ItemCard";
 import { SourceQuoteViewer } from "./SourceQuoteViewer";
@@ -73,6 +74,7 @@ export function StageReview({
   }
 
   const activeItem = items.find((i) => i.id === activeItemId) ?? null;
+  const contradictions = detectContradictions(items);
 
   const grouped: Record<ItemStatus, Item[]> = {
     confirmed: items.filter((item) => item.status === "confirmed"),
@@ -128,6 +130,37 @@ export function StageReview({
         >
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" aria-hidden="true" />
           <span>{notice}</span>
+        </div>
+      )}
+
+      {contradictions.length > 0 && (
+        <div
+          data-testid="contradictions-panel"
+          role="region"
+          aria-label="Contradictions detected"
+          className="rounded-xl border border-rose-300 bg-rose-50/80 p-4 text-sm text-rose-950"
+        >
+          <div className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+            <span>
+              {contradictions.length} Contradiction{contradictions.length === 1 ? "" : "s"} detected across messages
+            </span>
+          </div>
+          <ul className="mt-2.5 space-y-2">
+            {contradictions.map((c) => (
+              <li
+                key={c.id}
+                className="rounded-lg border border-rose-200 bg-white p-3 text-xs"
+              >
+                <p className="font-semibold text-rose-950">
+                  {c.topic}: <span className="font-normal text-stone-800">{c.summary}</span>
+                </p>
+                <p className="mt-1 font-medium text-stone-900">
+                  Clarifying question: {c.clarifyingQuestion}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
