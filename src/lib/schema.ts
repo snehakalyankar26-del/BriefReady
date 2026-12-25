@@ -62,6 +62,12 @@ export const ItemSchema = z.object({
   needsCheck: z.boolean().optional(),
   messageId: z.string().optional(),
   messageLabel: z.string().optional(),
+  /** Set when the client later replaced or withdrew this wording. */
+  supersededBy: z.string().optional(),
+  /** Client wording kept as evidence after you edit an item. */
+  originalQuote: z.string().optional(),
+  originalMessageLabel: z.string().optional(),
+  confirmedByUser: z.boolean().optional(),
 });
 export type Item = z.infer<typeof ItemSchema>;
 

@@ -11,7 +11,7 @@ import {
 } from "./schema";
 import { verifyItemsAgainstSource } from "./quote-verifier";
 import {
-  detectMixedOrHindiLanguage,
+  languageNotice,
   REQUIRED_DECISIONS,
   runRuleEngine,
   runRuleEngineOnMessages,
@@ -326,9 +326,7 @@ export async function analyzeClientText(
         mode
       );
 
-      const mixedNotice = detectMixedOrHindiLanguage(input.text)
-        ? "Mixed-language or Hindi text detected. Verify any translated interpretations against the original quotes."
-        : null;
+      const mixedNotice = languageNotice(input.text);
 
       return {
         items: finalItems,

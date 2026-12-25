@@ -1,3 +1,4 @@
+import { hasNegation, hasOptionalWording } from "./lexicon";
 import type { Item } from "./schema";
 
 export interface QuoteMatch {
@@ -117,18 +118,12 @@ export function findVerifiedQuote(
   return matches[0];
 }
 
-const NEGATION_PATTERN =
-  /\b(no|not|without|skip|exclude|excluding|don't\s+need|do\s+not\s+need|won't\s+need|not\s+needed|not\s+required)\b/i;
-
-const OPTIONAL_PATTERN =
-  /\b(maybe|perhaps|possibly|eventually|later|down\s+the\s+line|phase\s*2|nice\s+to\s+have|if\s+possible|optional)\b/i;
-
 export function isNegatedText(text: string): boolean {
-  return NEGATION_PATTERN.test(text);
+  return hasNegation(text);
 }
 
 export function isOptionalText(text: string): boolean {
-  return OPTIONAL_PATTERN.test(text);
+  return hasOptionalWording(text);
 }
 
 /**
