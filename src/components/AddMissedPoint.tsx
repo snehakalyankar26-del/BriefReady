@@ -55,7 +55,7 @@ export function AddMissedPoint({
           <select value={messageId} onChange={(e) => setMessageId(e.target.value)} className={field}>
             {sources.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.label} ({m.channel})
+                {m.label} · {m.channel}
               </option>
             ))}
           </select>
