@@ -12,4 +12,4 @@ The Round 1 and Round 2 PDFs are not in the repository (they are git-ignored), s
 | One PDF export | jsPDF download, or browser print for non-Latin scripts | The PDF font cannot draw Devanagari |
 | Legal-style sign-off was never possible | Labelled acknowledgement only | No identity verification |
 | Compare AI and rules accuracy | Rules measured; AI not measured | No API key available |
-| Multilingual recall expected to be high | 53.9% on unseen text | Pattern rules have a limited vocabulary; reported as measured |
+| Multilingual recall expected to be high | 48% to 67% on unseen text | Pattern rules have a limited vocabulary; reported as measured |

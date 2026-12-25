@@ -27,6 +27,8 @@ An item read from the client carries a quote that is an exact slice of a stored 
 ## Offline rules (`lexicon.ts`, `rule-engine.ts`)
 Text is split into clauses (sentence marks including `।`, contrast words, spoken fillers, verb-final endings, correction words). Each clause is checked for negation, then optional wording, then concrete features, pages, dates, money, revisions and content ownership. A correction such as "actually" or "माफ़ कीजिए" marks the earlier value of the same kind as replaced. Word boundaries are Unicode-aware because `\b` fails on Devanagari.
 
+Things outside the fixed feature list are found by their head word in `requests.ts` ("price list", "lista de precios", "सूची").
+
 This is pattern matching. It has a fixed vocabulary and does not understand sentences.
 
 ## AI results (`gemini.ts`)

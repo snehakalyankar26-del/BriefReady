@@ -163,6 +163,12 @@ test.describe("BriefReady End-to-End", () => {
     await expect(conflictsPanel).toContainText(/Conflicting deadline/i);
     await expect(conflictsPanel).toContainText(/blog/i);
 
+    // Nothing is settled for you; choosing the newer wording clears each conflict.
+    await conflictsPanel.getByRole("button", { name: /Keep .*15 June/ }).click();
+    await expect(conflictsPanel).not.toContainText(/Conflicting deadline/i);
+    await expect(conflictsPanel).toContainText(/blog/i);
+    await expect(page.getByText(/You chose the other wording|Replaced/).first()).toBeAttached();
+
     await page.locator("main").getByRole("button", { name: /Budget and timeline/i }).click();
     await expect(
       page.getByRole("heading", { name: /Clarifying questions — gaps & contradictions/i })

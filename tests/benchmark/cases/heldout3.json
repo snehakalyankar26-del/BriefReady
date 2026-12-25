@@ -1,0 +1,822 @@
+[
+ {
+  "id": "h3-en-01",
+  "lang": "en",
+  "text": "hey so um we run a dog grooming place and what i really want is like people picking a slot online you know and uh a price list by breed size would be great",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "picking a slot online"
+   },
+   {
+    "kind": "scope",
+    "evidence": "price list by breed size"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-02",
+  "lang": "en",
+  "text": "Morning! Can you redo our bakery menu as a printable A4? We've got the Easter rush so I'd need it inside 9 days.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "redo our bakery menu as a printable A4"
+   },
+   {
+    "kind": "date",
+    "evidence": "inside 9 days"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-03",
+  "lang": "en",
+  "text": "Please no pop-ups. I hate them. Gallery of finished kitchens, yes. A blog, absolutely not.",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "no pop-ups"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Gallery of finished kitchens"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "A blog, absolutely not"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-04",
+  "lang": "en",
+  "text": "I can stretch to £600 for the whole thing... actually scratch that, my partner says £450 and not a penny more",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "£450"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-05",
+  "lang": "en",
+  "text": "The physio clinic site needs an intake form patients fill before their first visit. Somewhere down the line maybe video consults, not now though.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "intake form"
+   },
+   {
+    "kind": "optional",
+    "evidence": "maybe video consults"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-06",
+  "lang": "en",
+  "text": "ok so the florist thing uh wedding packages page and a contact page and the photos i'll get my cousin to send those over she shot everything",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "wedding packages page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "contact page"
+   },
+   {
+    "kind": "owner",
+    "evidence": "photos i'll get my cousin to send"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-07",
+  "lang": "en",
+  "text": "Quick one - do you also do hosting? Just asking for now, nothing decided.",
+  "expected": []
+ },
+ {
+  "id": "h3-en-08",
+  "lang": "en",
+  "text": "For the logo I'm expecting three rounds of changes. Hmm, on second thought two is plenty.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "logo"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "two is plenty"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-09",
+  "lang": "en",
+  "text": "We wanted a members area for the gym but forget it, too much hassle for the front desk. Just the class timetable and trainer bios.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "class timetable"
+   },
+   {
+    "kind": "scope",
+    "evidence": "trainer bios"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-10",
+  "lang": "en",
+  "text": "Words for every page will come from me, I used to be a copywriter lol. You just make it look sharp.",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "Words for every page will come from me"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-11",
+  "lang": "en",
+  "text": "thanks again for yesterday, the kids loved the biscuits you brought round. talk soon x",
+  "expected": []
+ },
+ {
+  "id": "h3-en-12",
+  "lang": "en",
+  "text": "i need the app done before the food festival on 14 March and it has to let stallholders mark items as sold out",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "before the food festival on 14 March"
+   },
+   {
+    "kind": "scope",
+    "evidence": "let stallholders mark items as sold out"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-13",
+  "lang": "en",
+  "text": "Don't want to sell anything through the website, we're a funeral home, it'd feel wrong. Obituary notices with a space for condolences is what families keep requesting.",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "Don't want to sell anything through the website"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Obituary notices"
+   },
+   {
+    "kind": "scope",
+    "evidence": "space for condolences"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-14",
+  "lang": "en",
+  "text": "budget wise we've put aside 2,500 dollars, you'd get the drone footage from us, and if it goes well perhaps a spanish version next year",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "2,500 dollars"
+   },
+   {
+    "kind": "owner",
+    "evidence": "drone footage from us"
+   },
+   {
+    "kind": "optional",
+    "evidence": "perhaps a spanish version next year"
+   }
+  ]
+ },
+ {
+  "id": "h3-en-15",
+  "lang": "en",
+  "text": "erm yeah the flyer... double sided... for the car wash... can you turn it round by friday no wait monday is fine monday",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "flyer"
+   },
+   {
+    "kind": "date",
+    "evidence": "monday is fine"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-01",
+  "lang": "hinglish",
+  "text": "bhaiya mera tiffin service hai toh ek chhota sa app chahiye jisme log weekly plan le sakein aur pause bhi kar sakein jab bahar ho",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "chhota sa app"
+   },
+   {
+    "kind": "scope",
+    "evidence": "weekly plan le sakein"
+   },
+   {
+    "kind": "scope",
+    "evidence": "pause bhi kar sakein"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-02",
+  "lang": "hinglish",
+  "text": "Salon ki website pe online payment mat daalna, hum cash aur UPI counter pe hi lete hain. Rate card zaroor dikhna chahiye.",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "online payment mat daalna"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Rate card"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-03",
+  "lang": "hinglish",
+  "text": "dekho 15 hazaar tak de sakta hoon... nahi nahi papa bol rahe 12 hazaar final",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "12 hazaar"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-04",
+  "lang": "hinglish",
+  "text": "Shaadi ka season aa raha hai, invitation video 10 din ke andar mil jaayega kya? Chahiye hi chahiye.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "invitation video"
+   },
+   {
+    "kind": "date",
+    "evidence": "10 din ke andar"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-05",
+  "lang": "hinglish",
+  "text": "haan to matlab woh coaching class ka jo hai na usme uh result wala page aur fees ka structure aur admission enquiry form bas itna",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "result wala page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "fees ka structure"
+   },
+   {
+    "kind": "scope",
+    "evidence": "admission enquiry form"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-06",
+  "lang": "hinglish",
+  "text": "Abhi ke liye sirf catalogue. Delivery tracking baad mein dekhenge agar dhandha badha toh.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "catalogue"
+   },
+   {
+    "kind": "optional",
+    "evidence": "Delivery tracking baad mein dekhenge"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-07",
+  "lang": "hinglish",
+  "text": "Product ki photos main khud kheench ke bhej dunga, lekin description aap likhoge na?",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "photos main khud kheench ke bhej dunga"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-08",
+  "lang": "hinglish",
+  "text": "Kal aapka phone nahi laga. Free ho to ek baar ring karna.",
+  "expected": []
+ },
+ {
+  "id": "h3-hinglish-09",
+  "lang": "hinglish",
+  "text": "Visiting card aur shop ka board dono design karne hain. Changes do baar tak chalega usse zyada nahi maangunga",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "Visiting card"
+   },
+   {
+    "kind": "scope",
+    "evidence": "shop ka board"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "Changes do baar"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-10",
+  "lang": "hinglish",
+  "text": "pehle socha tha chatbot lagwayenge but rehne do, customers seedha WhatsApp karte hain to wahi button laga do",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "WhatsApp karte hain to wahi button"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-11",
+  "lang": "hinglish",
+  "text": "Gym wala logo black mein nahi chahiye bilkul, aur koi dumbbell bhi nahi please",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "logo"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "black mein nahi chahiye"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "koi dumbbell bhi nahi"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-12",
+  "lang": "hinglish",
+  "text": "sir ek doubt tha, app banane mein generally kitna time lagta hai? bas idea ke liye pooch raha",
+  "expected": []
+ },
+ {
+  "id": "h3-hinglish-13",
+  "lang": "hinglish",
+  "text": "Diwali se pehle live hona chahiye yaar, mithai ke box ka pre-order lena hai online",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "Diwali se pehle"
+   },
+   {
+    "kind": "scope",
+    "evidence": "pre-order lena hai online"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-14",
+  "lang": "hinglish",
+  "text": "Menu ka content meri wife degi, aap bas QR code wala digital menu bana do, 4k denge uske",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "content meri wife degi"
+   },
+   {
+    "kind": "scope",
+    "evidence": "QR code wala digital menu"
+   },
+   {
+    "kind": "budget",
+    "evidence": "4k"
+   }
+  ]
+ },
+ {
+  "id": "h3-hinglish-15",
+  "lang": "hinglish",
+  "text": "umm ek teen hafte... actually ek mahina le lo koi jaldi nahi, property listing wali site hai, filter by area hona mangta hai",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "ek mahina"
+   },
+   {
+    "kind": "scope",
+    "evidence": "property listing wali site"
+   },
+   {
+    "kind": "scope",
+    "evidence": "filter by area"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-01",
+  "lang": "hi",
+  "text": "नमस्ते जी, हमारी आयुर्वेदिक दवाओं की दुकान है, एक वेबसाइट बनवानी है जिस पर वैद्य जी से मिलने का समय बुक हो सके।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "एक वेबसाइट"
+   },
+   {
+    "kind": "scope",
+    "evidence": "समय बुक हो सके"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-02",
+  "lang": "hi",
+  "text": "पूरे काम के आठ हज़ार रुपये दूँगा, इससे ऊपर मत सोचिए",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "आठ हज़ार रुपये"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-03",
+  "lang": "hi",
+  "text": "वो क्या है कि अ स्कूल का जो ऐप है उसमें मतलब बच्चों की हाज़िरी और होमवर्क दिखे माँ बाप को बस",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "बच्चों की हाज़िरी"
+   },
+   {
+    "kind": "scope",
+    "evidence": "होमवर्क दिखे"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-04",
+  "lang": "hi",
+  "text": "विज्ञापन बिल्कुल नहीं चाहिए साइट पर। मंदिर ट्रस्ट की है, अच्छा नहीं लगता।",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "विज्ञापन बिल्कुल नहीं चाहिए"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-05",
+  "lang": "hi",
+  "text": "पंद्रह तारीख तक चाहिए था... नहीं, बीस तक भी चलेगा, उद्घाटन आगे खिसक गया है",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "बीस तक"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-06",
+  "lang": "hi",
+  "text": "डेयरी के लिए रोज़ के दूध का हिसाब रखने वाला पन्ना बनाइए। ऑनलाइन भुगतान शायद आगे चलकर जोड़ेंगे।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "दूध का हिसाब रखने वाला पन्ना"
+   },
+   {
+    "kind": "optional",
+    "evidence": "ऑनलाइन भुगतान शायद आगे चलकर"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-07",
+  "lang": "hi",
+  "text": "आपको दिवाली की बहुत बहुत शुभकामनाएँ, परिवार में सबको प्रणाम कहिए।",
+  "expected": []
+ },
+ {
+  "id": "h3-hi-08",
+  "lang": "hi",
+  "text": "फ़ोटो हमारा बेटा भेज देगा, लिखने का काम आप ही देख लीजिए।",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "फ़ोटो हमारा बेटा भेज देगा"
+   },
+   {
+    "kind": "owner",
+    "evidence": "लिखने का काम आप ही देख लीजिए"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-09",
+  "lang": "hi",
+  "text": "दर्ज़ी की दुकान का पर्चा छपवाना है। डिज़ाइन में तीन बार तक बदलाव करवा सकते हैं ना, तय रहा तीन बार।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "पर्चा"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "तय रहा तीन बार"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-10",
+  "lang": "hi",
+  "text": "पहले गाना लगवाने को कहा था वेबसाइट खुलते ही, वो रहने दीजिए। बस गैलरी और हमारा पता नक्शे के साथ।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "गैलरी"
+   },
+   {
+    "kind": "scope",
+    "evidence": "पता नक्शे के साथ"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-11",
+  "lang": "hi",
+  "text": "क्या आप मोबाइल ठीक करने का काम भी करते हैं?",
+  "expected": []
+ },
+ {
+  "id": "h3-hi-12",
+  "lang": "hi",
+  "text": "खाद बीज की दुकान है हमारी। किसानों के लिए भाव की सूची चाहिए जिसे मैं खुद बदल सकूँ, और अंग्रेज़ी बिल्कुल मत रखना।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "भाव की सूची"
+   },
+   {
+    "kind": "scope",
+    "evidence": "खुद बदल सकूँ"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "अंग्रेज़ी बिल्कुल मत रखना"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-13",
+  "lang": "hi",
+  "text": "दो हफ़्ते में हो जाए तो बढ़िया, नवरात्रि से दुकान पर भीड़ शुरू हो जाती है",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "दो हफ़्ते में"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-14",
+  "lang": "hi",
+  "text": "लोगो नया बनाना है मिठाई वाले डिब्बे के लिए, पाँच सौ... रुकिए, सात सौ रुपये दे देंगे",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "लोगो नया"
+   },
+   {
+    "kind": "budget",
+    "evidence": "सात सौ रुपये"
+   }
+  ]
+ },
+ {
+  "id": "h3-hi-15",
+  "lang": "hi",
+  "text": "हाँ तो वो अगर बजट बचा तो एक छोटा वीडियो भी बनवा लेंगे, पर अभी सिर्फ़ निमंत्रण कार्ड",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "छोटा वीडियो भी बनवा लेंगे"
+   },
+   {
+    "kind": "scope",
+    "evidence": "निमंत्रण कार्ड"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-01",
+  "lang": "es",
+  "text": "Hola, tengo una peluquería y quiero que las clientas puedan reservar cita desde el móvil, que el teléfono no para de sonar.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "reservar cita desde el móvil"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-02",
+  "lang": "es",
+  "text": "pues mira eh es para el taller mecánico y nada una página con los servicios y uno de esos mapas para que sepan llegar",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "página con los servicios"
+   },
+   {
+    "kind": "scope",
+    "evidence": "mapas para que sepan llegar"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-03",
+  "lang": "es",
+  "text": "Nada de tienda online, por favor. Solo vendemos en el mercado. Lo que sí quiero es contar la historia de la quesería.",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "Nada de tienda online"
+   },
+   {
+    "kind": "scope",
+    "evidence": "contar la historia de la quesería"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-04",
+  "lang": "es",
+  "text": "Puedo pagar 900 euros. Bueno, lo he hablado con mi socio y podemos subir a 1.100.",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "1.100"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-05",
+  "lang": "es",
+  "text": "Necesito el cartel de la feria para el jueves que viene sin falta",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "cartel de la feria"
+   },
+   {
+    "kind": "date",
+    "evidence": "para el jueves que viene"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-06",
+  "lang": "es",
+  "text": "Más adelante quizá un programa de puntos para los clientes fijos, pero ahora mismo solo la carta digital del bar.",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "quizá un programa de puntos"
+   },
+   {
+    "kind": "scope",
+    "evidence": "carta digital del bar"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-07",
+  "lang": "es",
+  "text": "Las fotos de las habitaciones las pongo yo, que las hizo un fotógrafo el año pasado. Los textos en inglés te los encargo a ti.",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "fotos de las habitaciones las pongo yo"
+   },
+   {
+    "kind": "owner",
+    "evidence": "textos en inglés te los encargo a ti"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-08",
+  "lang": "es",
+  "text": "¿Qué tal las vacaciones? Cuando vuelvas nos tomamos un café.",
+  "expected": []
+ },
+ {
+  "id": "h3-es-09",
+  "lang": "es",
+  "text": "Incluye dos rondas de cambios, ¿no? Con dos me apaño.",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "Con dos me apaño"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-10",
+  "lang": "es",
+  "text": "al principio dije que quería un foro para los alumnos de la autoescuela pero quítalo nadie lo va a usar mejor tests de práctica",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "tests de práctica"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-11",
+  "lang": "es",
+  "text": "No quiero que salgan los precios de los tratamientos en la web de la clínica dental.",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "No quiero que salgan los precios"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-12",
+  "lang": "es",
+  "text": "vale entonces o sea la app de la comunidad de vecinos que se puedan avisar averías y ver las actas y eso en un par de meses vamos",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "avisar averías"
+   },
+   {
+    "kind": "scope",
+    "evidence": "ver las actas"
+   },
+   {
+    "kind": "date",
+    "evidence": "en un par de meses"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-13",
+  "lang": "es",
+  "text": "Una pregunta, ¿tú trabajas también con WordPress o solo haces cosas a medida?",
+  "expected": []
+ },
+ {
+  "id": "h3-es-14",
+  "lang": "es",
+  "text": "Somos una floristería. Catálogo de ramos para funerales y bodas, y el presupuesto son unos 700 pavos.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "Catálogo de ramos"
+   },
+   {
+    "kind": "budget",
+    "evidence": "700 pavos"
+   }
+  ]
+ },
+ {
+  "id": "h3-es-15",
+  "lang": "es",
+  "text": "Lo del boletín por correo ya veremos. Y por favor, fondo negro no, que parece una discoteca y vendemos ropa de bebé.",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "boletín por correo ya veremos"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "fondo negro no"
+   }
+  ]
+ }
+]

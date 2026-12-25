@@ -2,28 +2,30 @@
 
 Judged by the builder against its own tests, so treat it as an estimate.
 
-| Area | Out of | After first build | After fixes |
-|---|---|---|---|
-| Three improvements | 30 | 22 | 24 |
-| End-to-end reliability | 25 | 15 | 21 |
-| Technical implementation | 20 | 15 | 17 |
-| Usability and practicality | 15 | 10 | 11 |
-| Documentation and testing | 10 | 6 | 9 |
-| **Total** | **100** | **68** | **82** |
+| Area | Out of | After first build | After fixes | After accuracy work |
+|---|---|---|---|---|
+| Three improvements | 30 | 22 | 24 | 25 |
+| End-to-end reliability | 25 | 15 | 21 | 21 |
+| Technical implementation | 20 | 15 | 17 | 17 |
+| Usability and practicality | 15 | 10 | 11 | 11 |
+| Documentation and testing | 10 | 6 | 9 | 9 |
+| **Total** | **100** | **68** | **82** | **83** |
 
-## Gaps closed between the two scores
+## Gaps closed after the first score
 
 - Saved data could be lost on reload: fixed, with a test.
 - Refusals, corrections and questions could be confirmed: fixed in the rules and in the AI path.
 - Change requests and plan updates gave wrong results: fixed.
 - No accessibility check: added for contrast, names and ids; one failure fixed.
 - No testing notes or project document: written.
+- Low recall: raised from 54% to 67% on held-out set 2, and from 26% to 48% on the new set 3.
+- Conflicts between messages had no action: one click now settles them.
 
 ## Evidence for each mark
 
 | Area | Evidence | Why not full marks |
 |---|---|---|
-| Improvements, 24 | All three built; unit and browser tests; 4 languages with 36 labelled cases each | Offline recall is 54%; AI never measured |
+| Improvements, 25 | All three built; unit and browser tests; 4 languages with labelled tuning and unseen cases | Unseen recall is 48% to 67%; AI never measured |
 | Reliability, 21 | 17 browser tests on a production build; offline reload; bad input | Not deployed; Chromium only; shared links untested live |
 | Technical, 17 | Quotes re-verified; strict types; downgrade-only AI check; no key in the client | Pattern rules; in-memory rate limit; local storage only |
 | Usability, 11 | One-click demo; 360px layout; labels as well as colour | No user testing; six stages to learn; English interface |

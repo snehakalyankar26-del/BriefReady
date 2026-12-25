@@ -15,4 +15,4 @@ Open **Compare**, **Use sample change**, **Show differences**. "Budget $2,800 to
 Open **Plan & sign-off**, **Generate**. "Costs are marked missing, not guessed." Enter one cost. Open a dependency and tick a later round to show the circular error, then untick it. Type a name, tick the box, record. **Download PDF**. "An acknowledgement, not a legal signature."
 
 **1:40 – Offline and languages (20s)**
-Turn Wi-Fi off and reload (production build only). Press **Judge demo** or the **Hindi request** preset. "It still works. On unseen messages our rules score 87% precision and 54% recall, so you check the review and add what it missed."
+Turn Wi-Fi off and reload (production build only). Press **Judge demo** or the **Hindi request** preset. "It still works. On unseen messages our rules catch between half and two thirds of requests, so you check the review and add what it missed."

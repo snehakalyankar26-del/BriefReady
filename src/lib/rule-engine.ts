@@ -21,6 +21,9 @@ import {
   INTENT,
   MONEY,
   PAGE_COUNT,
+  RELATIVE_DATE,
+  THOUSANDS,
+  WEEKDAY,
   REVISIONS,
   conceptIdsIn,
   detectLanguage,
@@ -28,11 +31,14 @@ import {
   hasNegation,
   hasOptionalWording,
   isBareCorrection,
+  isOnlyNotNow,
+  isTellLater,
   isBareNegation,
   stripNegationIdioms,
   toAsciiDigits,
   words,
 } from "./lexicon";
+import { findRequested } from "./requests";
 
 interface ClauseSpan {
   text: string;
@@ -100,6 +106,8 @@ const BOUNDARY = new RegExp(
     "…",
     // "not $5000, it is $3000"
     ",\\s+(?=(?:it['’]?s|it\\s+is|sino)(?![\\p{L}]))",
+    // "… anymore just the catalogue", "… and like the budget was …"
+    "\\s+(?=(?:just\\s+(?:the|a|an)|and\\s+like)\\s)",
     // contrast words
     `,?\\s+(?:${CONTRAST})(?![\\p{L}\\p{M}])\\s*`,
     // ", no …" / " and we …"
@@ -513,15 +521,16 @@ function extractExplicitItems(
         clause.text
       ) ??
       CALENDAR_DATE.exec(clause.text) ??
-      DURATION.exec(clause.text);
-    const budgetMatch = MONEY.exec(clause.text);
+      DURATION.exec(clause.text) ??
+      RELATIVE_DATE.exec(clause.text);
+    const budgetMatch = MONEY.exec(clause.text) ?? THOUSANDS.exec(clause.text);
     const revisionsMatch = REVISIONS.exec(clause.text);
     const mentioned = CONCEPTS.filter((c) => c.pattern.test(clause.text));
 
     // 1. Negations -> confirmed exclusion constraint (never deliverable/feature)
-    if (hasNegation(clause.text)) {
+    if (hasNegation(clause.text) && !isOnlyNotNow(clause.text)) {
       // "15 June nahi" withdraws a value; it is not an excluded feature.
-      const withdrawn = [dateMatch, budgetMatch].filter(Boolean) as RegExpExecArray[];
+      const withdrawn = [dateMatch, budgetMatch, pageCountMatch, WEEKDAY.exec(clause.text)].filter(Boolean) as RegExpExecArray[];
       if (withdrawn.length > 0 && mentioned.length === 0) {
         for (const w of withdrawn) {
           const key = amountOrDateKey(w[0]);
@@ -578,7 +587,7 @@ function extractExplicitItems(
     }
 
     // 2. Tentative / optional items -> unclear feature, never confirmed
-    if (hasOptionalWording(clause.text)) {
+    if (hasOptionalWording(clause.text) && !isTellLater(clause.text)) {
       push(whole(), "opt", {
         label: "Optional / future idea",
         category: "feature",
@@ -590,7 +599,6 @@ function extractExplicitItems(
       continue;
     }
 
-    const before = items.length;
 
     // 3. Explicit page count or named pages
     if (pageCountMatch) {
@@ -635,8 +643,11 @@ function extractExplicitItems(
       for (const c of mentioned) {
         // A logo or photo the client will supply is content, not a deliverable.
         if (ownerMatch && c.pattern.test(ownerMatch[0])) continue;
-        if (c.needsIntent && (!INTENT.test(clause.text) || pageCountMatch || mentioned.length > 1)) {
-          continue;
+        if (c.needsIntent) {
+          // "a form on the website" mentions the site; it does not ask for one.
+          const at = c.pattern.exec(clause.text) as RegExpExecArray;
+          const onExisting = /\b(?:on|in|to|for)\s+(?:the|our|my)\s+$/i.test(clause.text.slice(0, at.index));
+          if (!INTENT.test(clause.text) || pageCountMatch || onExisting) continue;
         }
         const match = c.pattern.exec(clause.text) as RegExpExecArray;
         if (c.category === "feature") addressedDecisions.add("features");
@@ -650,6 +661,25 @@ function extractExplicitItems(
           question: askedAsQuestion ? `Do you want "${match[0]}" included in this version?` : "",
           impact: "high",
           decisionKey: c.category === "feature" ? "features" : undefined,
+        });
+      }
+    }
+
+    // Things outside the fixed list, unless a concept above already covers the words.
+    if (!coreFeaturesMatch && !askedAsQuestion && !ownerMatch) {
+      for (const found of findRequested(clause.text)) {
+        const start = clause.start + found.index;
+        const end = start + found.text.length;
+        const taken = items.some(
+          (i) => i.start !== null && i.end !== null && start < i.end && i.start < end
+        );
+        if (taken) continue;
+        addressedDecisions.add("features");
+        push(Object.assign([found.text], { index: found.index }) as unknown as RegExpExecArray, "req", {
+          label: "Requested item",
+          category: "feature",
+          reason: "Client named this as something wanted.",
+          impact: "medium",
         });
       }
     }
@@ -751,7 +781,7 @@ function extractExplicitItems(
     }
 
     // 12. "… sorry, 3000" — a bare number correcting the last budget
-    if (corrected && items.length === before && active("budget").length > 0) {
+    if (corrected && !budgetMatch && !dateMatch && active("budget").length > 0) {
       const bare = BARE_AMOUNT.exec(stripNegationIdioms(clause.text));
       if (bare && (amountOrDateKey(bare[0]).length >= 3 || /[^\d०-९,.\s]/.test(bare[0]))) {
         push(bare, "budget", {

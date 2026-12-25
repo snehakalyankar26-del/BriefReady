@@ -23,6 +23,8 @@ All three promised improvements are built. Automated tests exercise each area; g
 
 ## 3. Multilingual offline extraction
 - Rules for English, Hinglish, Hindi (Devanagari) and Spanish: negations, maybe/later ideas, self-corrections, voice-note run-ons.
+- Requested things outside a fixed list are found by their head word; dates such as "next Tuesday" and amounts written in words are read.
+- Conflicting messages can be settled with one click; the other value stays visible as replaced.
 - Runs in the browser. After the first load the app reloads and reviews with no network.
 - Labelled benchmark with rule and AI paths scored separately. See [BENCHMARK.md](BENCHMARK.md). **AI was not run** (no API key).
 

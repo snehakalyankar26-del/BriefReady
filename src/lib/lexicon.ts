@@ -36,6 +36,10 @@ const NEGATION_IDIOMS = words(
     "no\\s+(?:problem|worries|rush|hurry|later\\s+than|more\\s+than|doubt)",
     "not\\s+(?:later\\s+than|more\\s+than|sure|only|just)",
     "why\\s+not",
+    "(?:us|usse|इस|उस|उससे)\\s*(?:se\\s+|से\\s+)?(?:upar|zyada|jyada|ऊपर|ज़्यादा|ज्यादा)\\s+(?:nahi|nahin|nhi|नहीं)",
+    "not\\s+committing(?:\\s+to\\s+anything)?",
+    "(?<=\\S\\s)no(?=\\s*[?.!]*$)",
+    "अच्छा\\s+नहीं\\s+आता",
     "can['’]?t\\s+wait",
     "(?:don['’]?t|do\\s+not)\\s+forget",
     "no\\s+(?:less|fewer)\\s+than",
@@ -61,7 +65,7 @@ const NEGATION = words(
     "cannot|can['’]?t|never",
     "(?:don['’]?t|do\\s+not)\\s+(?:launch|deliver|have\\s+(?:a\\s+)?budget)",
     // Hinglish
-    "nahi|nahin|nhi|nai",
+    "nahi|nahin|nhi|nai|chhod\\s+do|छोड़\\s+(?:दो|दीजिए)",
     "mat\\s+(?:karo|karna|rakho|rakhna|dalo|daalo|banao|banana|lagao|lagana|add)",
     "hata\\s+(?:do|dena|dijiye)|rehne\\s+(?:do|dena|dijiye)",
     // Hindi
@@ -106,6 +110,20 @@ export function hasNegation(text: string): boolean {
 
 export function hasOptionalWording(text: string): boolean {
   return OPTIONAL.test(text);
+}
+
+const NOT_NOW = words("abhi\\s+(?:nahi|nahin|nhi)|अभी\\s+नहीं|not\\s+(?:now|yet|for\\s+now)|(?:por\\s+)?ahora\\s+no", "giu");
+
+/** "Blog later, not now": the only refusal is "not now", so it stays a later idea. */
+export function isOnlyNotNow(text: string): boolean {
+  return OPTIONAL.test(text) && !hasNegation(text.replace(NOT_NOW, " "));
+}
+
+const TELL_LATER = words("(?:baad\\s+(?:mein|me)|बाद\\s+में)\\s+(?:batata|bataunga|bataungi|bataenge|बताता|बताऊँगा|बताऊंगा)|(?:let\\s+you\\s+know|tell\\s+you|talk)\\s+later");
+
+/** "I'll tell you later" is about the conversation, not the scope. */
+export function isTellLater(text: string): boolean {
+  return TELL_LATER.test(text);
 }
 
 export function hasCorrection(text: string): boolean {
@@ -252,6 +270,26 @@ export const CALENDAR_DATE = words(
   ].join("|")
 );
 
+const DAY_EN = "monday|tuesday|wednesday|thursday|friday|saturday|sunday";
+const DAY_ES = "lunes|martes|miércoles|jueves|viernes|sábado|domingo";
+const DAY_HI = "सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार";
+
+export const WEEKDAY = words(`${DAY_EN}|${DAY_ES}|${DAY_HI}`);
+
+export const RELATIVE_DATE = words(
+  [
+    `(?:(?:by|before|next|this)\\s+)(?:next\\s+)?(?:${DAY_EN})`,
+    `(?:by\\s+)?(?:the\\s+)?end\\s+of\\s+(?:next\\s+|this\\s+|the\\s+)?(?:week|month|year|${MONTH_EN})`,
+    `(?:by\\s+|before\\s+)(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)(?:\\s+of\\s+(?:${MONTH_EN}))?`,
+    `(?:${DAY_EN}|${DAY_ES}|${DAY_HI})\\s+(?:tak|तक)`,
+    `(?:el\\s+)?(?:próximo\\s+)?(?:${DAY_ES})(?:\\s+que\\s+viene)?`,
+    "[\\d०-९]{1,2}\\s+(?:tareekh|tarikh|तारीख़|तारीख)(?:\\s+(?:tak|तक))?",
+    "(?:a\\s+)?(?:fin(?:al)?|finales)\\s+de\\s+mes",
+    `(?:en|plazo\\s+es\\s+de)\\s+(?:un|una|dos|tres|cuatro)\\s+(?:mes|meses|semanas?)`,
+    "(?:एक|दो|तीन|चार)\\s+(?:हफ़्ते|हफ्ते|महीने|महीना)\\s+(?:के\\s+अंदर|में|तक)",
+  ].join("|")
+);
+
 const PERIOD =
   "weeks?|days?|months?|hafte|hafton|haftey|hapte|din|mahine|mahino|हफ्ते|हफ़्ते|हफ्तों|सप्ताह|दिन|दिनों|महीने|महीनों|semanas?|días?|dias?|meses|mes";
 
@@ -264,8 +302,10 @@ export const DURATION = words(
   ].join("|")
 );
 
-const AMOUNT = "[\\d०-९](?:[\\d०-९,.]*[\\d०-९])?";
-const MULTIPLIER = "(?:\\s?(?:k|lakh|lac|hazaar|hazar|thousand|mil|लाख|हज़ार|हजार))?";
+const WORD_AMOUNT =
+  "(?:(?:ek|do|teen|char|chaar|paanch|panch|das|barah|baarah|pandrah|bees|pachees|pachaas|एक|दो|तीन|चार|पांच|पाँच|दस|बारह|पंद्रह|बीस|पच्चीस|तीस|चालीस|पचास|one|two|three|four|five|six|ten|twenty|fifty|un|dos|tres|cuatro|cinco|diez|veinte)\\s+(?:hazaar|hazar|lakh|हज़ार|हजार|लाख|thousand|mil|hundred|sau|सौ))";
+const AMOUNT = `(?:[\\d०-९](?:[\\d०-९,.]*[\\d०-९])?|${WORD_AMOUNT})`;
+const MULTIPLIER = "(?:\\s?(?:k(?![\\p{L}])|lakh|lac|hazaar|hazar|thousand|mil|लाख|हज़ार|हजार))?";
 const CURRENCY_WORD = "USD|INR|EUR|GBP|rupees?|rupaye|rupay|rs|dollars?|euros?|dólares|dolares|pesos|रुपये|रुपए|रूपये|रुपया|डॉलर";
 const BUDGET_WORD = "budget|presupuesto|बजट|बज़ट";
 
@@ -277,6 +317,10 @@ export const MONEY = new RegExp(
     `(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,28}${AMOUNT}${MULTIPLIER}(?!${EDGE})(?!\\s*(?:${PERIOD}|pages?|पेज|páginas?))`,
   ].join("|"),
   "iu"
+);
+
+export const THOUSANDS = words(
+  `(?:${WORD_AMOUNT}|[\\d०-९]+\\s?(?:hazaar|hazar|lakh|हज़ार|हजार|लाख))`
 );
 
 export const BARE_AMOUNT = words(`${AMOUNT}${MULTIPLIER}`);
@@ -293,7 +337,7 @@ export const REVISIONS = words(
 const ASSET_EN = "photos?|pictures?|images?|copy|text|content|logo|assets?|screenshots?|brand\\s+guidelines";
 const ASSET_HINGLISH = "photos?|pics?|images?|content|text|logo|matter|saman|details";
 const ASSET_HI = "फोटो|फ़ोटो|तस्वीरें|कंटेंट|टेक्स्ट|लोगो|सामग्री|डिटेल्स|मैटर";
-const ASSET_ES = "fotos?|imágenes|textos?|contenidos?|logo(?:tipo)?|material(?:es)?";
+const ASSET_ES = "fotos?|imágenes|textos?|contenidos?|descripciones|planos|logo(?:tipo)?|material(?:es)?";
 const GIVE_HINGLISH = "(?:de|bhej|provide\\s+kar|send\\s+kar|share\\s+kar)\\s*(?:denge|dunga|dungi|doonga|doongi|enge|unga|ungi|dege|karenge)|denge|dunga|dungi|bhejenge|bhejunga|bhejungi";
 const GIVE_HI = "(?:दे|भेज|प्रोवाइड\\s+कर|शेयर\\s+कर)\\s*(?:देंगे|दूंगा|दूँगा|दूंगी|दूँगी|ेंगे|ूंगा|ूँगा|ूंगी|करेंगे)|देंगे|दूंगा|दूँगा|दूंगी|दूँगी|भेजेंगे|भेजूंगा|भेजूँगा";
 const GIVE_ES = "enviaremos|daremos|mandaremos|proporcionaremos|entregaremos|pondremos|enviamos|mandamos|damos|ponemos|vamos\\s+a\\s+(?:enviar|mandar|dar)|(?:te|les)\\s+(?:envío|envio|mando|paso|enviaré|mandaré)";
@@ -305,6 +349,12 @@ export const CONTENT_OWNER = words(
     `(?:${ASSET_HINGLISH})\\s+[^.,;\\n]*?(?:hum|ham|main|mai)\\s+[^.,;\\n]*?(?:${GIVE_HINGLISH})`,
     `(?:हम|मैं|हमारी\\s+टीम)\\s+[^।.,;\\n]*?(?:${ASSET_HI})[^।.,;\\n]*?(?:${GIVE_HI})`,
     `(?:${ASSET_HI})[^।.,;\\n]*?(?:हम|मैं)\\s+[^।.,;\\n]*?(?:${GIVE_HI})`,
+    // any named person: "Priya will write the copy", "photos … मेरा बेटा भेज देगा"
+    `[\\p{L}]+\\s+will\\s+(?:write|send|provide|supply|take|shoot)\\s+(?:all\\s+)?(?:the\\s+)?(?:${ASSET_EN})[^.,;\\n]*`,
+    `(?:${ASSET_EN})[^.,;\\n]*?will\\s+come\\s+from\\s+(?:our|my)\\s+[\\p{L}]+`,
+    `(?:${ASSET_HINGLISH})[^.,;\\n]*?(?:${GIVE_HINGLISH}|bhej\\s+dega|bhej\\s+degi|likh\\s+(?:lo|lenge|do))`,
+    `(?:${ASSET_HI}|लिखने\\s+का\\s+काम)[^।.,;\\n]*?(?:${GIVE_HI}|भेज\\s+(?:देगा|देगी|देंगे)|कर\\s+दीजिए)`,
+    `[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*?(?:pongo\\s+yo|enviará|mandará|te\\s+(?:los|las)\\s+(?:dejo|mando|paso)|os\\s+(?:los|las)\\s+(?:mandamos|enviamos))[^.,;\\n]*`,
     `(?:nosotros\\s+|yo\\s+)?(?:${GIVE_ES})\\s+[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*`,
     `(?:las?|los|el)\\s+(?:${ASSET_ES})[^.,;\\n]*?(?:${GIVE_ES})[^.,;\\n]*`,
   ].join("|")
