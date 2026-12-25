@@ -177,7 +177,7 @@ export function StageApproval({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="stage-approval-heading" className="text-lg font-semibold text-stone-900">
-            4. Client approval record
+            6. Client approval record
           </h2>
           <p className="text-sm text-stone-600">
             Share an approval link with your client, track versions, and export the approved PDF.

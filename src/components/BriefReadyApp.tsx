@@ -30,6 +30,7 @@ import { StagePaste } from "./StagePaste";
 import { StageReview } from "./StageReview";
 import { StageBudgetTimeline } from "./StageBudgetTimeline";
 import { StageApproval } from "./StageApproval";
+import { StageCompare } from "./StageCompare";
 import { AnalysisSkeleton } from "./AnalysisSkeleton";
 
 const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
@@ -40,7 +41,8 @@ const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
     label: "Budget and timeline",
     shortLabel: "3. Budget & time",
   },
-  { id: "approval", label: "Client approval", shortLabel: "4. Approval" },
+  { id: "compare", label: "Compare", shortLabel: "4. Compare" },
+  { id: "approval", label: "Client approval", shortLabel: "6. Approval" },
 ];
 
 const emptySubscribe = () => () => {};
@@ -576,6 +578,48 @@ function BriefReadyWorkspace() {
                 }
                 hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
                 onRunReview={() => void handleAnalyze()}
+              />
+            )}
+
+            {draft.stage === "compare" && (
+              <StageCompare
+                items={draft.items}
+                briefMarkdown={draft.briefMarkdown}
+                versions={draft.versions ?? []}
+                changeRequests={draft.changeRequests ?? []}
+                onGoToPaste={() => goToStage("paste")}
+                onSaveVersion={(label) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    versions: createVersionSnapshot(prev.versions, {
+                      label,
+                      items: prev.items,
+                      briefMarkdown: prev.briefMarkdown,
+                    }),
+                  }))
+                }
+                onApply={(nextItems, source, changeRequestId) =>
+                  setDraft((prev) => {
+                    const nextBrief = generateBriefMarkdown(nextItems, prev.projectType);
+                    return {
+                      ...prev,
+                      items: nextItems,
+                      briefMarkdown: nextBrief,
+                      briefEditedByUser: false,
+                      sources: [...prev.sources, source],
+                      changeRequests: prev.changeRequests.map((cr) =>
+                        cr.id === changeRequestId
+                          ? { ...cr, status: "accepted", resolvedAt: new Date().toISOString() }
+                          : cr
+                      ),
+                      versions: createVersionSnapshot(prev.versions, {
+                        label: `Approved ${source.label.toLowerCase()}`,
+                        items: nextItems,
+                        briefMarkdown: nextBrief,
+                      }),
+                    };
+                  })
+                }
               />
             )}
 
