@@ -220,6 +220,41 @@ export const ChangeRequestSchema = z.object({
 });
 export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
 
+export const MilestoneSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().max(200),
+  kind: z.enum(["deliverable", "revision", "date"]),
+  sourceItemId: z.string(),
+  /** Client wording this milestone comes from. */
+  quote: z.string().nullable(),
+  targetDate: z.string().nullable(),
+  durationDays: z.number().int().positive().nullable(),
+  cost: z.number().nonnegative().nullable(),
+  dependsOn: z.array(z.string()),
+  done: z.boolean(),
+});
+export type Milestone = z.infer<typeof MilestoneSchema>;
+
+export const PlanSchema = z.object({
+  milestones: z.array(MilestoneSchema),
+  startDate: z.string().nullable(),
+  currency: z.string().max(8),
+  scopeSignature: z.string(),
+  createdAt: z.string(),
+});
+export type Plan = z.infer<typeof PlanSchema>;
+
+export const SignOffSchema = z.object({
+  id: z.string(),
+  version: z.number().int().positive(),
+  name: z.string().min(1).max(80),
+  signedAt: z.string(),
+  plan: PlanSchema,
+  clientBudget: z.array(z.string()),
+  exclusions: z.array(z.string()),
+});
+export type SignOff = z.infer<typeof SignOffSchema>;
+
 export const DraftStateSchema = z.object({
   version: z.literal(2),
   stage: StageSchema,
@@ -241,6 +276,8 @@ export const DraftStateSchema = z.object({
   changeRequests: z.array(ChangeRequestSchema).optional().default([]),
   /** Client replies and changes that accepted items quote from. */
   sources: z.array(ClientMessageSchema).optional().default([]),
+  plan: PlanSchema.nullable().optional().default(null),
+  signOffs: z.array(SignOffSchema).optional().default([]),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -275,4 +312,6 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   versions: [],
   changeRequests: [],
   sources: [],
+  plan: null,
+  signOffs: [],
 };

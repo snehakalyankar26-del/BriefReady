@@ -12,14 +12,24 @@ export interface PdfExportInput {
  * Normalizes Unicode punctuation to clean Latin-1/ASCII equivalents so jsPDF's
  * standard Helvetica font renders cleanly without garbled glyphs.
  */
-function sanitizePdfText(text: string): string {
+export function sanitizePdfText(text: string): string {
   return text
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/\u2192/g, "->")
     .replace(/\u20B9/g, "INR ")
-    .replace(/\u2022/g, "*");
+    .replace(/\u2022/g, "*")
+    .replace(/\u2026/g, "...")
+    .replace(/\u2212/g, "-");
+}
+
+/**
+ * The built-in PDF font has no Devanagari (or other non-Latin) glyphs, so such
+ * text must go through the browser's print dialog instead of being garbled.
+ */
+export function isPdfSafe(text: string): boolean {
+  return /^[\x09\x0A\x0D\x20-\x7E\xA0-\xFF€]*$/.test(sanitizePdfText(text));
 }
 
 export function createApprovedBriefPdfDoc(input: PdfExportInput): jsPDF {

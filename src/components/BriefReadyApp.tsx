@@ -31,6 +31,7 @@ import { StageReview } from "./StageReview";
 import { StageBudgetTimeline } from "./StageBudgetTimeline";
 import { StageApproval } from "./StageApproval";
 import { StageCompare } from "./StageCompare";
+import { StagePlan } from "./StagePlan";
 import { AnalysisSkeleton } from "./AnalysisSkeleton";
 
 const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
@@ -42,6 +43,7 @@ const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
     shortLabel: "3. Budget & time",
   },
   { id: "compare", label: "Compare", shortLabel: "4. Compare" },
+  { id: "plan", label: "Plan & sign-off", shortLabel: "5. Plan" },
   { id: "approval", label: "Client approval", shortLabel: "6. Approval" },
 ];
 
@@ -272,6 +274,12 @@ function BriefReadyWorkspace() {
   }
 
   function handleClearAll() {
+    if (
+      draft.signOffs.length > 0 &&
+      !window.confirm("This deletes the locked, acknowledged plans stored in this browser. Continue?")
+    ) {
+      return;
+    }
     clearDraft();
     setErrorMessage(null);
     setApprovalError(null);
@@ -620,6 +628,19 @@ function BriefReadyWorkspace() {
                     };
                   })
                 }
+              />
+            )}
+
+            {draft.stage === "plan" && (
+              <StagePlan
+                items={draft.items}
+                plan={draft.plan}
+                signOffs={draft.signOffs}
+                onChangePlan={(plan) => setDraft((prev) => ({ ...prev, plan }))}
+                onSignOff={(signOff) =>
+                  setDraft((prev) => ({ ...prev, signOffs: [...prev.signOffs, signOff] }))
+                }
+                onGoToReview={() => goToStage("review")}
               />
             )}
 

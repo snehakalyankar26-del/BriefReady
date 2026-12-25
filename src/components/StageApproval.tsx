@@ -157,7 +157,13 @@ export function StageApproval({
   async function handleExportPdf() {
     setIsExportingPdf(true);
     try {
-      const { downloadApprovedBriefPdf } = await import("@/lib/pdf-export");
+      const { downloadApprovedBriefPdf, isPdfSafe } = await import("@/lib/pdf-export");
+      const text = briefMarkdown + items.map((i) => `${i.text}${i.quote ?? ""}`).join("");
+      if (!isPdfSafe(text)) {
+        // The PDF font cannot draw this script; the browser can.
+        window.print();
+        return;
+      }
       downloadApprovedBriefPdf({
         briefMarkdown,
         items,
@@ -436,7 +442,7 @@ export function StageApproval({
           </h3>
         </div>
 
-        <pre className="mt-3 max-h-[340px] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3.5 font-mono text-xs leading-relaxed text-stone-800">
+        <pre className="print-area mt-3 max-h-[340px] overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3.5 font-mono text-xs leading-relaxed text-stone-800">
           {briefMarkdown}
         </pre>
 
