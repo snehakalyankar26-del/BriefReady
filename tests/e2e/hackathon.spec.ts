@@ -112,3 +112,25 @@ test("every new screen fits a 360px phone", async ({ page }) => {
   await page.getByRole("button", { name: /Generate plan/ }).click();
   expect(await fits()).toBe(true);
 });
+
+test("a missed point is added only when the quote is real, and bad input is refused", async ({ page }) => {
+  await page.getByRole("button", { name: /Judge demo/ }).click();
+  await page.getByText("Add a point the review missed").click();
+  await page.getByLabel(/exact words/).fill("free hosting forever");
+  await page.getByRole("button", { name: "Add point" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "not in that message" })).toBeVisible();
+  await page.getByLabel(/exact words/).fill("our bakery");
+  await page.getByRole("button", { name: "Add point" }).click();
+  await expect(page.getByText("Added with its quote.")).toBeVisible();
+
+  await step(page, /Compare/);
+  await page.getByRole("button", { name: "Show differences" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "change request first" })).toBeVisible();
+  await page.locator("#change-request-text").fill("x".repeat(5001));
+  await page.getByRole("button", { name: "Show differences" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "character limit" })).toBeVisible();
+
+  await page.evaluate(() => window.localStorage.setItem("briefready.draft.v2", "{not json"));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /1\. Paste/ })).toBeVisible();
+});

@@ -471,8 +471,8 @@ function BriefReadyWorkspace() {
 
       {/* Header & 4-Step Stepper */}
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 xl:flex-row xl:items-center xl:justify-between sm:px-6">
+          <div className="flex shrink-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-900 text-white">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -486,7 +486,7 @@ function BriefReadyWorkspace() {
             </div>
           </div>
 
-          <nav aria-label="Workflow steps" className="w-full lg:w-auto">
+          <nav aria-label="Workflow steps" className="w-full xl:w-auto">
             <ol className="grid grid-cols-2 gap-1.5 rounded-lg border border-stone-200 bg-stone-100 p-1 sm:flex sm:flex-wrap sm:items-center">
               {STAGES.map((stage, idx) => {
                 const active = draft.stage === stage.id;
@@ -557,6 +557,23 @@ function BriefReadyWorkspace() {
                 fallbackReason={draft.fallbackReason}
                 notice={draft.notice}
                 onUpdateItem={handleUpdateItem}
+                onReplaceItems={(items) =>
+                  setDraft((prev) => {
+                    const briefMarkdown = prev.briefEditedByUser
+                      ? prev.briefMarkdown
+                      : generateBriefMarkdown(items, prev.projectType);
+                    return {
+                      ...prev,
+                      items,
+                      briefMarkdown,
+                      versions: createVersionSnapshot(prev.versions, {
+                        label: "Added a missed point",
+                        items,
+                        briefMarkdown,
+                      }),
+                    };
+                  })
+                }
                 onGoToPaste={() => goToStage("paste")
                 }
                 onGoToBudgetTimeline={() => goToStage("budget_timeline")

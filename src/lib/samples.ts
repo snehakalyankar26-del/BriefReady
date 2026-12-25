@@ -65,6 +65,9 @@ export const SAMPLE_REQUESTS: SampleRequest[] = [
     summary: "Structured email with explicit pages, hosting, owner, revisions, and exclusions.",
     text: `We need a 5-page B2B SaaS marketing website (Home, Features, Pricing, About, Contact form) launching by 30 May. We will provide all written copy, screenshots, and brand guidelines. Deploy to our existing Vercel account and custom domain. Budget is $3,500 fixed with up to 2 rounds of revisions. No blog or CRM integration required.`,
   },
+];
+
+export const MULTILINGUAL_SAMPLES: SampleRequest[] = [
   {
     id: "hinglish-voice-note",
     title: "Hinglish voice note",

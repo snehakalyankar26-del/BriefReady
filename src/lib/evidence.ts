@@ -30,3 +30,51 @@ export function reverifyItems(items: Item[], sources: ClientMessage[]): Item[] {
     };
   });
 }
+
+export type ManualKind = "deliverable" | "feature" | "exclusion" | "date" | "budget" | "revisions" | "responsibility";
+
+const MANUAL: Record<ManualKind, Pick<Item, "category" | "decisionKey">> = {
+  deliverable: { category: "deliverable" },
+  feature: { category: "feature", decisionKey: "features" },
+  exclusion: { category: "constraint" },
+  date: { category: "date", decisionKey: "deadline" },
+  budget: { category: "constraint", decisionKey: "budget" },
+  revisions: { category: "constraint", decisionKey: "revisions" },
+  responsibility: { category: "responsibility", decisionKey: "content_owner" },
+};
+
+/**
+ * Adds a point the automatic review missed. It is only accepted when the words
+ * are really in the chosen message, so it stays as traceable as any other item.
+ */
+export function addFromQuote(
+  items: Item[],
+  message: ClientMessage,
+  words: string,
+  kind: ManualKind
+): Item[] | null {
+  const match = findVerifiedQuote(message.text, words.trim());
+  if (!match) return null;
+  const { category, decisionKey } = MANUAL[kind];
+  const item: Item = {
+    id: `manual-${Date.now()}-${items.length}`,
+    category,
+    decisionKey,
+    text: kind === "exclusion" ? `Excluded: ${match.quote}` : match.quote,
+    status: "confirmed",
+    quote: match.quote,
+    start: match.start,
+    end: match.end,
+    source: "request",
+    reason: "Added by you from the client's words.",
+    question: "",
+    impact: "high",
+    messageId: message.id,
+    messageLabel: `${message.label} (${message.channel})`,
+    confirmedByUser: true,
+  };
+  return [
+    ...items.filter((i) => !(i.status === "missing" && decisionKey && i.decisionKey === decisionKey)),
+    item,
+  ];
+}

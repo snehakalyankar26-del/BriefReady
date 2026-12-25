@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectContradictions } from "@/lib/contradictions";
+import { addFromQuote } from "@/lib/evidence";
 import { verifyItemsAgainstSource } from "@/lib/quote-verifier";
 import { runRuleEngine } from "@/lib/rule-engine";
 
@@ -52,5 +53,16 @@ describe("multilingual offline rules", () => {
 
   it("does not turn a bare 'actually no' into an exclusion", () => {
     expect(found("actually no. nahi nahi. not now")).toHaveLength(0);
+  });
+});
+
+describe("adding a missed point", () => {
+  const message = { id: "msg-1", label: "Message 1", channel: "Chat", text: "Log their workouts please." };
+
+  it("accepts only words that are really in the message", () => {
+    expect(addFromQuote([], message, "payments", "feature")).toBeNull();
+    const [item] = addFromQuote([], message, "Log their workouts", "feature")!;
+    expect(message.text.slice(item.start!, item.end!)).toBe(item.quote);
+    expect(item.status).toBe("confirmed");
   });
 });

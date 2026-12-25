@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowRight, FileText, Info, ListChecks } from "lucide-re
 import type { AnalysisEngine, ClientMessage, Item, ItemStatus } from "@/lib/schema";
 import { detectContradictions } from "@/lib/contradictions";
 import { StatusBadge } from "./StatusBadge";
+import { AddMissedPoint } from "./AddMissedPoint";
 import { ItemCard } from "./ItemCard";
 import { SourceQuoteViewer } from "./SourceQuoteViewer";
 
@@ -15,6 +16,7 @@ interface StageReviewProps {
   fallbackReason: string | null;
   notice: string | null;
   onUpdateItem: (updated: Item) => void;
+  onReplaceItems: (items: Item[]) => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
   onRunReview?: () => void;
@@ -45,6 +47,7 @@ export function StageReview({
   fallbackReason,
   notice,
   onUpdateItem,
+  onReplaceItems,
   onGoToPaste,
   onGoToBudgetTimeline,
   onRunReview,
@@ -221,6 +224,8 @@ export function StageReview({
             mobileTab === "items" ? "block" : "hidden lg:block"
           }`}
         >
+          <AddMissedPoint items={items} messages={messages} onAdd={onReplaceItems} />
+
           {items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600">
               <p>No extracted items yet for these messages.</p>

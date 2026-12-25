@@ -13,7 +13,10 @@ import {
   Wand2,
 } from "lucide-react";
 import { MAX_INPUT_CHARS, type ClientMessage } from "@/lib/schema";
-import { SAMPLE_REQUESTS, type SampleRequest } from "@/lib/samples";
+import {
+  MULTILINGUAL_SAMPLES,
+  SAMPLE_REQUESTS, type SampleRequest,
+} from "@/lib/samples";
 
 interface StagePasteProps {
   messages: ClientMessage[];
@@ -326,7 +329,7 @@ export function StagePaste({
           <span className="text-xs text-stone-500">Click to load into Message 1</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          {SAMPLE_REQUESTS.map((sample) => (
+          {[...SAMPLE_REQUESTS, ...MULTILINGUAL_SAMPLES].map((sample) => (
             <button
               key={sample.id}
               type="button"
