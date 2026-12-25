@@ -161,6 +161,8 @@ export function acceptChangeRequest(params: {
     start: null,
     end: null,
     reason: `Accepted change request from ${target.requestedBy}: ${target.description}`,
+    originalQuote: target.description,
+    originalMessageLabel: `Change request from ${target.requestedBy}`,
     question: "",
     impact: "high",
   };

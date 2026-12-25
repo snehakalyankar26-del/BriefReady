@@ -234,6 +234,8 @@ export const DraftStateSchema = z.object({
   approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
   versions: z.array(BriefVersionSchema).optional().default([]),
   changeRequests: z.array(ChangeRequestSchema).optional().default([]),
+  /** Client replies and changes that accepted items quote from. */
+  sources: z.array(ClientMessageSchema).optional().default([]),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -266,4 +268,5 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   approvalRecord: null,
   versions: [],
   changeRequests: [],
+  sources: [],
 };

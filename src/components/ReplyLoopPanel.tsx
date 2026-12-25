@@ -10,9 +10,9 @@ import {
   ArrowRightLeft,
 } from "lucide-react";
 import {
-  AnalyzeResponseSchema,
   MAX_INPUT_CHARS,
   type AnalysisEngine,
+  type ClientMessage,
   type Item,
 } from "@/lib/schema";
 import {
@@ -20,6 +20,7 @@ import {
   buildReplyProposals,
   type ReplyProposal,
 } from "@/lib/reply-diff";
+import { analyze } from "@/lib/analyze-client";
 import { StatusBadge } from "./StatusBadge";
 
 interface ReplyLoopPanelProps {
@@ -27,7 +28,7 @@ interface ReplyLoopPanelProps {
   onChangeReplyText: (value: string) => void;
   rulesOnly: boolean;
   existingItems: Item[];
-  onApplyUpdates: (nextItems: Item[], appliedCount: number) => void;
+  onApplyUpdates: (nextItems: Item[], source: ClientMessage) => void;
 }
 
 export function ReplyLoopPanel({
@@ -41,6 +42,7 @@ export function ReplyLoopPanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [replyEngine, setReplyEngine] = useState<AnalysisEngine | null>(null);
   const [replyFallbackReason, setReplyFallbackReason] = useState<string | null>(null);
+  const [replySource, setReplySource] = useState<ClientMessage | null>(null);
   const [proposals, setProposals] = useState<ReplyProposal[]>([]);
   const [hasAnalyzedReply, setHasAnalyzedReply] = useState(false);
   const [appliedMessage, setAppliedMessage] = useState<string | null>(null);
@@ -62,41 +64,26 @@ export function ReplyLoopPanel({
     setAppliedMessage(null);
     setIsAnalyzing(true);
     try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: replyText,
-          rulesOnly,
-          mode: "reply",
-        }),
-      });
-      const json: unknown = await res.json();
-      if (!res.ok) {
-        const msg =
-          typeof json === "object" &&
-          json !== null &&
-          "error" in json &&
-          typeof (json as { error: unknown }).error === "string"
-            ? (json as { error: string }).error
-            : "Could not review the client reply.";
-        setErrorMsg(msg);
+      const source: ClientMessage = {
+        id: `reply-${Date.now()}`,
+        label: "Client reply",
+        channel: "Chat",
+        text: replyText,
+      };
+      const result = await analyze({ messages: [source], rulesOnly, mode: "reply" });
+      if (!result.ok) {
+        setErrorMsg(result.error);
         return;
       }
+      setReplySource(source);
 
-      const parsed = AnalyzeResponseSchema.safeParse(json);
-      if (!parsed.success) {
-        setErrorMsg("Received an unexpected reply review format.");
-        return;
-      }
-
-      const nextProposals = buildReplyProposals(existingItems, parsed.data.items);
-      setReplyEngine(parsed.data.engine);
-      setReplyFallbackReason(parsed.data.fallbackReason);
+      const nextProposals = buildReplyProposals(existingItems, result.data.items);
+      setReplyEngine(result.data.engine);
+      setReplyFallbackReason(result.data.fallbackReason);
       setProposals(nextProposals);
       setHasAnalyzedReply(true);
     } catch {
-      setErrorMsg("Network error while checking the client reply.");
+      setErrorMsg("Could not check the client reply.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -110,10 +97,10 @@ export function ReplyLoopPanel({
 
   function handleApplyAccepted() {
     const acceptedCount = proposals.filter((p) => p.accepted).length;
-    if (acceptedCount === 0) return;
+    if (acceptedCount === 0 || !replySource) return;
 
     const updatedItems = applyAcceptedReplyProposals(existingItems, proposals);
-    onApplyUpdates(updatedItems, acceptedCount);
+    onApplyUpdates(updatedItems, replySource);
     setProposals((prev) => prev.filter((p) => !p.accepted));
     setAppliedMessage(
       `Applied ${acceptedCount} accepted change${acceptedCount === 1 ? "" : "s"} to your brief.`

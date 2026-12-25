@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Wallet,
 } from "lucide-react";
-import type { Item } from "@/lib/schema";
+import type { ClientMessage, Item } from "@/lib/schema";
 import { detectContradictions } from "@/lib/contradictions";
 import { formatWhatsAppQuestions, rankAskFirstQuestions } from "@/lib/ask-first";
 import { EditedByUserBadge, StatusBadge } from "./StatusBadge";
@@ -30,7 +30,7 @@ interface StageBudgetTimelineProps {
   replyText: string;
   onChangeReplyText: (value: string) => void;
   rulesOnly: boolean;
-  onApplyReplyUpdates: (nextItems: Item[]) => void;
+  onApplyReplyUpdates: (nextItems: Item[], source: ClientMessage) => void;
   onClearAll: () => void;
   onGoToPaste: () => void;
   onGoToApproval: () => void;
@@ -443,7 +443,7 @@ export function StageBudgetTimeline({
         onChangeReplyText={onChangeReplyText}
         rulesOnly={rulesOnly}
         existingItems={items}
-        onApplyUpdates={(nextItems) => onApplyReplyUpdates(nextItems)}
+        onApplyUpdates={onApplyReplyUpdates}
       />
     </section>
   );

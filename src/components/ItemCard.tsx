@@ -54,6 +54,8 @@ export function ItemCard({
       text: cleaned,
       status: draftStatus,
       source: "user",
+      originalQuote: item.originalQuote ?? item.quote ?? undefined,
+      originalMessageLabel: item.originalMessageLabel ?? item.messageLabel,
       quote: null,
       start: null,
       end: null,
@@ -103,6 +105,26 @@ export function ItemCard({
 
         {!isEditing && (
           <div className="flex items-center gap-1.5">
+            {item.status === "assumed" && hasQuote && !item.supersededBy && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUpdateItem({
+                    ...item,
+                    status: "confirmed",
+                    confirmedByUser: true,
+                    question: "",
+                    reason: "You confirmed this with the client.",
+                  });
+                }}
+                aria-label={`Confirm item: ${item.text}`}
+                className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-900 hover:bg-emerald-100"
+              >
+                <Check className="h-3 w-3" aria-hidden="true" />
+                <span>Confirm</span>
+              </button>
+            )}
             {hasQuote && onLocateInSource && (
               <button
                 type="button"
@@ -197,6 +219,18 @@ export function ItemCard({
             <blockquote className="mt-2 border-l-2 border-stone-300 pl-2.5 text-xs italic text-stone-700">
               &ldquo;{item.quote}&rdquo;
             </blockquote>
+          )}
+
+          {item.originalQuote && (
+            <p className="mt-2 border-l-2 border-stone-300 pl-2.5 text-xs text-stone-700">
+              Original client wording
+              {item.originalMessageLabel ? ` (${item.originalMessageLabel})` : ""}:{" "}
+              <q>{item.originalQuote}</q>
+            </p>
+          )}
+
+          {item.supersededBy && (
+            <p className="mt-1.5 text-xs font-semibold text-stone-800">Replaced by a later correction</p>
           )}
 
           {item.reason && (

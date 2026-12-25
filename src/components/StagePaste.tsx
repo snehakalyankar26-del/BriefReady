@@ -301,9 +301,9 @@ export function StagePaste({
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" aria-hidden="true" />
         <p className="leading-relaxed">
           <strong className="font-semibold text-stone-900">AI &amp; Privacy notice:</strong>{" "}
-          When &ldquo;Rules only&rdquo; is off and an API key is configured on the server, your
-          pasted text is sent only to the Gemini API to extract candidate items and is never
-          logged or stored on our server. Drafts stay in your browser&apos;s local storage.
+          With &ldquo;Rules only&rdquo; on, or when you are offline, your text is processed on
+          this device and not sent anywhere. With it off, the text goes to our server, which
+          passes it to the Gemini API if a key is configured. It is not logged or stored there. Drafts stay in your browser&apos;s local storage.
         </p>
       </div>
 

@@ -12,7 +12,7 @@ function formatConfirmedLine(item: Item): string {
     return `- ${item.text} *(Edited by you)*`;
   }
   if (item.quote) {
-    return `- "${item.quote}"`;
+    return `- "${item.quote}"${item.confirmedByUser ? " *(Confirmed by you)*" : ""}`;
   }
   return `- ${item.text}`;
 }
