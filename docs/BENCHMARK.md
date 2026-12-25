@@ -10,15 +10,15 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
-| en | 16 | 25 | 0 | 0 | 100.0% | 100.0% |
+| en | 16 | 24 | 0 | 1 | 100.0% | 96.0% |
 | hinglish | 16 | 22 | 0 | 0 | 100.0% | 100.0% |
 | hi | 16 | 19 | 0 | 0 | 100.0% | 100.0% |
 | es | 16 | 18 | 0 | 0 | 100.0% | 100.0% |
-| all | 64 | 84 | 0 | 0 | 100.0% | 100.0% |
+| all | 64 | 83 | 0 | 1 | 100.0% | 98.8% |
 
 <details><summary>Every error</summary>
 
-No errors.
+- `dev-en-12`: missed date: in 3 weeks
 
 </details>
 
@@ -33,10 +33,10 @@ No errors.
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
 | en | 10 | 18 | 4 | 15 | 81.8% | 54.5% |
-| hinglish | 10 | 18 | 4 | 13 | 81.8% | 58.1% |
+| hinglish | 10 | 18 | 3 | 13 | 85.7% | 58.1% |
 | hi | 10 | 13 | 3 | 14 | 81.3% | 48.1% |
 | es | 10 | 20 | 3 | 11 | 87.0% | 64.5% |
-| all | 40 | 69 | 14 | 53 | 83.1% | 56.6% |
+| all | 40 | 69 | 13 | 53 | 84.1% | 56.6% |
 
 <details><summary>Every error</summary>
 
@@ -49,7 +49,7 @@ No errors.
 - `held-en-08`: missed scope: log their workouts; scope: progress charts · wrong optional: thats phase two honestly
 - `held-hinglish-01`: missed scope: menu page
 - `held-hinglish-02`: missed scope: attendance mark ho jaye; scope: fees ka reminder
-- `held-hinglish-03`: missed scope: visiting card · wrong revisions: Do baar changes
+- `held-hinglish-03`: missed scope: visiting card
 - `held-hinglish-05`: missed owner: photos bhi hum hi bhejenge; optional: Blog baad mein dekhenge · wrong exclude: Blog baad mein dekhenge, abhi nahi
 - `held-hinglish-06`: missed exclude: chatbot bola tha na wo rehne do nahi chahiye; scope: product catalogue
 - `held-hinglish-07`: missed scope: WhatsApp pe confirmation
@@ -77,17 +77,17 @@ No errors.
 
 **Not run:** no `GEMINI_API_KEY` was available, so there are no AI numbers.
 
-## Held-out set 2 (unseen: scored after the rules were final)
+## Held-out set 2 (first scored unseen, see BENCHMARK_BLIND_RUN_2.md; re-scored after review fixes)
 
 ### Offline rules
 
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
-| en | 10 | 23 | 3 | 14 | 88.5% | 62.2% |
+| en | 10 | 23 | 2 | 14 | 92.0% | 62.2% |
 | hinglish | 10 | 18 | 2 | 17 | 90.0% | 51.4% |
 | hi | 10 | 14 | 5 | 20 | 73.7% | 41.2% |
 | es | 10 | 21 | 1 | 14 | 95.5% | 60.0% |
-| all | 40 | 76 | 11 | 65 | 87.4% | 53.9% |
+| all | 40 | 76 | 10 | 65 | 88.4% | 53.9% |
 
 <details><summary>Every error</summary>
 
@@ -97,7 +97,7 @@ No errors.
 - `held2-en-05`: missed scope: donation page; optional: A blog would be nice someday · wrong budget: Budget was $1,200; scope: blog
 - `held2-en-06`: missed scope: menu with photos; owner: my nephew will click them
 - `held2-en-07`: missed scope: notice board; scope: homework uploads
-- `held2-en-08`: missed scope: portfolio site; scope: galleries by event; revisions: 2 rounds · wrong revisions: 3 rounds of changes
+- `held2-en-08`: missed scope: portfolio site; scope: galleries by event; revisions: 2 rounds
 - `held2-hinglish-01`: missed scope: services ki list; scope: online booking
 - `held2-hinglish-02`: missed scope: Membership renewal reminder; scope: attendance
 - `held2-hinglish-03`: missed scope: admission form; scope: notice board
