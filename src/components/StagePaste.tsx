@@ -326,7 +326,7 @@ export function StagePaste({
           <h3 className="text-sm font-semibold text-stone-800">
             Single-message presets
           </h3>
-          <span className="text-xs text-stone-500">Click to load into Message 1</span>
+          <span className="text-xs text-stone-600">Click to load into Message 1</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {[...SAMPLE_REQUESTS, ...MULTILINGUAL_SAMPLES].map((sample) => (
