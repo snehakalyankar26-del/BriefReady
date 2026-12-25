@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyApprovedChanges, compareChange } from "@/lib/compare";
 import { addFromQuote, reverifyItems } from "@/lib/evidence";
-import { detectContradictions } from "@/lib/contradictions";
+import { detectContradictions, resolveConflict } from "@/lib/contradictions";
 import { analyzeClientText } from "@/lib/gemini";
 import { generatePlan } from "@/lib/plan";
 import { runRuleEngine, runRuleEngineOnMessages } from "@/lib/rule-engine";
@@ -140,5 +140,29 @@ describe("AI results cannot confirm what the rules hold back", () => {
       message("msg-2", "Actually, budget is $3000."),
     ]);
     expect(detectContradictions(found).map((c) => c.topic)).toContain("Conflicting budget");
+  });
+});
+
+describe("settling a conflict between messages", () => {
+  const message = (id: string, text: string) => ({ id, label: id, channel: "Chat", text });
+  const found = () =>
+    runRuleEngineOnMessages([
+      message("msg-1", "Budget is $5000. We need a blog."),
+      message("msg-2", "Actually, budget is $3000. No blog needed."),
+    ]).items;
+
+  it("keeps the chosen value and marks the other replaced", () => {
+    let items = found();
+    for (const c of detectContradictions(items)) {
+      items = resolveConflict(items, c.itemB.id, c.itemA.id);
+    }
+    expect(detectContradictions(items)).toEqual([]);
+    const old = items.find((i) => i.quote === "Budget is $5000")!;
+    expect([old.status, old.supersededBy]).toEqual(["assumed", "budget is $3000"]);
+    expect(items.find((i) => i.quote === "budget is $3000")!.status).toBe("confirmed");
+  });
+
+  it("changes nothing until a side is chosen", () => {
+    expect(found().filter((i) => i.supersededBy)).toEqual([]);
   });
 });

@@ -186,3 +186,21 @@ export function detectContradictions(items: Item[]): Contradiction[] {
 
   return contradictions;
 }
+
+/** Keeps one side of a conflict. The other stays visible as replaced, never confirmed. */
+export function resolveConflict(items: Item[], keepId: string, dropId: string): Item[] {
+  const keep = items.find((i) => i.id === keepId);
+  if (!keep) return items;
+  const wording = keep.quote ?? keep.text;
+  return items.map((i) =>
+    i.id === dropId
+      ? {
+          ...i,
+          status: "assumed" as const,
+          supersededBy: wording,
+          reason: `You chose the other wording: "${wording}".`,
+          question: "",
+        }
+      : i
+  );
+}

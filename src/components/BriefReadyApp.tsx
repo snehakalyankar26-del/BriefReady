@@ -566,7 +566,7 @@ function BriefReadyWorkspace() {
                 fallbackReason={draft.fallbackReason}
                 notice={draft.notice}
                 onUpdateItem={handleUpdateItem}
-                onReplaceItems={(items) =>
+                onReplaceItems={(items, label = "Added a missed point") =>
                   setDraft((prev) => {
                     const briefMarkdown = prev.briefEditedByUser
                       ? prev.briefMarkdown
@@ -576,7 +576,7 @@ function BriefReadyWorkspace() {
                       items,
                       briefMarkdown,
                       versions: createVersionSnapshot(prev.versions, {
-                        label: "Added a missed point",
+                        label,
                         items,
                         briefMarkdown,
                       }),

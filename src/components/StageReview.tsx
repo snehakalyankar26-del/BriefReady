@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { AlertTriangle, ArrowRight, FileText, Info, ListChecks } from "lucide-react";
 import type { AnalysisEngine, ClientMessage, Item, ItemStatus } from "@/lib/schema";
-import { detectContradictions } from "@/lib/contradictions";
+import { detectContradictions, resolveConflict } from "@/lib/contradictions";
+import { hasCorrection } from "@/lib/lexicon";
 import { StatusBadge } from "./StatusBadge";
 import { AddMissedPoint } from "./AddMissedPoint";
 import { ItemCard } from "./ItemCard";
@@ -16,7 +17,7 @@ interface StageReviewProps {
   fallbackReason: string | null;
   notice: string | null;
   onUpdateItem: (updated: Item) => void;
-  onReplaceItems: (items: Item[]) => void;
+  onReplaceItems: (items: Item[], label?: string) => void;
   onGoToPaste: () => void;
   onGoToBudgetTimeline: () => void;
   onRunReview?: () => void;
@@ -86,6 +87,10 @@ export function StageReview({
     assumed: items.filter((item) => item.status === "assumed"),
     missing: items.filter((item) => item.status === "missing"),
   };
+
+  // Only a suggestion: the message that says "actually …" is offered first.
+  const isCorrection = (item: Item) =>
+    hasCorrection(messages.find((m) => m.id === item.messageId)?.text ?? "");
 
   function handleLocateInSource(item: Item) {
     setActiveItemId(item.id);
@@ -163,6 +168,29 @@ export function StageReview({
                 <p className="mt-1 font-medium text-stone-900">
                   Clarifying question: {c.clarifyingQuestion}
                 </p>
+                <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
+                  {[
+                    [c.itemA, c.itemB],
+                    [c.itemB, c.itemA],
+                  ].map(([keep, drop]) => (
+                    <button
+                      key={keep.id}
+                      type="button"
+                      onClick={() =>
+                        onReplaceItems(
+                          resolveConflict(items, keep.id, drop.id),
+                          "Settled a contradiction"
+                        )
+                      }
+                      className="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold text-stone-900 hover:bg-stone-100"
+                    >
+                      Keep “{keep.quote ?? keep.text}”
+                      {isCorrection(keep) && !isCorrection(drop) && (
+                        <span className="font-normal text-emerald-800"> · worded as a correction</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>
