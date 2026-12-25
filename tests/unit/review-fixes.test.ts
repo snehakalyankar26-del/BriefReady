@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyApprovedChanges, compareChange } from "@/lib/compare";
 import { addFromQuote, reverifyItems } from "@/lib/evidence";
+import { detectContradictions } from "@/lib/contradictions";
+import { analyzeClientText } from "@/lib/gemini";
 import { generatePlan } from "@/lib/plan";
-import { runRuleEngine } from "@/lib/rule-engine";
+import { runRuleEngine, runRuleEngineOnMessages } from "@/lib/rule-engine";
 import { JUDGE_DEMO_CHANGE, JUDGE_DEMO_MESSAGES } from "@/lib/samples";
 import { DraftStateSchema, EMPTY_DRAFT_STATE } from "@/lib/schema";
 import { loadDraft } from "@/lib/storage";
@@ -108,5 +110,35 @@ describe("comparison and plan updates", () => {
     expect(by("Gallery (12 photos)").cost).toBe(250);
     expect(by("Revision round 1").dependsOn).toContain(by("blog").id);
     expect(updated.milestones.find((m) => m.kind === "date")!.dependsOn).toContain("ms-revision-3");
+  });
+});
+
+describe("AI results cannot confirm what the rules hold back", () => {
+  const ai = (quote: string) => async () =>
+    JSON.stringify({
+      items: [{ category: "constraint", text: `Budget ${quote}`, status: "confirmed", quote }],
+    });
+  const statusOf = async (text: string, quote: string) => {
+    const result = await analyzeClientText({ text }, { caller: ai(quote) });
+    return result.items.find((i) => i.id.includes("ai-"))!.status;
+  };
+
+  it("downgrades a withdrawn value and a question", async () => {
+    expect(await statusOf("Budget is $5000. Actually, budget is $3000.", "$5000")).toBe("assumed");
+    expect(await statusOf("Is $500 enough?", "$500")).toBe("assumed");
+  });
+
+  it("keeps the current value confirmed", async () => {
+    expect(await statusOf("Budget is $5000. Actually, budget is $3000.", "$3000")).toBe("confirmed");
+  });
+
+  // By design, two messages that disagree are both kept and raised for you to settle.
+  it("raises a conflict when a later message changes a value", () => {
+    const message = (id: string, text: string) => ({ id, label: id, channel: "Chat", text });
+    const { items: found } = runRuleEngineOnMessages([
+      message("msg-1", "Budget is $5000."),
+      message("msg-2", "Actually, budget is $3000."),
+    ]);
+    expect(detectContradictions(found).map((c) => c.topic)).toContain("Conflicting budget");
   });
 });

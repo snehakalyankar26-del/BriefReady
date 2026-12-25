@@ -42,7 +42,7 @@ function errors(results: CaseResult[]): string {
 }
 
 it("benchmarks extraction and writes docs/BENCHMARK.md", { timeout: 900_000 }, async () => {
-  const sets = { "Development (used while tuning)": load("dev.json"), "Held-out set 1 (one safety fix made after its first run, so no longer unseen)": load("heldout.json"), "Held-out set 2 (unseen: scored after the rules were final)": load("heldout2.json") };
+  const sets = { "Development (used while tuning)": load("dev.json"), "Held-out set 1 (one safety fix made after its first run, so no longer unseen)": load("heldout.json"), "Held-out set 2 (first scored unseen, see BENCHMARK_BLIND_RUN_2.md; re-scored after review fixes)": load("heldout2.json") };
   const hasKey = Boolean(process.env.GEMINI_API_KEY?.trim());
   const out: string[] = [
     "# Extraction benchmark",
