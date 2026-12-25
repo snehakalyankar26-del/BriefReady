@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CreateApprovalRequestSchema } from "@/lib/schema";
-import { createOrUpdateApprovalRecord } from "@/lib/approval-store";
+import {
+  ApprovalOwnershipError,
+  createOrUpdateApprovalRecord,
+} from "@/lib/approval-store";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 function getClientIp(req: NextRequest): string {
@@ -41,10 +44,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const record = await createOrUpdateApprovalRecord(parsed.data);
+  let saved;
+  try {
+    saved = await createOrUpdateApprovalRecord(parsed.data);
+  } catch (error) {
+    if (error instanceof ApprovalOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 403 });
+    }
+    throw error;
+  }
+  const { record, ownerKey } = saved;
   return NextResponse.json(
     {
       record,
+      ownerKey,
       sharePath: `/approve/${record.id}`,
     },
     { status: 201 }

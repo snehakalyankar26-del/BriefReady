@@ -288,7 +288,8 @@ function BriefReadyWorkspace() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          existingId: draft.approvalId ?? null,
+          existingId: draft.approvalOwnerKey ? draft.approvalId : null,
+          ownerKey: draft.approvalOwnerKey,
           projectType: draft.projectType,
           briefMarkdown: draft.briefMarkdown,
           items: draft.items,
@@ -322,6 +323,7 @@ function BriefReadyWorkspace() {
         ...prev,
         approvalId: parsed.data.id,
         approvalRecord: parsed.data,
+        approvalOwnerKey: (json as { ownerKey?: string }).ownerKey ?? prev.approvalOwnerKey,
       }));
     } catch {
       setApprovalError("Network error while creating shareable link.");

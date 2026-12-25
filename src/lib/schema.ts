@@ -122,6 +122,8 @@ export const StageSchema = z.enum([
   "paste",
   "review",
   "budget_timeline",
+  "compare",
+  "plan",
   "approval",
 ]);
 export type Stage = z.infer<typeof StageSchema>;
@@ -167,6 +169,8 @@ export const CreateApprovalRequestSchema = z.object({
   briefMarkdown: z.string().trim().min(1).max(30000),
   items: z.array(ItemSchema).min(1),
   versionNumber: z.number().int().positive().optional().default(1),
+  /** Proves the caller created the link. Required to overwrite it. */
+  ownerKey: z.string().max(64).nullable().optional(),
 });
 
 export const SubmitApprovalActionSchema = z
@@ -232,6 +236,7 @@ export const DraftStateSchema = z.object({
   replyText: z.string().max(MAX_INPUT_CHARS),
   approvalId: z.string().nullable().optional().default(null),
   approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
+  approvalOwnerKey: z.string().nullable().optional().default(null),
   versions: z.array(BriefVersionSchema).optional().default([]),
   changeRequests: z.array(ChangeRequestSchema).optional().default([]),
   /** Client replies and changes that accepted items quote from. */
@@ -266,6 +271,7 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   replyText: "",
   approvalId: null,
   approvalRecord: null,
+  approvalOwnerKey: null,
   versions: [],
   changeRequests: [],
   sources: [],

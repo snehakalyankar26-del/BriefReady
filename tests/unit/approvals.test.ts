@@ -107,4 +107,33 @@ describe("shareable client approval link and comments", () => {
     );
     expect(missingRes.status).toBe(404);
   });
+
+  it("lets only the creator overwrite a shared brief", async () => {
+    const body = {
+      projectType: "website",
+      briefMarkdown: "# Original",
+      items: [
+        {
+          id: "i1", category: "deliverable", text: "Site", status: "confirmed", quote: null,
+          source: "user", start: null, end: null, reason: "", question: "", impact: "high",
+        },
+      ],
+    };
+    const send = (payload: object) =>
+      createApproval(
+        new NextRequest("http://localhost:3000/api/approvals", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      );
+    const created = await (await send(body)).json();
+    const change = { ...body, existingId: created.record.id, briefMarkdown: "# Changed" };
+
+    expect((await send(change)).status).toBe(403);
+    expect((await send({ ...change, ownerKey: "guess" })).status).toBe(403);
+    const ok = await send({ ...change, ownerKey: created.ownerKey });
+    expect(ok.status).toBe(201);
+    expect((await ok.json()).record.briefMarkdown).toBe("# Changed");
+  });
 });
