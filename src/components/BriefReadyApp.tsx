@@ -52,6 +52,9 @@ const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
   { id: "approval", label: "Client approval", shortLabel: "6. Approval" },
 ];
 
+const snapshot = (messages: ClientMessage[]) =>
+  Object.fromEntries(messages.map((m) => [m.id, m.text]));
+
 const emptySubscribe = () => () => {};
 
 export function BriefReadyApp() {
@@ -114,7 +117,11 @@ function BriefReadyWorkspace() {
   /** Quotes are re-checked on the way out of an edit, before anything relies on them. */
   function goToStage(stage: Stage) {
     setDraft((prev) => {
-      const items = reverifyItems(prev.items, [...prev.messages, ...prev.sources]);
+      const items = reverifyItems(
+        prev.items,
+        [...prev.messages, ...prev.sources],
+        prev.reviewed
+      );
       const changed = items.some((item, i) => item.status !== prev.items[i].status);
       return {
         ...prev,
@@ -184,6 +191,7 @@ function BriefReadyWorkspace() {
       stage: "review",
       messages,
       rulesOnly: true,
+      reviewed: snapshot(messages),
       items: review.items,
       projectType: review.projectType,
       engine: review.engine,
@@ -264,6 +272,7 @@ function BriefReadyWorkspace() {
           briefMarkdown: nextBrief,
           briefEditedByUser: false,
           sources: [],
+          reviewed: snapshot(prev.messages),
           versions: nextVersions,
         };
       });
@@ -620,6 +629,7 @@ function BriefReadyWorkspace() {
                       items: nextItems,
                       briefMarkdown: nextBrief,
                       sources: [...prev.sources, source],
+                      reviewed: { ...prev.reviewed, ...snapshot([source]) },
                       versions: createVersionSnapshot(prev.versions ?? [], {
                         label: "Applied client reply",
                         items: nextItems,
@@ -664,6 +674,7 @@ function BriefReadyWorkspace() {
                       briefMarkdown: nextBrief,
                       briefEditedByUser: false,
                       sources: [...prev.sources, source],
+                      reviewed: { ...prev.reviewed, ...snapshot([source]) },
                       changeRequests: prev.changeRequests.map((cr) =>
                         cr.id === changeRequestId
                           ? { ...cr, status: "accepted", resolvedAt: new Date().toISOString() }

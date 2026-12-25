@@ -120,7 +120,18 @@ export function generatePlan(items: Item[], previous: Plan | null = null): Plan 
     id: string,
     item: Item,
     rest: Pick<Milestone, "title" | "kind" | "dependsOn"> & Partial<Milestone>
-  ): Milestone => ({ ...blank, id, sourceItemId: item.id, quote: wording(item), ...rest });
+  ): Milestone => {
+    const name = rest.title.slice(0, 200);
+    return {
+      ...blank,
+      id,
+      sourceItemId: item.id,
+      quote: wording(item),
+      ...rest,
+      title: name,
+      autoTitle: name,
+    };
+  };
 
   const deliverables = list
     .filter((i) => i.category === "deliverable" || i.category === "feature")
@@ -154,22 +165,31 @@ export function generatePlan(items: Item[], previous: Plan | null = null): Plan 
       })
     );
 
-  // Keep what you already typed for milestones that still exist.
-  const old = new Map((previous?.milestones ?? []).map((m) => [`${m.id}|${m.title}`, m]));
+  // Keep what you already typed for milestones that still exist. Ids restart
+  // between reviews, so the client wording has to match too (rounds are numbered).
+  const keyOf = (m: Milestone) => (m.kind === "revision" ? m.id : `${m.id}|${m.quote}`);
+  const old = new Map((previous?.milestones ?? []).map((m) => [keyOf(m), m]));
   const milestones = [...deliverables, ...revisions, ...dates];
   const ids = new Set(milestones.map((m) => m.id));
+  const added = new Set(milestones.filter((m) => !old.has(keyOf(m))).map((m) => m.id));
   const merged = milestones.map((m) => {
-    const kept = old.get(`${m.id}|${m.title}`);
-    return kept
-      ? {
-          ...m,
-          targetDate: kept.targetDate ?? m.targetDate,
-          durationDays: kept.durationDays,
-          cost: kept.cost,
-          done: kept.done,
-          dependsOn: kept.dependsOn.filter((d) => ids.has(d)),
-        }
-      : m;
+    const kept = old.get(keyOf(m));
+    if (!kept) return m;
+    return {
+      ...m,
+      title: kept.title === (kept.autoTitle ?? kept.title) ? m.title : kept.title,
+      targetDate: kept.targetDate ?? m.targetDate,
+      durationDays: kept.durationDays,
+      cost: kept.cost,
+      done: kept.done,
+      // Your ordering, plus the suggested links to anything new.
+      dependsOn: [
+        ...new Set([
+          ...kept.dependsOn.filter((d) => ids.has(d)),
+          ...m.dependsOn.filter((d) => added.has(d)),
+        ]),
+      ],
+    };
   });
 
   return {

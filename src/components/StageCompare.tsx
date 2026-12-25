@@ -114,6 +114,7 @@ function Row({
           </label>
         )}
       </div>
+      {row.note && <p className="mt-2 text-xs font-semibold text-amber-900">{row.note}</p>}
       <div className="mt-2 grid gap-2 md:grid-cols-2">
         <Side item={row.before} title={beforeTitle} removed={row.kind === "removed"} />
         <Side item={row.after} title={afterTitle} />

@@ -107,11 +107,12 @@ export function createChangeRequestRecord(input: {
 }): ChangeRequest {
   return {
     id: `cr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    title: input.title.trim(),
-    description: input.description.trim(),
+    // Trimmed to the stored limits so a long entry can never break the saved draft.
+    title: input.title.trim().slice(0, 160),
+    description: input.description.trim().slice(0, 1000),
     category: input.category,
-    impactSummary: (input.impactSummary ?? "").trim(),
-    requestedBy: (input.requestedBy ?? "Client").trim() || "Client",
+    impactSummary: (input.impactSummary ?? "").trim().slice(0, 300),
+    requestedBy: (input.requestedBy ?? "Client").trim().slice(0, 80) || "Client",
     status: "pending",
     createdAt: new Date().toISOString(),
     resolvedAt: null,

@@ -36,6 +36,9 @@ const NEGATION_IDIOMS = words(
     "no\\s+(?:problem|worries|rush|hurry|later\\s+than|more\\s+than|doubt)",
     "not\\s+(?:later\\s+than|more\\s+than|sure|only|just)",
     "why\\s+not",
+    "can['’]?t\\s+wait",
+    "(?:don['’]?t|do\\s+not)\\s+forget",
+    "no\\s+(?:less|fewer)\\s+than",
     "don'?t\\s+(?:know|worry|forget)",
     "koi\\s+(?:baat|dikkat|problem)\\s+(?:nahi|nahin|nhi)",
     "pata\\s+(?:nahi|nahin|nhi)",
@@ -55,6 +58,8 @@ const NEGATION = words(
     "no|not|without|skip|exclude|excluding|drop\\s+the|remove\\s+the|cancel\\s+the|leave\\s+out",
     "(?:don['’]?t|do\\s+not|won['’]?t|will\\s+not|doesn['’]?t|does\\s+not)\\s+(?:need|want|require|add|include|do|make|build)",
     "not\\s+(?:needed|required)",
+    "cannot|can['’]?t|never",
+    "(?:don['’]?t|do\\s+not)\\s+(?:launch|deliver|have\\s+(?:a\\s+)?budget)",
     // Hinglish
     "nahi|nahin|nhi|nai",
     "mat\\s+(?:karo|karna|rakho|rakhna|dalo|daalo|banao|banana|lagao|lagana|add)",
@@ -83,6 +88,13 @@ export const CORRECTION_SOURCE = [
 ].join("|");
 
 const CORRECTION = words(CORRECTION_SOURCE);
+
+/** "Actually," on its own: the correction applies to what comes next. */
+export function isBareCorrection(text: string): boolean {
+  return (
+    text.replace(words(CORRECTION_SOURCE, "giu"), "").replace(/[^\p{L}\p{N}]/gu, "") === ""
+  );
+}
 
 export function stripNegationIdioms(text: string): string {
   return text.replace(NEGATION_IDIOMS, " ");
@@ -242,6 +254,8 @@ export const CALENDAR_DATE = words(
 
 const PERIOD =
   "weeks?|days?|months?|hafte|hafton|haftey|hapte|din|mahine|mahino|हफ्ते|हफ़्ते|हफ्तों|सप्ताह|दिन|दिनों|महीने|महीनों|semanas?|días?|dias?|meses|mes";
+
+export const BARE_PERIOD = words(`${NUM}\\s+(?:${PERIOD})`);
 
 export const DURATION = words(
   [

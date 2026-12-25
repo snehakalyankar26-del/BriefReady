@@ -10,6 +10,8 @@ export interface DiffRow {
   after: Item | null;
   /** Wording or evidence also differs, on top of a status change. */
   wordingChanged: boolean;
+  /** Something the reader must check before approving. */
+  note?: string;
 }
 
 /** Decisions that hold one value at a time, so two of them mean "changed". */
@@ -96,30 +98,40 @@ export function compareChange(base: Item[], incoming: Item[]): DiffRow[] {
 
   return incoming
     .filter((i) => i.status !== "missing" && !i.supersededBy && !i.id.includes("vague"))
-    .map((item) => {
+    .flatMap((item): DiffRow[] => {
       const free = current.filter((i) => !used.has(i));
       let target: Item | undefined;
+      let note: string | undefined;
 
       if (item.decisionKey && SINGLE_VALUE.has(item.decisionKey)) {
         const same = free.filter((i) => i.decisionKey === item.decisionKey);
         target = same.find((i) => i.status === "confirmed") ?? same[0];
       } else if (isExclusion(item)) {
-        target = free.find((i) => (isScope(i) || isExclusion(i)) && sharesConcept(i, item));
-        if (target && isScope(target)) {
-          used.add(target);
-          return { ...toRow(target, item), kind: "removed" as const };
+        const refused = free.filter((i) => isScope(i) && sharesConcept(i, item));
+        if (refused.length > 0) {
+          refused.forEach((i) => used.add(i));
+          return refused.map((i) => ({ ...toRow(i, item), kind: "removed" }));
         }
+        target = free.find((i) => isExclusion(i) && sharesConcept(i, item));
       } else if (isScope(item)) {
         target = free.find((i) => (isScope(i) || isExclusion(i)) && sharesConcept(i, item));
+        if (target && isExclusion(target)) {
+          const wanted = new Set(conceptIdsIn(`${item.text} ${item.quote ?? ""}`));
+          const others = conceptIdsIn(target.quote ?? target.text).filter((id) => !wanted.has(id));
+          if (others.length > 0) {
+            note = `The earlier exclusion "${target.quote ?? target.text}" also covers ${others.join(", ").replace(/_/g, " ")}, so it is kept. Check it.`;
+            target = undefined;
+          }
+        }
       }
       target ??= free.find((i) => !!evidence(i) && evidence(i) === evidence(item));
 
       if (target) used.add(target);
       // Restating the same thing in new words is not a change.
       if (target && target.status === item.status && evidence(target) === evidence(item)) {
-        return { ...toRow(target, item), kind: "unchanged" as const, wordingChanged: false };
+        return [{ ...toRow(target, item), kind: "unchanged", wordingChanged: false }];
       }
-      return toRow(target ?? null, item);
+      return [{ ...toRow(target ?? null, item), note }];
     });
 }
 
@@ -136,7 +148,13 @@ export function applyApprovedChanges(
     const incoming = row.after;
     const index = row.before ? next.findIndex((i) => i.id === row.before!.id) : -1;
     const fresh = () => `change-${Date.now()}-${counter++}-${incoming.id}`;
-    if (index >= 0) {
+    if (row.kind === "removed") {
+      // One refusal can remove several items; record the exclusion only once.
+      next = next.filter((i) => i.id !== row.before!.id);
+      if (!next.some((i) => isExclusion(i) && i.quote === incoming.quote)) {
+        next.push({ ...incoming, id: fresh() });
+      }
+    } else if (index >= 0) {
       next[index] = {
         ...incoming,
         id: next[index].id,

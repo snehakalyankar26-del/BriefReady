@@ -42,7 +42,8 @@ export const ClientMessageSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
   channel: z.string().min(1).default("Chat"),
-  text: z.string().max(MAX_INPUT_CHARS),
+  // No length cap here: over-long drafts must still load. The review request checks the limit.
+  text: z.string(),
 });
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
@@ -223,6 +224,8 @@ export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
 export const MilestoneSchema = z.object({
   id: z.string().min(1),
   title: z.string().max(200),
+  /** The generated title, so your renames survive an update. */
+  autoTitle: z.string().optional(),
   kind: z.enum(["deliverable", "revision", "date"]),
   sourceItemId: z.string(),
   /** Client wording this milestone comes from. */
@@ -268,7 +271,7 @@ export const DraftStateSchema = z.object({
   briefMarkdown: z.string(),
   briefEditedByUser: z.boolean(),
   checkedDeliverables: z.record(z.string(), z.boolean()),
-  replyText: z.string().max(MAX_INPUT_CHARS),
+  replyText: z.string(),
   approvalId: z.string().nullable().optional().default(null),
   approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
   approvalOwnerKey: z.string().nullable().optional().default(null),
@@ -278,6 +281,8 @@ export const DraftStateSchema = z.object({
   sources: z.array(ClientMessageSchema).optional().default([]),
   plan: PlanSchema.nullable().optional().default(null),
   signOffs: z.array(SignOffSchema).optional().default([]),
+  /** Message text as it was when its items were extracted. */
+  reviewed: z.record(z.string(), z.string()).optional().default({}),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -314,4 +319,5 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   sources: [],
   plan: null,
   signOffs: [],
+  reviewed: {},
 };

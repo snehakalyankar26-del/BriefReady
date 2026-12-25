@@ -11,6 +11,7 @@ import type {
 import {
   ASSET_WORD,
   BARE_AMOUNT,
+  BARE_PERIOD,
   CALENDAR_DATE,
   CONCEPTS,
   CONTENT_OWNER,
@@ -26,6 +27,7 @@ import {
   hasCorrection,
   hasNegation,
   hasOptionalWording,
+  isBareCorrection,
   isBareNegation,
   stripNegationIdioms,
   toAsciiDigits,
@@ -96,6 +98,8 @@ const BOUNDARY = new RegExp(
     "[!?।॥\\n;¿¡]+",
     "(?<!(?<![\\p{L}])[Rr]s)\\.(?![\\d])",
     "…",
+    // "not $5000, it is $3000"
+    ",\\s+(?=(?:it['’]?s|it\\s+is|sino)(?![\\p{L}]))",
     // contrast words
     `,?\\s+(?:${CONTRAST})(?![\\p{L}\\p{M}])\\s*`,
     // ", no …" / " and we …"
@@ -445,13 +449,20 @@ function extractExplicitItems(
   const active = (slot: Slot) =>
     items.filter((i) => i.decisionKey === slot && !i.supersededBy);
 
+  let carriedCorrection = false;
+
   for (const clause of clauses) {
     // Ignore untrusted prompt-injection instructions inside client text
     if (INJECTION.test(clause.text)) {
       continue;
     }
 
-    const corrected = hasCorrection(clause.text);
+    if (isBareCorrection(clause.text)) {
+      carriedCorrection = true;
+      continue;
+    }
+    const corrected = carriedCorrection || hasCorrection(clause.text);
+    carriedCorrection = false;
     const askedAsQuestion = text.slice(clause.end).trimStart().startsWith("?");
 
     const push = (
@@ -474,6 +485,12 @@ function extractExplicitItems(
         question: "",
         ...rest,
       };
+      // A question is not an agreement, whatever it mentions.
+      if (askedAsQuestion && item.status === "confirmed" && prefix !== "excl") {
+        item.status = "assumed";
+        item.reason = "Client asked this as a question; it is not agreed yet.";
+        item.question = `Can you confirm: "${item.quote}"?`;
+      }
       // A self-correction replaces the earlier value of the same kind.
       if (corrected && item.decisionKey) {
         for (const old of active(item.decisionKey as Slot)) supersede(old, item.quote ?? "");
@@ -535,6 +552,21 @@ function extractExplicitItems(
       }
 
       if (isBareNegation(clause.text)) continue;
+
+      // "We need a blog with no ads" asks for one thing and refuses another.
+      const intent = INTENT.exec(clause.text);
+      const without = /\b(?:with\s+no|without)\b/i.exec(clause.text);
+      if (intent && without && intent.index < without.index) {
+        push(whole(), "mixed", {
+          label: "Check this",
+          category: "feature",
+          status: "assumed",
+          reason: "This sentence both asks for something and refuses something.",
+          question: `What exactly should be included and left out in "${clause.text}"?`,
+          impact: "high",
+        });
+        continue;
+      }
 
       push(whole(), "excl", {
         label: "Excluded",
@@ -702,6 +734,20 @@ function extractExplicitItems(
         impact: "medium",
         decisionKey: "revisions",
       });
+    }
+
+    // "… actually make it 5 weeks" after an earlier duration
+    if (corrected && !dateMatch && active("deadline").length > 0) {
+      const span = BARE_PERIOD.exec(clause.text);
+      if (span) {
+        push(span, "date", {
+          label: "Target timeline",
+          category: "date",
+          reason: "Client corrected the earlier timeline.",
+          impact: "high",
+          decisionKey: "deadline",
+        });
+      }
     }
 
     // 12. "… sorry, 3000" — a bare number correcting the last budget

@@ -7,6 +7,7 @@ import {
 
 const DRAFT_STORAGE_KEY = "briefready.draft.v2";
 const LEGACY_DRAFT_STORAGE_KEY = "briefready.draft.v1";
+const BACKUP_STORAGE_KEY = "briefready.draft.unreadable";
 
 function migrateLegacyStatus(status: unknown): "confirmed" | "assumed" | "missing" {
   if (status === "confirmed") return "confirmed";
@@ -88,6 +89,8 @@ export function loadDraft(): DraftState {
       }
     }
 
+    // Keep a copy of anything unreadable before the app saves over it.
+    window.localStorage.setItem(BACKUP_STORAGE_KEY, raw);
     return EMPTY_DRAFT_STATE;
   } catch {
     return EMPTY_DRAFT_STATE;

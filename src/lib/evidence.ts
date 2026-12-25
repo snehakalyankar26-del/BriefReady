@@ -6,13 +6,21 @@ import type { ClientMessage, Item } from "./schema";
  * quote is gone (the message was edited or removed) loses its Confirmed status
  * and keeps the old wording only as labelled history.
  */
-export function reverifyItems(items: Item[], sources: ClientMessage[]): Item[] {
+export function reverifyItems(
+  items: Item[],
+  sources: ClientMessage[],
+  reviewed: Record<string, string> = {}
+): Item[] {
   return items.map((item) => {
     if (!item.quote || item.source === "user") return item;
     const message = item.messageId
       ? sources.find((m) => m.id === item.messageId)
       : sources[0];
-    const match = message ? findVerifiedQuote(message.text, item.quote, item.start) : null;
+    // "blog" is still a substring of "no blog": any edit means the meaning needs re-checking.
+    const before = message ? reviewed[message.id] : undefined;
+    const edited = before !== undefined && before !== message!.text;
+    const match =
+      message && !edited ? findVerifiedQuote(message.text, item.quote, item.start) : null;
     if (match) {
       return { ...item, quote: match.quote, start: match.start, end: match.end };
     }
