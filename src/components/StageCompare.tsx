@@ -10,6 +10,7 @@ import {
   type ChangeKind,
   type DiffRow,
 } from "@/lib/compare";
+import { JUDGE_DEMO_CHANGE } from "@/lib/samples";
 import {
   MAX_INPUT_CHARS,
   type BriefVersion,
@@ -397,7 +398,7 @@ export function StageCompare({
                 className={button}
                 onClick={() => {
                   setRequestId("");
-                  setChangeText("Actually we need a blog now. Budget is $3,200 fixed. Make it 3 rounds of revisions.");
+                  setChangeText(JUDGE_DEMO_CHANGE);
                   resetResult();
                 }}
               >

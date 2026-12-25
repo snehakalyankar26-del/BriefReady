@@ -13,7 +13,12 @@ import {
   type ItemCategory,
   type Stage,
 } from "@/lib/schema";
-import { SAMPLE_PROJECT_MESSAGES, type SampleRequest } from "@/lib/samples";
+import {
+  JUDGE_DEMO_MESSAGES,
+  SAMPLE_PROJECT_MESSAGES,
+  type SampleRequest,
+} from "@/lib/samples";
+import { runRuleEngineOnMessages } from "@/lib/rule-engine";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
 import { generateBriefMarkdown } from "@/lib/brief-template";
 import {
@@ -163,6 +168,32 @@ function BriefReadyWorkspace() {
       ...prev,
       messages: SAMPLE_PROJECT_MESSAGES.map((m) => ({ ...m })),
     }));
+  }
+
+  /** Loads a fresh sample project and reviews it on this device. */
+  function handleLoadJudgeDemo() {
+    const hasWork = draft.items.length > 0 || draft.signOffs.length > 0;
+    if (hasWork && !window.confirm("Replace your current project with the demo project?")) return;
+    const messages = JUDGE_DEMO_MESSAGES.map((m) => ({ ...m }));
+    const review = runRuleEngineOnMessages(messages, { mode: "request" });
+    const briefMarkdown = generateBriefMarkdown(review.items, review.projectType);
+    setErrorMessage(null);
+    setApprovalError(null);
+    setDraft({
+      ...EMPTY_DRAFT_STATE,
+      stage: "review",
+      messages,
+      rulesOnly: true,
+      items: review.items,
+      projectType: review.projectType,
+      engine: review.engine,
+      briefMarkdown,
+      versions: createVersionSnapshot([], {
+        label: "Initial review",
+        items: review.items,
+        briefMarkdown,
+      }),
+    });
   }
 
   function handleSelectSample(sample: SampleRequest) {
@@ -505,6 +536,7 @@ function BriefReadyWorkspace() {
                 onToggleRulesOnly={handleToggleRulesOnly}
                 onAnalyze={handleAnalyze}
                 onTrySampleProject={handleTrySampleProject}
+                onLoadJudgeDemo={handleLoadJudgeDemo}
                 onSelectSample={handleSelectSample}
                 onClear={() =>
                   setDraft((prev) => ({

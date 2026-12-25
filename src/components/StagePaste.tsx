@@ -24,6 +24,7 @@ interface StagePasteProps {
   onToggleRulesOnly: (value: boolean) => void;
   onAnalyze: () => void;
   onTrySampleProject: () => void;
+  onLoadJudgeDemo: () => void;
   onSelectSample: (sample: SampleRequest) => void;
   onClear: () => void;
   isAnalyzing: boolean;
@@ -41,6 +42,7 @@ export function StagePaste({
   onToggleRulesOnly,
   onAnalyze,
   onTrySampleProject,
+  onLoadJudgeDemo,
   onSelectSample,
   onClear,
   isAnalyzing,
@@ -75,6 +77,14 @@ export function StagePaste({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onLoadJudgeDemo}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Judge demo (one click)</span>
+            </button>
             <button
               type="button"
               onClick={onTrySampleProject}

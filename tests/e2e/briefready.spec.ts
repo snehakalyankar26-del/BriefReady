@@ -101,12 +101,12 @@ test.describe("BriefReady End-to-End", () => {
     // Step 4: Client approval
     await page.locator("main").getByRole("button", { name: /Client approval/i }).click();
     await expect(
-      page.getByRole("heading", { name: /4\. Client approval record/i })
+      page.getByRole("heading", { name: /6\. Client approval record/i })
     ).toBeVisible();
 
     // 360px responsive layout check across all 4 steps
     await page.setViewportSize({ width: 360, height: 740 });
-    for (const step of [/1\. Paste/, /2\. Review/, /3\. Budget/, /4\. Approval/]) {
+    for (const step of [/1\. Paste/, /2\. Review/, /3\. Budget/, /6\. Approval/]) {
       await page.locator("header").getByRole("button", { name: step }).click();
       const hasOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth

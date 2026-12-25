@@ -24,6 +24,25 @@ export const SAMPLE_PROJECT_MESSAGES: ClientMessage[] = [
   },
 ];
 
+/** One-click walkthrough for judges: full dates so the plan has something to schedule. */
+export const JUDGE_DEMO_MESSAGES: ClientMessage[] = [
+  {
+    id: "msg-1",
+    label: "Message 1",
+    channel: "WhatsApp",
+    text: `Hi! We need a modern website for our bakery. We need a contact form and a photo gallery. No blog needed, maybe an online shop later.`,
+  },
+  {
+    id: "msg-2",
+    label: "Message 2",
+    channel: "Email",
+    text: `Launch by 15 June 2027. Budget is $2,800 fixed with up to 2 rounds of revisions. We will provide all written copy and photos.`,
+  },
+];
+
+export const JUDGE_DEMO_CHANGE =
+  "Actually we need a blog now. Budget is $3,200 fixed. Make it 3 rounds of revisions.";
+
 export const SAMPLE_REQUESTS: SampleRequest[] = [
   {
     id: "vague-bakery-site",
@@ -45,5 +64,26 @@ export const SAMPLE_REQUESTS: SampleRequest[] = [
     tag: "Website • Mostly scoped",
     summary: "Structured email with explicit pages, hosting, owner, revisions, and exclusions.",
     text: `We need a 5-page B2B SaaS marketing website (Home, Features, Pricing, About, Contact form) launching by 30 May. We will provide all written copy, screenshots, and brand guidelines. Deploy to our existing Vercel account and custom domain. Budget is $3,500 fixed with up to 2 rounds of revisions. No blog or CRM integration required.`,
+  },
+  {
+    id: "hinglish-voice-note",
+    title: "Hinglish voice note",
+    tag: "Hinglish • Messy transcript",
+    summary: "Run-on transcript with a refusal and a corrected budget.",
+    text: `umm bhai hume website chahiye bakery ke liye contact form bhi chahiye aur haan blog mat banana budget 25000 rupaye hai sorry 30000 rupaye, launch 15 June 2027 tak, photos hum denge`,
+  },
+  {
+    id: "hindi-request",
+    title: "Hindi request",
+    tag: "हिन्दी • Devanagari",
+    summary: "Pages, a refusal, revisions and a budget in Hindi.",
+    text: `हमें 5 पेज की वेबसाइट चाहिए। ब्लॉग नहीं चाहिए। दो बार बदलाव, बजट ₹40,000 है। लॉन्च 15 जून 2027 तक।`,
+  },
+  {
+    id: "spanish-request",
+    title: "Spanish request",
+    tag: "Español",
+    summary: "Booking feature, a later idea and a fixed budget.",
+    text: `Hola, queremos reservas online y un formulario de contacto, pero sin pagos. Quizás una tienda online más adelante. Presupuesto 900 euros, 2 rondas de cambios, antes del 15 de junio de 2027.`,
   },
 ];
