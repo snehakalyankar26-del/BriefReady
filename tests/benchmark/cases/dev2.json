@@ -1,0 +1,1469 @@
+[
+ {
+  "id": "dev2-en-01",
+  "lang": "en",
+  "text": "hey! we run a small bakery and need a site with a menu page and a way for people to order custom cakes online",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "menu page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "order custom cakes online"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-02",
+  "lang": "en",
+  "text": "ok so for the dental clinic, the main thing is appointment booking. also a page introducing our three dentists. i'll send their photos and bios myself",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "appointment booking"
+   },
+   {
+    "kind": "scope",
+    "evidence": "page introducing our three dentists"
+   },
+   {
+    "kind": "owner",
+    "evidence": "i'll send their photos and bios"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-03",
+  "lang": "en",
+  "text": "[voice note] um so yeah, the gym, we want class timetables, membership plans, and... oh, a BMI calculator would be cool but that's for later",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "class timetables"
+   },
+   {
+    "kind": "scope",
+    "evidence": "membership plans"
+   },
+   {
+    "kind": "optional",
+    "evidence": "BMI calculator would be cool but that's for later"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-04",
+  "lang": "en",
+  "text": "please no pop-ups. i hate them. just a clean landing page for the yoga retreat with a signup form",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "no pop-ups"
+   },
+   {
+    "kind": "scope",
+    "evidence": "landing page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "signup form"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-05",
+  "lang": "en",
+  "text": "budget is around $800, maybe 900... actually let's lock it at $850",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "$850"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-06",
+  "lang": "en",
+  "text": "need the logo and business cards for my landscaping company before the 14th of March",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "logo"
+   },
+   {
+    "kind": "scope",
+    "evidence": "business cards"
+   },
+   {
+    "kind": "date",
+    "evidence": "before the 14th of March"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-07",
+  "lang": "en",
+  "text": "can you do an app where tenants report maintenance issues and attach a photo? we manage about 40 flats",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "tenants report maintenance issues"
+   },
+   {
+    "kind": "scope",
+    "evidence": "attach a photo"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-08",
+  "lang": "en",
+  "text": "two rounds of changes is fine by me",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "two rounds of changes"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-09",
+  "lang": "en",
+  "text": "how much would a blog section usually cost?",
+  "expected": []
+ },
+ {
+  "id": "dev2-en-10",
+  "lang": "en",
+  "text": "we don't want online payments, people pay cash when they pick up the laundry. just show the price list and pickup slots",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "don't want online payments"
+   },
+   {
+    "kind": "scope",
+    "evidence": "price list"
+   },
+   {
+    "kind": "scope",
+    "evidence": "pickup slots"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-11",
+  "lang": "en",
+  "text": "the florist site: gallery of bouquets, delivery area checker, and WhatsApp button. Gift cards maybe in phase two",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "gallery of bouquets"
+   },
+   {
+    "kind": "scope",
+    "evidence": "delivery area checker"
+   },
+   {
+    "kind": "scope",
+    "evidence": "WhatsApp button"
+   },
+   {
+    "kind": "optional",
+    "evidence": "Gift cards maybe in phase two"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-12",
+  "lang": "en",
+  "text": "I'll write all the text for the law firm pages, you just handle the design and the contact form",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "I'll write all the text"
+   },
+   {
+    "kind": "scope",
+    "evidence": "design"
+   },
+   {
+    "kind": "scope",
+    "evidence": "contact form"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-13",
+  "lang": "en",
+  "text": "first I said I wanted a chat bot but scrap that, a simple FAQ page will do",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "simple FAQ page"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-14",
+  "lang": "en",
+  "text": "deadline is end of next month, we open the second salon then",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "end of next month"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-15",
+  "lang": "en",
+  "text": "it's a car rental thing. customers pick dates, see which cars are free, and upload their driving licence",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "customers pick dates"
+   },
+   {
+    "kind": "scope",
+    "evidence": "which cars are free"
+   },
+   {
+    "kind": "scope",
+    "evidence": "upload their driving licence"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-16",
+  "lang": "en",
+  "text": "honestly not sure about a loyalty program yet, let's park it. priority is the QR code menu for the café",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "not sure about a loyalty program yet, let's park it"
+   },
+   {
+    "kind": "scope",
+    "evidence": "QR code menu"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-17",
+  "lang": "en",
+  "text": "I can spend £1,200 all in, including the icon set",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "£1,200"
+   },
+   {
+    "kind": "scope",
+    "evidence": "icon set"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-18",
+  "lang": "en",
+  "text": "photos of the rooms will come from our side, the guesthouse manager is shooting them this week. we need a room availability calendar",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "photos of the rooms will come from our side"
+   },
+   {
+    "kind": "scope",
+    "evidence": "room availability calendar"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-19",
+  "lang": "en",
+  "text": "can it be live in 3 weeks? its just a one pager for my wedding photography with a portfolio grid",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "in 3 weeks"
+   },
+   {
+    "kind": "scope",
+    "evidence": "one pager"
+   },
+   {
+    "kind": "scope",
+    "evidence": "portfolio grid"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-20",
+  "lang": "en",
+  "text": "Skip the newsletter. Seriously, nobody reads ours. Do add a donate button though, we're an animal shelter",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "Skip the newsletter"
+   },
+   {
+    "kind": "scope",
+    "evidence": "donate button"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-21",
+  "lang": "en",
+  "text": "make it 3 revisions not 2, my partner always changes her mind lol",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "3 revisions"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-22",
+  "lang": "en",
+  "text": "for the tutoring centre we want parents to log in and check their kid's attendance and marks. no student accounts",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "parents to log in"
+   },
+   {
+    "kind": "scope",
+    "evidence": "check their kid's attendance and marks"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "no student accounts"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-23",
+  "lang": "en",
+  "text": "is it possible to add multi-language later? not committing to anything, just asking",
+  "expected": []
+ },
+ {
+  "id": "dev2-en-24",
+  "lang": "en",
+  "text": "the copy and product descriptions I'd like you to write, I'm terrible at it. 60 or so candles, with a cart and checkout",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "copy and product descriptions I'd like you to write"
+   },
+   {
+    "kind": "scope",
+    "evidence": "cart"
+   },
+   {
+    "kind": "scope",
+    "evidence": "checkout"
+   }
+  ]
+ },
+ {
+  "id": "dev2-en-25",
+  "lang": "en",
+  "text": "sorry, correction on the date: not Friday, I need the flyer by next Tuesday",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "flyer"
+   },
+   {
+    "kind": "date",
+    "evidence": "by next Tuesday"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-01",
+  "lang": "hinglish",
+  "text": "bhai mera tiffin service hai, ek website chahiye jisme weekly menu dikhe aur log monthly subscription le sakein",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "weekly menu"
+   },
+   {
+    "kind": "scope",
+    "evidence": "monthly subscription"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-02",
+  "lang": "hinglish",
+  "text": "budget 25k tak hai, usse upar nahi ja paunga",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "25k"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-03",
+  "lang": "hinglish",
+  "text": "coaching classes ke liye app chahiye, fees reminder aur test results wala. live classes abhi nahi, baad mein dekhenge",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "app"
+   },
+   {
+    "kind": "scope",
+    "evidence": "fees reminder"
+   },
+   {
+    "kind": "scope",
+    "evidence": "test results"
+   },
+   {
+    "kind": "optional",
+    "evidence": "live classes abhi nahi, baad mein dekhenge"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-04",
+  "lang": "hinglish",
+  "text": "payment gateway mat lagana, hum sirf COD lete hain",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "payment gateway mat lagana"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-05",
+  "lang": "hinglish",
+  "text": "[voice note] haan toh boutique ka jo page hai, usme lehenga collection, size chart, aur ek enquiry form daal dena",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "lehenga collection"
+   },
+   {
+    "kind": "scope",
+    "evidence": "size chart"
+   },
+   {
+    "kind": "scope",
+    "evidence": "enquiry form"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-06",
+  "lang": "hinglish",
+  "text": "photos main khud bhej dunga, content aap likh lo please",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "photos main khud bhej dunga"
+   },
+   {
+    "kind": "owner",
+    "evidence": "content aap likh lo"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-07",
+  "lang": "hinglish",
+  "text": "15 din mein ho jayega kya? Diwali sale se pehle live karna hai",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "15 din mein"
+   },
+   {
+    "kind": "date",
+    "evidence": "Diwali sale se pehle"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-08",
+  "lang": "hinglish",
+  "text": "do baar changes karwa sakte hain na, bas utna kaafi hai",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "do baar changes"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-09",
+  "lang": "hinglish",
+  "text": "property dealer hu, listings pe filter chahiye area aur price ke hisaab se, aur har listing pe call button",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "filter"
+   },
+   {
+    "kind": "scope",
+    "evidence": "call button"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-10",
+  "lang": "hinglish",
+  "text": "pehle bola tha 10 hazaar, but ab 15 hazaar kar sakte hain agar invoice generator bhi mil jaye",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "15 hazaar"
+   },
+   {
+    "kind": "scope",
+    "evidence": "invoice generator"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-11",
+  "lang": "hinglish",
+  "text": "login wagairah kuch nahi chahiye yaar, simple portfolio site bana do mehndi designs ki",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "login wagairah kuch nahi chahiye"
+   },
+   {
+    "kind": "scope",
+    "evidence": "portfolio site"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-12",
+  "lang": "hinglish",
+  "text": "blog ka kitna extra lagega waise?",
+  "expected": []
+ },
+ {
+  "id": "dev2-hinglish-13",
+  "lang": "hinglish",
+  "text": "hamare clinic ke liye online token system chahiye taaki patients line mein na khade rahein. prescription download bhi ho to accha, par wo optional hai",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "online token system"
+   },
+   {
+    "kind": "optional",
+    "evidence": "prescription download bhi ho to accha, par wo optional hai"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-14",
+  "lang": "hinglish",
+  "text": "wedding card ka design chahiye, digital wala, RSVP button ke saath. Monday tak bhej dena",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "wedding card ka design"
+   },
+   {
+    "kind": "scope",
+    "evidence": "RSVP button"
+   },
+   {
+    "kind": "date",
+    "evidence": "Monday tak"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-15",
+  "lang": "hinglish",
+  "text": "kirana store hai apna, WhatsApp pe order aa jaye bas itna. delivery tracking ki zarurat nahi",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "WhatsApp pe order"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "delivery tracking ki zarurat nahi"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-16",
+  "lang": "hinglish",
+  "text": "gym wale site mein trainer profiles aur before-after photos ka section rakhna, photos hum denge",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "trainer profiles"
+   },
+   {
+    "kind": "scope",
+    "evidence": "before-after photos ka section"
+   },
+   {
+    "kind": "owner",
+    "evidence": "photos hum denge"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-17",
+  "lang": "hinglish",
+  "text": "arre woh dark mode wala idea chhod do, client ko pasand nahi aaya. bas Google Maps location add kar do",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "Google Maps location"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-18",
+  "lang": "hinglish",
+  "text": "logo, visiting card aur menu card, teeno ka total 8000 rupaye dunga",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "logo"
+   },
+   {
+    "kind": "scope",
+    "evidence": "visiting card"
+   },
+   {
+    "kind": "scope",
+    "evidence": "menu card"
+   },
+   {
+    "kind": "budget",
+    "evidence": "8000 rupaye"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-19",
+  "lang": "hinglish",
+  "text": "mujhe 3 rounds of revision chahiye, last time wale designer ne sirf ek diya tha",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "3 rounds of revision"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-20",
+  "lang": "hinglish",
+  "text": "travel agency ka kaam hai, tour packages, itinerary PDF download aur enquiry pe auto email. flight booking nahi karni",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "tour packages"
+   },
+   {
+    "kind": "scope",
+    "evidence": "itinerary PDF download"
+   },
+   {
+    "kind": "scope",
+    "evidence": "auto email"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "flight booking nahi karni"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-21",
+  "lang": "hinglish",
+  "text": "future mein shayad iOS app bhi banwayenge, abhi sirf Android",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "future mein shayad iOS app bhi banwayenge"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Android"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-22",
+  "lang": "hinglish",
+  "text": "temple trust ki website hai, donation receipt automatic ban jani chahiye aur events calendar ho",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "donation receipt automatic"
+   },
+   {
+    "kind": "scope",
+    "evidence": "events calendar"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-23",
+  "lang": "hinglish",
+  "text": "product ki details excel mein hum de denge, aapko bas upload karke catalogue banana hai",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "details excel mein hum de denge"
+   },
+   {
+    "kind": "scope",
+    "evidence": "catalogue"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-24",
+  "lang": "hinglish",
+  "text": "deadline pehle 5 tareekh boli thi na, usko 12 tareekh kar do",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "12 tareekh"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hinglish-25",
+  "lang": "hinglish",
+  "text": "salon booking app mein staff select karne ka option ho, aur no-show pe koi penalty system mat rakhna",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "salon booking app"
+   },
+   {
+    "kind": "scope",
+    "evidence": "staff select karne ka option"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "penalty system mat rakhna"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-01",
+  "lang": "hi",
+  "text": "नमस्ते, हमारी मिठाई की दुकान के लिए एक वेबसाइट बनवानी है जिसमें त्योहार के गिफ्ट बॉक्स ऑनलाइन ऑर्डर हो सकें",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "गिफ्ट बॉक्स ऑनलाइन ऑर्डर"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-02",
+  "lang": "hi",
+  "text": "मेरा बजट बीस हज़ार रुपये है",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "बीस हज़ार रुपये"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-03",
+  "lang": "hi",
+  "text": "स्कूल की वेबसाइट पर एडमिशन फ़ॉर्म, नोटिस बोर्ड और फोटो गैलरी चाहिए",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "एडमिशन फ़ॉर्म"
+   },
+   {
+    "kind": "scope",
+    "evidence": "नोटिस बोर्ड"
+   },
+   {
+    "kind": "scope",
+    "evidence": "फोटो गैलरी"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-04",
+  "lang": "hi",
+  "text": "ऑनलाइन भुगतान बिल्कुल नहीं चाहिए, फीस ऑफिस में ही जमा होगी",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "ऑनलाइन भुगतान बिल्कुल नहीं चाहिए"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-05",
+  "lang": "hi",
+  "text": "फोटो और सारी जानकारी हम देंगे",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "फोटो और सारी जानकारी हम देंगे"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-06",
+  "lang": "hi",
+  "text": "डेयरी के लिए ऐप चाहिए जिसमें ग्राहक रोज़ का दूध बढ़ा या घटा सकें और महीने का बिल देख सकें",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "ऐप"
+   },
+   {
+    "kind": "scope",
+    "evidence": "रोज़ का दूध बढ़ा या घटा सकें"
+   },
+   {
+    "kind": "scope",
+    "evidence": "महीने का बिल"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-07",
+  "lang": "hi",
+  "text": "अगले महीने की 10 तारीख़ तक काम पूरा हो जाना चाहिए",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "अगले महीने की 10 तारीख़ तक"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-08",
+  "lang": "hi",
+  "text": "दो बार बदलाव करवाने की सुविधा रहेगी तो ठीक है",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "दो बार बदलाव"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-09",
+  "lang": "hi",
+  "text": "अंग्रेज़ी वाला संस्करण बाद में देखेंगे, अभी सिर्फ़ हिंदी में बनाइए",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "अंग्रेज़ी वाला संस्करण बाद में देखेंगे"
+   },
+   {
+    "kind": "scope",
+    "evidence": "हिंदी में"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-10",
+  "lang": "hi",
+  "text": "[वॉइस नोट] हाँ तो भैया, हमारा हार्डवेयर का काम है, सामान की सूची दिखनी चाहिए और कोटेशन माँगने का बटन हो",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "सामान की सूची"
+   },
+   {
+    "kind": "scope",
+    "evidence": "कोटेशन माँगने का बटन"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-11",
+  "lang": "hi",
+  "text": "क्या आप ऐप भी बनाते हैं?",
+  "expected": []
+ },
+ {
+  "id": "dev2-hi-12",
+  "lang": "hi",
+  "text": "पहले मैंने पंद्रह हज़ार कहा था, पर अब बारह हज़ार ही दे पाऊँगा",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "बारह हज़ार"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-13",
+  "lang": "hi",
+  "text": "आयुर्वेदिक क्लिनिक का लोगो और पर्चा डिज़ाइन करना है",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "लोगो"
+   },
+   {
+    "kind": "scope",
+    "evidence": "पर्चा"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-14",
+  "lang": "hi",
+  "text": "विज्ञापन वाली कोई चीज़ मत डालना",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "विज्ञापन वाली कोई चीज़ मत डालना"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-15",
+  "lang": "hi",
+  "text": "किसानों के लिए मंडी भाव वाला पेज चाहिए, और अगर हो सके तो आगे चलकर मौसम की जानकारी भी",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "मंडी भाव वाला पेज"
+   },
+   {
+    "kind": "optional",
+    "evidence": "अगर हो सके तो आगे चलकर मौसम की जानकारी"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-16",
+  "lang": "hi",
+  "text": "तीन हफ़्ते के अंदर चाहिए, शादी का सीज़न शुरू होने वाला है। टेंट हाउस के पैकेज दिखाने हैं",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "तीन हफ़्ते के अंदर"
+   },
+   {
+    "kind": "scope",
+    "evidence": "पैकेज"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-17",
+  "lang": "hi",
+  "text": "लिखने का काम आप ही कर दीजिए, हमें उतना अच्छा नहीं आता",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "लिखने का काम आप ही कर दीजिए"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-18",
+  "lang": "hi",
+  "text": "लाइब्रेरी की सीट बुकिंग ऑनलाइन करनी है, साथ में हर छात्र को रसीद एसएमएस से मिले",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "सीट बुकिंग"
+   },
+   {
+    "kind": "scope",
+    "evidence": "रसीद एसएमएस से"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-19",
+  "lang": "hi",
+  "text": "चैट का विकल्प रहने दीजिए, उसकी जगह फ़ोन नंबर बड़ा करके दिखाइए",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "चैट का विकल्प रहने दीजिए"
+   },
+   {
+    "kind": "scope",
+    "evidence": "फ़ोन नंबर बड़ा करके"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-20",
+  "lang": "hi",
+  "text": "पूरे काम के 30,000 रुपये दूँगी, और तीन बार सुधार करवाऊँगी",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "30,000 रुपये"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "तीन बार सुधार"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-21",
+  "lang": "hi",
+  "text": "फ़र्नीचर शोरूम की साइट में हर सामान के साथ माप लिखा हो और ईएमआई कैलकुलेटर भी जोड़ दीजिए",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "माप"
+   },
+   {
+    "kind": "scope",
+    "evidence": "ईएमआई कैलकुलेटर"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-22",
+  "lang": "hi",
+  "text": "शुक्रवार नहीं, सोमवार तक बैनर भेज दीजिए",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "बैनर"
+   },
+   {
+    "kind": "date",
+    "evidence": "सोमवार तक"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-23",
+  "lang": "hi",
+  "text": "सदस्यों के लिए लॉगिन रखना था, लेकिन अब उसे हटा दीजिए। बस समिति के लोगों के नाम वाला पेज बना दीजिए",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "समिति के लोगों के नाम वाला पेज"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-24",
+  "lang": "hi",
+  "text": "ज्योतिष परामर्श के लिए समय बुक करने की सुविधा चाहिए, कुंडली बनाने वाला फ़ीचर नहीं चाहिए",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "समय बुक करने की सुविधा"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "कुंडली बनाने वाला फ़ीचर नहीं चाहिए"
+   }
+  ]
+ },
+ {
+  "id": "dev2-hi-25",
+  "lang": "hi",
+  "text": "मरीज़ों की प्रतिक्रिया वाला हिस्सा शायद बाद में जोड़ेंगे, तस्वीरें मेरा बेटा भेज देगा",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "प्रतिक्रिया वाला हिस्सा शायद बाद में जोड़ेंगे"
+   },
+   {
+    "kind": "owner",
+    "evidence": "तस्वीरें मेरा बेटा भेज देगा"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-01",
+  "lang": "es",
+  "text": "Hola, tengo una panadería y quiero una página web con el catálogo de tartas y pedidos por WhatsApp",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "catálogo de tartas"
+   },
+   {
+    "kind": "scope",
+    "evidence": "pedidos por WhatsApp"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-02",
+  "lang": "es",
+  "text": "Mi presupuesto es de 600 euros como mucho",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "600 euros"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-03",
+  "lang": "es",
+  "text": "Para la peluquería necesito reservas online y una lista de precios. La tienda de productos quizás más adelante",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "reservas online"
+   },
+   {
+    "kind": "scope",
+    "evidence": "lista de precios"
+   },
+   {
+    "kind": "optional",
+    "evidence": "tienda de productos quizás más adelante"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-04",
+  "lang": "es",
+  "text": "No quiero pagos en línea, los clientes pagan en el local",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "No quiero pagos en línea"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-05",
+  "lang": "es",
+  "text": "[nota de voz] pues mira, lo del taller mecánico, que la gente pueda pedir cita y ver el estado de su reparación, eso es lo importante",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "pedir cita"
+   },
+   {
+    "kind": "scope",
+    "evidence": "ver el estado de su reparación"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-06",
+  "lang": "es",
+  "text": "Las fotos las pongo yo, pero los textos te los dejo a ti",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "Las fotos las pongo yo"
+   },
+   {
+    "kind": "owner",
+    "evidence": "los textos te los dejo a ti"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-07",
+  "lang": "es",
+  "text": "Lo necesitamos antes del 20 de abril, que abrimos la terraza",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "antes del 20 de abril"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-08",
+  "lang": "es",
+  "text": "Con dos rondas de cambios me basta",
+  "expected": [
+   {
+    "kind": "revisions",
+    "evidence": "dos rondas de cambios"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-09",
+  "lang": "es",
+  "text": "¿Cuánto saldría añadir un blog?",
+  "expected": []
+ },
+ {
+  "id": "dev2-es-10",
+  "lang": "es",
+  "text": "Al principio dije 1.000 dólares, pero mejor 1.200 si incluye el diseño del logo",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "1.200"
+   },
+   {
+    "kind": "scope",
+    "evidence": "diseño del logo"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-11",
+  "lang": "es",
+  "text": "Es para una academia de baile: horarios, inscripción de alumnos y una galería de vídeos. Nada de foro",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "horarios"
+   },
+   {
+    "kind": "scope",
+    "evidence": "inscripción de alumnos"
+   },
+   {
+    "kind": "scope",
+    "evidence": "galería de vídeos"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "Nada de foro"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-12",
+  "lang": "es",
+  "text": "La app para los paseos de perros tiene que mostrar el recorrido en un mapa y avisar al dueño cuando termine",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "mostrar el recorrido en un mapa"
+   },
+   {
+    "kind": "scope",
+    "evidence": "avisar al dueño"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-13",
+  "lang": "es",
+  "text": "Olvídate del chat, al final no. Pon solo un formulario de contacto",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "formulario de contacto"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-14",
+  "lang": "es",
+  "text": "Somos una inmobiliaria pequeña, queremos fichas de cada piso y un simulador de hipoteca",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "fichas de cada piso"
+   },
+   {
+    "kind": "scope",
+    "evidence": "simulador de hipoteca"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-15",
+  "lang": "es",
+  "text": "¿Lo puedes tener en dos semanas? Es solo una landing para el food truck",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "en dos semanas"
+   },
+   {
+    "kind": "scope",
+    "evidence": "landing"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-16",
+  "lang": "es",
+  "text": "El boletín lo dejamos para una segunda fase, ahora lo urgente es el menú con alérgenos",
+  "expected": [
+   {
+    "kind": "optional",
+    "evidence": "boletín lo dejamos para una segunda fase"
+   },
+   {
+    "kind": "scope",
+    "evidence": "menú con alérgenos"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-17",
+  "lang": "es",
+  "text": "Te puedo pagar 15.000 pesos y quiero tres revisiones",
+  "expected": [
+   {
+    "kind": "budget",
+    "evidence": "15.000 pesos"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "tres revisiones"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-18",
+  "lang": "es",
+  "text": "Por favor sin música automática ni ventanas emergentes en la web del spa",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "sin música automática"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "ventanas emergentes"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-19",
+  "lang": "es",
+  "text": "Mi socia enviará las descripciones de cada vino. Hace falta un filtro por región y verificación de edad",
+  "expected": [
+   {
+    "kind": "owner",
+    "evidence": "Mi socia enviará las descripciones"
+   },
+   {
+    "kind": "scope",
+    "evidence": "filtro por región"
+   },
+   {
+    "kind": "scope",
+    "evidence": "verificación de edad"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-20",
+  "lang": "es",
+  "text": "Para la ONG, un botón de donaciones y una página de voluntariado. Versión en inglés, ya veremos",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "botón de donaciones"
+   },
+   {
+    "kind": "scope",
+    "evidence": "página de voluntariado"
+   },
+   {
+    "kind": "optional",
+    "evidence": "Versión en inglés, ya veremos"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-21",
+  "lang": "es",
+  "text": "Perdona, la fecha no es el viernes sino el lunes que viene; hablo de los folletos de la óptica",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "el lunes que viene"
+   },
+   {
+    "kind": "scope",
+    "evidence": "folletos"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-22",
+  "lang": "es",
+  "text": "No hace falta registro de usuarios, que compren como invitados",
+  "expected": [
+   {
+    "kind": "exclude",
+    "evidence": "No hace falta registro de usuarios"
+   },
+   {
+    "kind": "scope",
+    "evidence": "compren como invitados"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-23",
+  "lang": "es",
+  "text": "Quiero que los huéspedes puedan ver qué cabañas están libres y dejar una señal con tarjeta",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "ver qué cabañas están libres"
+   },
+   {
+    "kind": "scope",
+    "evidence": "dejar una señal con tarjeta"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-24",
+  "lang": "es",
+  "text": "El plazo es de un mes y los planos y renders de la reforma ya te los mandamos nosotros",
+  "expected": [
+   {
+    "kind": "date",
+    "evidence": "un mes"
+   },
+   {
+    "kind": "owner",
+    "evidence": "planos y renders de la reforma ya te los mandamos nosotros"
+   }
+  ]
+ },
+ {
+  "id": "dev2-es-25",
+  "lang": "es",
+  "text": "Para la floristería: suscripción mensual de ramos, y lo de las tarjetas regalo quítalo, no lo vamos a hacer",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "suscripción mensual de ramos"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "tarjetas regalo quítalo, no lo vamos a hacer"
+   }
+  ]
+ }
+]

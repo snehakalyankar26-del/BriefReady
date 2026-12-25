@@ -42,7 +42,8 @@ export const ClientMessageSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
   channel: z.string().min(1).default("Chat"),
-  text: z.string().max(MAX_INPUT_CHARS),
+  // No length cap here: over-long drafts must still load. The review request checks the limit.
+  text: z.string(),
 });
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
@@ -62,6 +63,12 @@ export const ItemSchema = z.object({
   needsCheck: z.boolean().optional(),
   messageId: z.string().optional(),
   messageLabel: z.string().optional(),
+  /** Set when the client later replaced or withdrew this wording. */
+  supersededBy: z.string().optional(),
+  /** Client wording kept as evidence after you edit an item. */
+  originalQuote: z.string().optional(),
+  originalMessageLabel: z.string().optional(),
+  confirmedByUser: z.boolean().optional(),
 });
 export type Item = z.infer<typeof ItemSchema>;
 
@@ -116,6 +123,8 @@ export const StageSchema = z.enum([
   "paste",
   "review",
   "budget_timeline",
+  "compare",
+  "plan",
   "approval",
 ]);
 export type Stage = z.infer<typeof StageSchema>;
@@ -161,6 +170,8 @@ export const CreateApprovalRequestSchema = z.object({
   briefMarkdown: z.string().trim().min(1).max(30000),
   items: z.array(ItemSchema).min(1),
   versionNumber: z.number().int().positive().optional().default(1),
+  /** Proves the caller created the link. Required to overwrite it. */
+  ownerKey: z.string().max(64).nullable().optional(),
 });
 
 export const SubmitApprovalActionSchema = z
@@ -210,6 +221,43 @@ export const ChangeRequestSchema = z.object({
 });
 export type ChangeRequest = z.infer<typeof ChangeRequestSchema>;
 
+export const MilestoneSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().max(200),
+  /** The generated title, so your renames survive an update. */
+  autoTitle: z.string().optional(),
+  kind: z.enum(["deliverable", "revision", "date"]),
+  sourceItemId: z.string(),
+  /** Client wording this milestone comes from. */
+  quote: z.string().nullable(),
+  targetDate: z.string().nullable(),
+  durationDays: z.number().int().positive().nullable(),
+  cost: z.number().nonnegative().nullable(),
+  dependsOn: z.array(z.string()),
+  done: z.boolean(),
+});
+export type Milestone = z.infer<typeof MilestoneSchema>;
+
+export const PlanSchema = z.object({
+  milestones: z.array(MilestoneSchema),
+  startDate: z.string().nullable(),
+  currency: z.string().max(8),
+  scopeSignature: z.string(),
+  createdAt: z.string(),
+});
+export type Plan = z.infer<typeof PlanSchema>;
+
+export const SignOffSchema = z.object({
+  id: z.string(),
+  version: z.number().int().positive(),
+  name: z.string().min(1).max(80),
+  signedAt: z.string(),
+  plan: PlanSchema,
+  clientBudget: z.array(z.string()),
+  exclusions: z.array(z.string()),
+});
+export type SignOff = z.infer<typeof SignOffSchema>;
+
 export const DraftStateSchema = z.object({
   version: z.literal(2),
   stage: StageSchema,
@@ -223,11 +271,18 @@ export const DraftStateSchema = z.object({
   briefMarkdown: z.string(),
   briefEditedByUser: z.boolean(),
   checkedDeliverables: z.record(z.string(), z.boolean()),
-  replyText: z.string().max(MAX_INPUT_CHARS),
+  replyText: z.string(),
   approvalId: z.string().nullable().optional().default(null),
   approvalRecord: ApprovalRecordSchema.nullable().optional().default(null),
+  approvalOwnerKey: z.string().nullable().optional().default(null),
   versions: z.array(BriefVersionSchema).optional().default([]),
   changeRequests: z.array(ChangeRequestSchema).optional().default([]),
+  /** Client replies and changes that accepted items quote from. */
+  sources: z.array(ClientMessageSchema).optional().default([]),
+  plan: PlanSchema.nullable().optional().default(null),
+  signOffs: z.array(SignOffSchema).optional().default([]),
+  /** Message text as it was when its items were extracted. */
+  reviewed: z.record(z.string(), z.string()).optional().default({}),
 });
 export type DraftState = z.infer<typeof DraftStateSchema>;
 
@@ -258,6 +313,11 @@ export const EMPTY_DRAFT_STATE: DraftState = {
   replyText: "",
   approvalId: null,
   approvalRecord: null,
+  approvalOwnerKey: null,
   versions: [],
   changeRequests: [],
+  sources: [],
+  plan: null,
+  signOffs: [],
+  reviewed: {},
 };

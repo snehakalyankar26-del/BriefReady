@@ -1,3 +1,4 @@
+import { conceptIdsIn, toAsciiDigits } from "./lexicon";
 import type { Item } from "./schema";
 
 export interface Contradiction {
@@ -28,7 +29,7 @@ const TOPIC_KEYWORDS = [
 ];
 
 function extractNumericSignature(text: string): string | null {
-  const match = /\d[\d,]*(?:\.\d+)?/.exec(text);
+  const match = /\d[\d,]*(?:\.\d+)?/.exec(toAsciiDigits(text));
   return match ? match[0].replace(/,/g, "") : null;
 }
 
@@ -46,6 +47,11 @@ function isExclusionItem(item: Item): boolean {
 function findSharedTopicKeyword(a: Item, b: Item): string | null {
   const textA = `${a.text} ${a.quote ?? ""}`.toLowerCase();
   const textB = `${b.text} ${b.quote ?? ""}`.toLowerCase();
+  const conceptsB = new Set(conceptIdsIn(textB));
+  const concept = conceptIdsIn(textA).find((id) => conceptsB.has(id));
+  if (concept && concept !== "website" && concept !== "app") {
+    return concept.replace(/_/g, " ");
+  }
   for (const kw of TOPIC_KEYWORDS) {
     if (textA.includes(kw) && textB.includes(kw)) {
       return kw;
@@ -179,4 +185,22 @@ export function detectContradictions(items: Item[]): Contradiction[] {
   }
 
   return contradictions;
+}
+
+/** Keeps one side of a conflict. The other stays visible as replaced, never confirmed. */
+export function resolveConflict(items: Item[], keepId: string, dropId: string): Item[] {
+  const keep = items.find((i) => i.id === keepId);
+  if (!keep) return items;
+  const wording = keep.quote ?? keep.text;
+  return items.map((i) =>
+    i.id === dropId
+      ? {
+          ...i,
+          status: "assumed" as const,
+          supersededBy: wording,
+          reason: `You chose the other wording: "${wording}".`,
+          question: "",
+        }
+      : i
+  );
 }

@@ -1,35 +1,18 @@
-# BriefReady — 2-Minute Demo Script
+# 2-minute demo
 
-**Goal:** Show how a freelancer turns one messy client message into an evidence-backed, editable project brief in under two minutes — without guessing or silently inventing scope.
+Use the deployed or `npm run build && npm start` app. Start on the Paste screen with an empty project.
 
----
+**0:00 – Problem (10s)**
+"Clients send messy messages. BriefReady turns them into a brief where every confirmed line has the client's own words."
 
-### 0:00 – 0:25 | The Problem & Paste Stage
-- Open BriefReady (`Stage 1: Paste`).
-- Click **"Vague website request"** to load: *"Hi! We need a modern, clean website for our neighborhood bakery ASAP. Just something simple and user-friendly with nice photos, a daily menu, etc. No blog needed, and maybe an online shop later..."*
-- Point out the **5,000-character limit**, **AI & Privacy notice** (no server logging), and the **"Rules only (no AI)"** toggle — showing the app works reliably even with zero API key.
-- Click **"Review request"**.
+**0:10 – Review (30s)**
+Press **Judge demo**. Press **Locate** on an item to show the quote. Point out: "No blog needed" is an exclusion, "online shop later" is Assumed. Press **Confirm** on it: "I confirmed it with the client; the quote stays."
 
-### 0:25 – 0:55 | Review Stage & Evidence Lock (Improvement #1)
-- Show the **Rules-only review** banner (honest engine disclosure; never pretends fallback is AI).
-- Point to the grouped cards on the right:
-  - **Confirmed**: `"No blog needed"` is captured as an *Exclusion constraint*, NOT a deliverable. `"daily menu"` is confirmed with its exact quote.
-  - **Unclear**: `"modern"`, `"simple"`, `"ASAP"`, `"etc"`, and `"maybe an online shop later"` are flagged.
-  - **Missing**: Concrete deadline, pages, content owner, budget, hosting, revisions, and definition of done.
-- **Demonstrate Evidence Lock**: Hover or click **Locate** on `"maybe an online shop later"` — the left pane highlights the exact span in amber and scrolls straight to it.
-- Click **Edit** on an item, change wording, save, and show the **"Edited by you"** badge (client quote is removed so your edit is never passed off as the client's words).
+**0:40 – Compare (30s)**
+Open **Compare**, **Use sample change**, **Show differences**. "Budget $2,800 to $3,200, with both quotes." Tick only the budget and revisions, **Apply approved**. "The blog stays out because I did not approve it."
 
-### 0:55 – 1:25 | Editable Brief & Ask-First Ranking (Improvement #2)
-- Click **"Continue to Brief"** (`Stage 3: Brief`).
-- Show the **deterministic Markdown brief**: confirmed points use the client's quoted wording (or `"Edited by you"`), and unresolved sections explicitly read **"To be confirmed"**.
-- Show the **Confirmed deliverables checklist**: `"No blog needed"` and `"maybe an online shop later"` are NOT on the checklist.
-- Point out **Ask-First Ranking (Top 5)**: ordered by **Scope → Deadline → Responsibility & Budget → Style**, each with a 1-line *"Why it matters"* note. Click **"Copy questions"** to copy the polite WhatsApp-ready list.
+**1:10 – Plan and sign-off (30s)**
+Open **Plan & sign-off**, **Generate**. "Costs are marked missing, not guessed." Enter one cost. Open a dependency and tick a later round to show the circular error, then untick it. Type a name, tick the box, record. **Download PDF**. "An acknowledgement, not a legal signature."
 
-### 1:25 – 2:00 | Reply Loop (Improvement #3) & Persistence
-- Scroll to **Reply Loop**, paste: `"Launch date is 15 June. Also we want a blog now."`, and click **"Check reply for updates"**.
-- Show the **Before / After** diff list:
-  - `15 June` resolves the missing deadline.
-  - `blog` is flagged as a **Conflict** against `"No blog needed"`.
-- Check **Accept** only on the `15 June` launch date and click **"Apply accepted (1)"**.
-- Show that the brief updates with `15 June` while `"No blog needed"` remains protected.
-- Refresh the page to prove the draft persists safely in `localStorage`.
+**1:40 – Offline and languages (20s)**
+Turn Wi-Fi off and reload (production build only). Press **Judge demo** or the **Hindi request** preset. "It still works. On unseen messages our rules catch between half and two thirds of requests, so you check the review and add what it missed."

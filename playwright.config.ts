@@ -15,11 +15,18 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        // Optional: point at an already-installed Chromium/Chrome binary.
+        launchOptions: process.env.PW_CHROMIUM_PATH
+          ? { executablePath: process.env.PW_CHROMIUM_PATH }
+          : {},
+      },
     },
   ],
   webServer: {
-    command: "npm run dev -- --port 3000",
+    // The production build, so the offline service worker is exercised.
+    command: "npm run build && npm run start -- --port 3000",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

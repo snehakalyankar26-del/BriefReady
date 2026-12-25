@@ -1,0 +1,838 @@
+[
+ {
+  "id": "held2-en-01",
+  "lang": "en",
+  "text": "hi so umm i run a salon in the market and i want like a booking page where people pick a slot and also a price list and uh no online payment please we take cash at the counter, budget is around 25,000 rupees",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "booking page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "price list"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "no online payment"
+   },
+   {
+    "kind": "budget",
+    "evidence": "25,000 rupees"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-02",
+  "lang": "en",
+  "text": "Hello, we need a website for our dental clinic. 5 pages total. It should have a doctor profiles section and an appointment request form. We'll send the photos and the text ourselves. Two rounds of revisions is fine. Need it live by 15 March.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "website for our dental clinic"
+   },
+   {
+    "kind": "scope",
+    "evidence": "5 pages"
+   },
+   {
+    "kind": "scope",
+    "evidence": "doctor profiles section"
+   },
+   {
+    "kind": "scope",
+    "evidence": "appointment request form"
+   },
+   {
+    "kind": "owner",
+    "evidence": "We'll send the photos and the text"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "Two rounds of revisions"
+   },
+   {
+    "kind": "date",
+    "evidence": "15 March"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-03",
+  "lang": "en",
+  "text": "ok so for the gym app we need class timings and and a trainer list actually wait drop the trainer list we have too much turnover just the class timings and member check in with qr maybe later a diet tracker but not now",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "class timings"
+   },
+   {
+    "kind": "scope",
+    "evidence": "member check in with qr"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "drop the trainer list"
+   },
+   {
+    "kind": "optional",
+    "evidence": "maybe later a diet tracker"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-04",
+  "lang": "en",
+  "text": "Hey! hope you had a good weekend. just wanted to say we're really excited to work with you, will catch up soon and talk things through 🙂",
+  "expected": []
+ },
+ {
+  "id": "held2-en-05",
+  "lang": "en",
+  "text": "We are a small NGO. Please build a donation page and a volunteer signup form. Budget was $1,200 but the board has now approved $1,500. A blog would be nice someday.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "donation page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "volunteer signup form"
+   },
+   {
+    "kind": "budget",
+    "evidence": "$1,500"
+   },
+   {
+    "kind": "optional",
+    "evidence": "A blog would be nice someday"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-06",
+  "lang": "en",
+  "text": "yeah so the restaurant thing um menu with photos table reservation and i dont want any delivery ordering stuff zomato handles that already and the photos my nephew will click them so he gives you those",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "menu with photos"
+   },
+   {
+    "kind": "scope",
+    "evidence": "table reservation"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "dont want any delivery ordering"
+   },
+   {
+    "kind": "owner",
+    "evidence": "my nephew will click them"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-07",
+  "lang": "en",
+  "text": "For the school portal: notice board, fee payment status, and homework uploads. We originally said 30 June but please make it 10 July since exams got moved. No chat feature between parents and teachers.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "notice board"
+   },
+   {
+    "kind": "scope",
+    "evidence": "fee payment status"
+   },
+   {
+    "kind": "scope",
+    "evidence": "homework uploads"
+   },
+   {
+    "kind": "date",
+    "evidence": "10 July"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "No chat feature"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-08",
+  "lang": "en",
+  "text": "need a portfolio site for my wedding photography, galleries by event and a contact form, i get 3 rounds of changes right? no wait we agreed 2 rounds. should be done in 3 weeks",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "portfolio site"
+   },
+   {
+    "kind": "scope",
+    "evidence": "galleries by event"
+   },
+   {
+    "kind": "scope",
+    "evidence": "contact form"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "2 rounds"
+   },
+   {
+    "kind": "date",
+    "evidence": "in 3 weeks"
+   }
+  ]
+ },
+ {
+  "id": "held2-en-09",
+  "lang": "en",
+  "text": "can you make it look nice and modern, something fresh, we want it soon and budget we can discuss",
+  "expected": []
+ },
+ {
+  "id": "held2-en-10",
+  "lang": "en",
+  "text": "so basically um the clinic wants a one page landing page yeah just one page and a whatsapp button thats it and uh if it goes well maybe next year online reports for patients and i can pay 8000 rs for this",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "one page landing page"
+   },
+   {
+    "kind": "scope",
+    "evidence": "whatsapp button"
+   },
+   {
+    "kind": "optional",
+    "evidence": "maybe next year online reports for patients"
+   },
+   {
+    "kind": "budget",
+    "evidence": "8000 rs"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-01",
+  "lang": "hinglish",
+  "text": "haan toh bhaiya mera salon hai na uske liye ek website chahiye jisme services ki list ho aur online booking bhi aur payment wala option mat rakhna abhi budget 20 hazar hai",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "ek website chahiye"
+   },
+   {
+    "kind": "scope",
+    "evidence": "services ki list"
+   },
+   {
+    "kind": "scope",
+    "evidence": "online booking"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "payment wala option mat rakhna"
+   },
+   {
+    "kind": "budget",
+    "evidence": "20 hazar"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-02",
+  "lang": "hinglish",
+  "text": "Gym ke liye app banana hai. Membership renewal reminder aur attendance chahiye. Diet plan wala feature baad mein dekhenge. Do baar changes included hone chahiye.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "app banana hai"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Membership renewal reminder"
+   },
+   {
+    "kind": "scope",
+    "evidence": "attendance"
+   },
+   {
+    "kind": "optional",
+    "evidence": "Diet plan wala feature baad mein dekhenge"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "Do baar changes"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-03",
+  "lang": "hinglish",
+  "text": "arre sun school ki site mein admission form daalna hai aur gallery bhi nahi nahi gallery rehne do bachchon ki photo public nahi karni bas admission form aur notice board",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "admission form"
+   },
+   {
+    "kind": "scope",
+    "evidence": "notice board"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "gallery rehne do"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-04",
+  "lang": "hinglish",
+  "text": "Namaste ji, kaise ho? Kal baat karte hain aaram se, abhi thoda busy hoon.",
+  "expected": []
+ },
+ {
+  "id": "held2-hinglish-05",
+  "lang": "hinglish",
+  "text": "restaurant ka menu online dikhana hai QR code se khule aisa. Photos aur rates hum denge. 25 tareekh nahi, 5 April tak chahiye kyunki opening shift ho gayi hai.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "menu online dikhana hai"
+   },
+   {
+    "kind": "scope",
+    "evidence": "QR code se khule"
+   },
+   {
+    "kind": "owner",
+    "evidence": "Photos aur rates hum denge"
+   },
+   {
+    "kind": "date",
+    "evidence": "5 April"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-06",
+  "lang": "hinglish",
+  "text": "toh matlab humara NGO hai uske liye donation button chahiye aur events ka page aur wo kya kehte hain hindi version bhi ho sake toh future mein karenge abhi sirf english",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "donation button"
+   },
+   {
+    "kind": "scope",
+    "evidence": "events ka page"
+   },
+   {
+    "kind": "optional",
+    "evidence": "hindi version bhi ho sake toh future mein"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-07",
+  "lang": "hinglish",
+  "text": "Clinic website 4 pages ki honi chahiye. Appointment form zaroori hai. Online consultation nahi chahiye. Budget pehle 30k bola tha, ab 35k tak kar sakte hain.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "Clinic website"
+   },
+   {
+    "kind": "scope",
+    "evidence": "4 pages"
+   },
+   {
+    "kind": "scope",
+    "evidence": "Appointment form"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "Online consultation nahi chahiye"
+   },
+   {
+    "kind": "budget",
+    "evidence": "35k"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-08",
+  "lang": "hinglish",
+  "text": "kuch achha sa bana do yaar, aapko toh pata hi hai, jaldi ho jaye toh badhiya, paise ka dekh lenge",
+  "expected": []
+ },
+ {
+  "id": "held2-hinglish-09",
+  "lang": "hinglish",
+  "text": "photographer hoon main portfolio chahiye wedding aur prewedding ke alag albums client apni photo select kar sake wo feature bhi aur haan content sab main khud bhej dunga 45 din mein ho jana chahiye",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "portfolio chahiye"
+   },
+   {
+    "kind": "scope",
+    "evidence": "wedding aur prewedding ke alag albums"
+   },
+   {
+    "kind": "scope",
+    "evidence": "client apni photo select kar sake"
+   },
+   {
+    "kind": "owner",
+    "evidence": "content sab main khud bhej dunga"
+   },
+   {
+    "kind": "date",
+    "evidence": "45 din"
+   }
+  ]
+ },
+ {
+  "id": "held2-hinglish-10",
+  "lang": "hinglish",
+  "text": "logo design chahiye humare bakery cafe ke liye, teen revision rounds, aur visiting card bhi. Menu card ka design abhi nahi chahiye. Total ₹12,000 denge.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "logo design"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "teen revision rounds"
+   },
+   {
+    "kind": "scope",
+    "evidence": "visiting card"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "Menu card ka design abhi nahi chahiye"
+   },
+   {
+    "kind": "budget",
+    "evidence": "₹12,000"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-01",
+  "lang": "hi",
+  "text": "नमस्ते हमें अपने सैलून के लिए एक वेबसाइट चाहिए जिसमें रेट लिस्ट हो और ऑनलाइन बुकिंग हो। ऑनलाइन पेमेंट नहीं चाहिए। बजट 18,000 रुपये है।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "एक वेबसाइट चाहिए"
+   },
+   {
+    "kind": "scope",
+    "evidence": "रेट लिस्ट"
+   },
+   {
+    "kind": "scope",
+    "evidence": "ऑनलाइन बुकिंग"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "ऑनलाइन पेमेंट नहीं चाहिए"
+   },
+   {
+    "kind": "budget",
+    "evidence": "18,000 रुपये"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-02",
+  "lang": "hi",
+  "text": "हाँ तो वो हमारे स्कूल का ऐप बनाना है उसमें होमवर्क दिखे और फीस की जानकारी और अटेंडेंस भी और बस ट्रैकिंग अभी नहीं बाद में सोचेंगे",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "ऐप बनाना है"
+   },
+   {
+    "kind": "scope",
+    "evidence": "होमवर्क दिखे"
+   },
+   {
+    "kind": "scope",
+    "evidence": "फीस की जानकारी"
+   },
+   {
+    "kind": "scope",
+    "evidence": "अटेंडेंस"
+   },
+   {
+    "kind": "optional",
+    "evidence": "बस ट्रैकिंग अभी नहीं बाद में सोचेंगे"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-03",
+  "lang": "hi",
+  "text": "क्लिनिक की साइट में डॉक्टर का परिचय और अपॉइंटमेंट फ़ॉर्म चाहिए। फ़ोटो और लिखा हुआ सारा सामान हम देंगे। दो बार बदलाव शामिल होने चाहिए। 20 जनवरी तक चालू करनी है।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "डॉक्टर का परिचय"
+   },
+   {
+    "kind": "scope",
+    "evidence": "अपॉइंटमेंट फ़ॉर्म"
+   },
+   {
+    "kind": "owner",
+    "evidence": "सारा सामान हम देंगे"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "दो बार बदलाव"
+   },
+   {
+    "kind": "date",
+    "evidence": "20 जनवरी"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-04",
+  "lang": "hi",
+  "text": "आपको और आपके परिवार को दीवाली की बहुत बहुत शुभकामनाएँ। मिलते हैं जल्द ही।",
+  "expected": []
+ },
+ {
+  "id": "held2-hi-05",
+  "lang": "hi",
+  "text": "अरे सुनिए जिम के लिए वो क्लास का टाइम टेबल चाहिए और ट्रेनर की लिस्ट भी नहीं रुको ट्रेनर वाली लिस्ट मत डालना बस टाइम टेबल और मेंबरशिप के प्लान",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "क्लास का टाइम टेबल"
+   },
+   {
+    "kind": "scope",
+    "evidence": "मेंबरशिप के प्लान"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "ट्रेनर वाली लिस्ट मत डालना"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-06",
+  "lang": "hi",
+  "text": "हमारी संस्था के लिए दान लेने वाला पेज और स्वयंसेवक पंजीकरण फ़ॉर्म बनाइए। पहले हमने 40,000 रुपये कहा था पर अब बजट 50,000 रुपये है।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "दान लेने वाला पेज"
+   },
+   {
+    "kind": "scope",
+    "evidence": "स्वयंसेवक पंजीकरण फ़ॉर्म"
+   },
+   {
+    "kind": "budget",
+    "evidence": "50,000 रुपये"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-07",
+  "lang": "hi",
+  "text": "रेस्टोरेंट का मेन्यू और टेबल बुकिंग चाहिए होम डिलीवरी का कोई ऑप्शन नहीं रखना है और तीन हफ्ते में दे देना",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "रेस्टोरेंट का मेन्यू"
+   },
+   {
+    "kind": "scope",
+    "evidence": "टेबल बुकिंग"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "होम डिलीवरी का कोई ऑप्शन नहीं रखना"
+   },
+   {
+    "kind": "date",
+    "evidence": "तीन हफ्ते में"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-08",
+  "lang": "hi",
+  "text": "कुछ बढ़िया सा बना दीजिए जो अच्छा लगे, जल्दी हो तो अच्छा है, पैसों की बात बाद में कर लेंगे।",
+  "expected": []
+ },
+ {
+  "id": "held2-hi-09",
+  "lang": "hi",
+  "text": "मैं फ़ोटोग्राफ़र हूँ मुझे पाँच पेज की वेबसाइट चाहिए जिसमें गैलरी हो और संपर्क फ़ॉर्म हो आगे चलकर शायद प्रिंट बेचने का विकल्प भी",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "पाँच पेज"
+   },
+   {
+    "kind": "scope",
+    "evidence": "वेबसाइट चाहिए"
+   },
+   {
+    "kind": "scope",
+    "evidence": "गैलरी"
+   },
+   {
+    "kind": "scope",
+    "evidence": "संपर्क फ़ॉर्म"
+   },
+   {
+    "kind": "optional",
+    "evidence": "आगे चलकर शायद प्रिंट बेचने का विकल्प"
+   }
+  ]
+ },
+ {
+  "id": "held2-hi-10",
+  "lang": "hi",
+  "text": "दुकान का लोगो बनवाना है और एक बैनर भी। तीन राउंड सुधार के चाहिए नहीं दो राउंड ही काफ़ी हैं। दुकान की फ़ोटो मेरा भाई भेजेगा।",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "लोगो बनवाना है"
+   },
+   {
+    "kind": "scope",
+    "evidence": "एक बैनर"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "दो राउंड"
+   },
+   {
+    "kind": "owner",
+    "evidence": "फ़ोटो मेरा भाई भेजेगा"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-01",
+  "lang": "es",
+  "text": "Hola, necesito una página web para mi peluquería con reservas en línea y la lista de precios. Sin pagos en línea por favor. Mi presupuesto es de 600 euros.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "página web para mi peluquería"
+   },
+   {
+    "kind": "scope",
+    "evidence": "reservas en línea"
+   },
+   {
+    "kind": "scope",
+    "evidence": "lista de precios"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "Sin pagos en línea"
+   },
+   {
+    "kind": "budget",
+    "evidence": "600 euros"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-02",
+  "lang": "es",
+  "text": "eh bueno mira lo del gimnasio queremos una app con los horarios de clases y eh el control de entrada con código qr y a lo mejor más adelante rutinas personalizadas pero eso ya veremos",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "queremos una app"
+   },
+   {
+    "kind": "scope",
+    "evidence": "horarios de clases"
+   },
+   {
+    "kind": "scope",
+    "evidence": "control de entrada con código qr"
+   },
+   {
+    "kind": "optional",
+    "evidence": "a lo mejor más adelante rutinas personalizadas"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-03",
+  "lang": "es",
+  "text": "Para la clínica: formulario de citas y perfiles de los doctores. Las fotos y los textos los mandamos nosotros. Incluye dos rondas de cambios. Tiene que estar lista el 12 de mayo.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "formulario de citas"
+   },
+   {
+    "kind": "scope",
+    "evidence": "perfiles de los doctores"
+   },
+   {
+    "kind": "owner",
+    "evidence": "Las fotos y los textos los mandamos nosotros"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "dos rondas de cambios"
+   },
+   {
+    "kind": "date",
+    "evidence": "12 de mayo"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-04",
+  "lang": "es",
+  "text": "¡Buenos días! Gracias por la reunión de ayer, hablamos pronto. Un abrazo.",
+  "expected": []
+ },
+ {
+  "id": "held2-es-05",
+  "lang": "es",
+  "text": "oye para el restaurante el menú con fotos y reservas de mesa y también pedidos a domicilio no no espera los pedidos a domicilio no que ya usamos otra plataforma",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "menú con fotos"
+   },
+   {
+    "kind": "scope",
+    "evidence": "reservas de mesa"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "los pedidos a domicilio no"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-06",
+  "lang": "es",
+  "text": "Somos una ONG y queremos un botón de donaciones y un calendario de eventos. Dijimos 900 dólares pero al final podemos pagar 1.100 dólares. El blog quizás en el futuro.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "botón de donaciones"
+   },
+   {
+    "kind": "scope",
+    "evidence": "calendario de eventos"
+   },
+   {
+    "kind": "budget",
+    "evidence": "1.100 dólares"
+   },
+   {
+    "kind": "optional",
+    "evidence": "El blog quizás en el futuro"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-07",
+  "lang": "es",
+  "text": "bueno pues el colegio necesita un tablón de avisos y la subida de tareas y nada de chat entre padres eso no y lo queremos en seis semanas",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "tablón de avisos"
+   },
+   {
+    "kind": "scope",
+    "evidence": "subida de tareas"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "nada de chat entre padres"
+   },
+   {
+    "kind": "date",
+    "evidence": "en seis semanas"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-08",
+  "lang": "es",
+  "text": "Queremos algo bonito y moderno, ya sabes, cuanto antes mejor, y del precio hablamos.",
+  "expected": []
+ },
+ {
+  "id": "held2-es-09",
+  "lang": "es",
+  "text": "soy fotógrafa y quiero un portafolio de cuatro páginas con galería de bodas y formulario de contacto las imágenes te las paso yo y son tres rondas de revisión",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "portafolio"
+   },
+   {
+    "kind": "scope",
+    "evidence": "cuatro páginas"
+   },
+   {
+    "kind": "scope",
+    "evidence": "galería de bodas"
+   },
+   {
+    "kind": "scope",
+    "evidence": "formulario de contacto"
+   },
+   {
+    "kind": "owner",
+    "evidence": "las imágenes te las paso yo"
+   },
+   {
+    "kind": "revisions",
+    "evidence": "tres rondas de revisión"
+   }
+  ]
+ },
+ {
+  "id": "held2-es-10",
+  "lang": "es",
+  "text": "Necesito el diseño del logo para la cafetería y las tarjetas de visita. La carta impresa no hace falta. La entrega era el 1 de junio, mejor cámbiala al 15 de junio.",
+  "expected": [
+   {
+    "kind": "scope",
+    "evidence": "diseño del logo"
+   },
+   {
+    "kind": "scope",
+    "evidence": "tarjetas de visita"
+   },
+   {
+    "kind": "exclude",
+    "evidence": "La carta impresa no hace falta"
+   },
+   {
+    "kind": "date",
+    "evidence": "15 de junio"
+   }
+  ]
+ }
+]

@@ -113,7 +113,7 @@ export function buildReplyProposals(
   for (let i = 0; i < replyItems.length; i += 1) {
     const rawIncoming = replyItems[i];
     // Skip pure missing-decision placeholders if any slipped into reply extraction
-    if (rawIncoming.status === "missing") continue;
+    if (rawIncoming.status === "missing" || rawIncoming.supersededBy) continue;
 
     const incoming: Item = {
       ...rawIncoming,

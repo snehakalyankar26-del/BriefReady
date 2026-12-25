@@ -12,7 +12,7 @@ function formatConfirmedLine(item: Item): string {
     return `- ${item.text} *(Edited by you)*`;
   }
   if (item.quote) {
-    return `- "${item.quote}"`;
+    return `- "${item.quote}"${item.confirmedByUser ? " *(Confirmed by you)*" : ""}`;
   }
   return `- ${item.text}`;
 }
@@ -35,7 +35,7 @@ export function generateBriefMarkdown(
 ): string {
   const confirmed = items.filter((i) => i.status === "confirmed");
   const unresolved = items.filter(
-    (i) => i.status === "assumed" || i.status === "missing"
+    (i) => !i.supersededBy && (i.status === "assumed" || i.status === "missing")
   );
 
   const scopeItems = confirmed.filter(

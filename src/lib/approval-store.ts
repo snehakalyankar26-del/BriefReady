@@ -100,24 +100,72 @@ export async function saveApprovalRecord(
   return validated;
 }
 
+const ownerHashes = new Map<string, string>();
+const hashKey = (key: string) => crypto.createHash("sha256").update(key).digest("hex");
+
+/** Stored apart from the record so it is never returned to anyone holding the link. */
+async function readOwnerHash(id: string): Promise<string | null> {
+  try {
+    const stored = await getStore(BLOB_STORE_NAME).get(`owner-${id}`, { type: "text" });
+    if (stored) return stored;
+  } catch {
+    // Not on Netlify: use the local fallback below.
+  }
+  const cached = ownerHashes.get(id);
+  if (cached) return cached;
+  try {
+    return await fs.readFile(path.join(LOCAL_DIR, `${id}.owner`), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+async function writeOwnerHash(id: string, hash: string): Promise<void> {
+  ownerHashes.set(id, hash);
+  try {
+    await getStore(BLOB_STORE_NAME).set(`owner-${id}`, hash);
+    return;
+  } catch {
+    // Not on Netlify: use the local fallback below.
+  }
+  try {
+    await fs.mkdir(LOCAL_DIR, { recursive: true });
+    await fs.writeFile(path.join(LOCAL_DIR, `${id}.owner`), hash, "utf8");
+  } catch {
+    // In-memory map remains available if the filesystem is read-only.
+  }
+}
+
+export class ApprovalOwnershipError extends Error {}
+
 export async function createOrUpdateApprovalRecord(input: {
+  ownerKey?: string | null;
   existingId?: string | null;
   projectType: ProjectType;
   briefMarkdown: string;
   items: Item[];
   versionNumber?: number;
-}): Promise<ApprovalRecord> {
+}): Promise<{ record: ApprovalRecord; ownerKey: string }> {
   const now = new Date().toISOString();
   const existing = input.existingId
     ? await getApprovalRecord(input.existingId)
     : null;
 
+  if (existing) {
+    const expected = await readOwnerHash(existing.id);
+    if (!input.ownerKey || !expected || hashKey(input.ownerKey) !== expected) {
+      throw new ApprovalOwnershipError("Only the creator of this link can update it.");
+    }
+  }
+
+  const ownerKey = existing ? input.ownerKey! : crypto.randomBytes(24).toString("hex");
   const id = existing?.id ?? crypto.randomBytes(6).toString("hex");
   const record: ApprovalRecord = {
     id,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
-    status: existing ? "pending" : "pending",
+    // A changed brief always needs a fresh decision.
+    status: "pending",
     clientName: existing?.clientName ?? "",
     projectType: input.projectType,
     briefMarkdown: input.briefMarkdown,
@@ -126,7 +174,8 @@ export async function createOrUpdateApprovalRecord(input: {
     versionNumber: input.versionNumber ?? existing?.versionNumber ?? 1,
   };
 
-  return saveApprovalRecord(record);
+  if (!existing) await writeOwnerHash(id, hashKey(ownerKey));
+  return { record: await saveApprovalRecord(record), ownerKey };
 }
 
 export async function appendApprovalAction(
@@ -175,4 +224,5 @@ export async function appendApprovalAction(
 
 export function resetApprovalStoreForTests(): void {
   memoryStore.clear();
+  ownerHashes.clear();
 }

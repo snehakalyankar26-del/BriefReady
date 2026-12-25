@@ -11,7 +11,7 @@ import {
 } from "./schema";
 import { verifyItemsAgainstSource } from "./quote-verifier";
 import {
-  detectMixedOrHindiLanguage,
+  languageNotice,
   REQUIRED_DECISIONS,
   runRuleEngine,
   runRuleEngineOnMessages,
@@ -193,6 +193,36 @@ function isDecisionCoveredByAi(
   }
 }
 
+/**
+ * The rules can see that a value was withdrawn, only asked about, or optional.
+ * An AI item quoting the same words must not stay Confirmed. Only ever downgrades.
+ */
+function holdBack(aiItems: Item[], ruleItems: Item[]): Item[] {
+  const overlaps = (a: Item, b: Item) => {
+    if (!a.quote || !b.quote) return false;
+    if (a.messageId && b.messageId && a.messageId !== b.messageId) return false;
+    const x = a.quote.toLowerCase();
+    const y = b.quote.toLowerCase();
+    return x.includes(y) || y.includes(x);
+  };
+
+  return aiItems.map((item) => {
+    if (item.status !== "confirmed" || item.text.startsWith("Excluded")) return item;
+    if (ruleItems.some((r) => r.status === "confirmed" && overlaps(item, r))) return item;
+    const doubt = ruleItems.find(
+      (r) => r.status === "assumed" && !r.id.includes("vague") && overlaps(item, r)
+    );
+    if (!doubt) return item;
+    return {
+      ...item,
+      status: "assumed" as const,
+      supersededBy: doubt.supersededBy,
+      reason: doubt.reason,
+      question: doubt.question || `Can you confirm: "${item.quote}"?`,
+    };
+  });
+}
+
 function mergeWithDeterministicSafety(
   aiItems: Item[],
   ruleBaseline: AnalyzeResponse,
@@ -200,7 +230,7 @@ function mergeWithDeterministicSafety(
 ): Item[] {
   // Keep verified AI items first, then append any rule-engine vague/missing checks
   // that were not already covered so AI cannot silently omit vague terms or missing decisions.
-  const combined: Item[] = [...aiItems];
+  const combined: Item[] = holdBack(aiItems, ruleBaseline.items);
   const existingQuotes = new Set(
     aiItems
       .map((i) => i.quote?.toLowerCase().trim())
@@ -326,9 +356,7 @@ export async function analyzeClientText(
         mode
       );
 
-      const mixedNotice = detectMixedOrHindiLanguage(input.text)
-        ? "Mixed-language or Hindi text detected. Verify any translated interpretations against the original quotes."
-        : null;
+      const mixedNotice = languageNotice(input.text);
 
       return {
         items: finalItems,

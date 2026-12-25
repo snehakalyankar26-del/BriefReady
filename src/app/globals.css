@@ -32,3 +32,20 @@ body {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
+
+/* "Print / Save as PDF" prints only the marked record, in any script. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 0 auto 0;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

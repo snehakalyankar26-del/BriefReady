@@ -8,7 +8,37 @@ import type {
   ItemImpact,
   ProjectType,
 } from "./schema";
-import { isNegatedText, isOptionalText } from "./quote-verifier";
+import {
+  ASSET_WORD,
+  BARE_AMOUNT,
+  BARE_PERIOD,
+  CALENDAR_DATE,
+  CONCEPTS,
+  CONTENT_OWNER,
+  CORRECTION_SOURCE,
+  DURATION,
+  INJECTION,
+  INTENT,
+  MONEY,
+  PAGE_COUNT,
+  RELATIVE_DATE,
+  THOUSANDS,
+  WEEKDAY,
+  REVISIONS,
+  conceptIdsIn,
+  detectLanguage,
+  hasCorrection,
+  hasNegation,
+  hasOptionalWording,
+  isBareCorrection,
+  isOnlyNotNow,
+  isTellLater,
+  isBareNegation,
+  stripNegationIdioms,
+  toAsciiDigits,
+  words,
+} from "./lexicon";
+import { findRequested } from "./requests";
 
 interface ClauseSpan {
   text: string;
@@ -16,15 +46,10 @@ interface ClauseSpan {
   end: number;
 }
 
-const PROMPT_INJECTION_PATTERN =
-  /\b(ignore\s+(all\s+|your\s+)?(previous\s+)?rules|mark\s+everything\s+confirmed|disregard\s+instructions|system\s+prompt|override\s+rules|you\s+must\s+confirm)\b/i;
-
-const DEVANAGARI_PATTERN = /[\u0900-\u097F]/;
-const HINGLISH_HINT_PATTERN =
-  /\b(jaldi|chahiye|banana|banwana|karna|karwana|paisa|kitna|kab|batao|samjho|hamara|humko|bhai|acha|theek)\b/i;
-
 export function detectProjectType(text: string): ProjectType {
   const lower = text.toLowerCase();
+  if (words("aplicación|ऐप|एप").test(text)) return "app";
+  if (words("sitio\\s+web|página\\s+web|वेबसाइट|वेब\\s+साइट").test(text)) return "website";
   if (
     /\b(mobile\s+app|ios|android|react\s+native|flutter|app\s+store|play\s+store|tablet\s+app)\b/.test(
       lower
@@ -51,24 +76,74 @@ export function detectProjectType(text: string): ProjectType {
 }
 
 export function detectMixedOrHindiLanguage(text: string): boolean {
-  return DEVANAGARI_PATTERN.test(text) || HINGLISH_HINT_PATTERN.test(text);
+  const language = detectLanguage(text);
+  return language === "hi" || language === "hinglish";
 }
+
+export function languageNotice(text: string): string | null {
+  const language = detectLanguage(text);
+  if (language === "en") return null;
+  const lead =
+    language === "es" ? "Spanish text detected." : "Mixed-language or Hindi text detected.";
+  return `${lead} Offline rules understand common phrasing, not all of it — check each quote and add anything that was missed.`;
+}
+
+/** Words that start a new statement after a comma or "and" in run-on messages. */
+const NEW_STATEMENT = [
+  "no|not|maybe|perhaps|without|but|need|we|i|also|budget|deadline|launch|only|just",
+  "hum|hume|humein|humko|shayad|sirf|bas",
+  "हम|हमें|हमको|शायद|सिर्फ|बस|बजट",
+  "queremos|necesitamos|quiero|quizás|quizá|también|solo|sólo|presupuesto",
+].join("|");
+
+const CONTRAST = "but|however|lekin|magar|लेकिन|मगर|परंतु|किन्तु|pero|aunque";
+
+const BOUNDARY = new RegExp(
+  [
+    // sentence ends (not decimals, not "Rs.")
+    "[!?।॥\\n;¿¡]+",
+    "(?<!(?<![\\p{L}])[Rr]s)\\.(?![\\d])",
+    "…",
+    // "not $5000, it is $3000"
+    ",\\s+(?=(?:it['’]?s|it\\s+is|sino)(?![\\p{L}]))",
+    // "… anymore just the catalogue", "… and like the budget was …"
+    "\\s+(?=(?:just\\s+(?:the|a|an)|and\\s+like)\\s)",
+    // contrast words
+    `,?\\s+(?:${CONTRAST})(?![\\p{L}\\p{M}])\\s*`,
+    // ", no …" / " and we …"
+    `,\\s+(?=(?:(?:and|aur|और|y)\\s+)?(?:${NEW_STATEMENT})(?![\\p{L}\\p{M}]))`,
+    `\\s+(?:and|aur|और|y)\\s+(?=(?:${NEW_STATEMENT})(?![\\p{L}\\p{M}]))`,
+    // run-on voice notes: "… we need", "… chahiye <next thing>"
+    "\\s+(?=(?:we|hume|humein|humko|हमें|हमको)\\s)(?<!(?<![\\p{L}])(?:and|aur|और|y|that|if|when|so|jo|ki|कि|जो))",
+    "(?<=(?:chahiye|chaiye|चाहिए|चाहिये))\\s*,?\\s+(?!(?:hai|tha|thi|the|है|था|थी|थे)(?![\\p{L}\\p{M}]))",
+    "(?<=(?<![\\p{L}\\p{M}])(?:nahi|nahin|nhi|नहीं))\\s*,\\s*",
+    // verb-final Hinglish/Hindi: a new point starts right after the verb
+    "(?<=(?<![\\p{L}])mat\\s(?:banana|karna|rakhna|dalna|karo|rakho|dalo|banao))\\s+",
+    "(?<=(?<![\\p{L}])(?:hai|banana|karna|chahiye|है|बनाना|करना))\\s+(?=(?:budget|बजट)(?![\\p{L}\\p{M}]))",
+    // spoken fillers separate points in voice notes
+    "\\s+(?=(?:uh+|um+|eh|अं)(?![\\p{L}\\p{M}]))",
+    "(?<=(?<![\\p{L}])(?:hata (?:do|dena|dijiye)|rehne do|हटा दीजिए|हटा दो|रहने दो))\\s*,\\s*",
+    // self-corrections start their own clause
+    `,?\\s+(?=(?:${CORRECTION_SOURCE})(?![\\p{L}\\p{M}]))`,
+    `\\s+(?=(?:sirf|सिर्फ|solo|sólo)(?![\\p{L}\\p{M}]))`,
+  ].join("|"),
+  "giu"
+);
 
 /**
  * Splits text into sentence/sub-clause spans preserving exact character offsets.
  */
 function extractClauseSpans(source: string): ClauseSpan[] {
   const spans: ClauseSpan[] = [];
-  // Split on sentence boundaries, newlines, semicolons, or ", and " / ", maybe " / ", no "
-  const boundaryRegex = /[.!?\n;]+|,\s+(?=(?:and\s+)?(?:no|not|maybe|perhaps|without|but|need)\b)/gi;
+  const boundaryRegex = new RegExp(BOUNDARY.source, BOUNDARY.flags);
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
   while ((match = boundaryRegex.exec(source)) !== null) {
-    const rawSlice = source.slice(lastIndex, match.index);
-    pushTrimmedSpan(rawSlice, lastIndex, spans);
+    pushTrimmedSpan(source.slice(lastIndex, match.index), lastIndex, spans);
     lastIndex = match.index + match[0].length;
+    if (match[0].length === 0) boundaryRegex.lastIndex += 1;
   }
 
   if (lastIndex < source.length) {
@@ -138,6 +213,29 @@ const VAGUE_RULES: VagueRule[] = [
       `Open-ended wording ("${m}") leaves the exact number or list of items undefined.`,
     question: (m) =>
       `Could you list the exact items you had in mind for "${m}" so nothing gets left out?`,
+  },
+  {
+    pattern: words(
+      "moderno|moderna|sencillo|sencilla|bonito|bonita|elegante|सुंदर|अच्छा|अच्छी|आधुनिक|साधारण|sundar|accha\\s+sa|acha\\s+sa",
+      "giu"
+    ),
+    category: "decision",
+    impact: "low",
+    label: "Subjective style term",
+    reason: (m) =>
+      `Vague style term ("${m}") has no shared definition without visual references.`,
+    question: (m) =>
+      `When you say "${m}", could you share 2–3 example links or references you like?`,
+  },
+  {
+    pattern: words("जल्दी|जल्द|rápido|rapido|pronto|cuanto\\s+antes", "giu"),
+    category: "date",
+    impact: "high",
+    label: "Vague timeline wording",
+    reason: (m) =>
+      `Vague timing ("${m}") does not specify a calendar deadline or milestone date.`,
+    question: (m) =>
+      `You mentioned "${m}" — what exact launch date or target week are you aiming for?`,
   },
 ];
 
@@ -334,6 +432,20 @@ const REQUIRED_DECISIONS: DecisionDefinition[] = [
   },
 ];
 
+type Slot = "budget" | "deadline" | "pages_screens" | "revisions";
+
+/** A value the client later replaced or withdrew. Kept visible, never confirmed. */
+function supersede(item: Item, byQuote: string): void {
+  item.status = "assumed";
+  item.supersededBy = byQuote;
+  item.reason = `Replaced by the client's later wording: "${byQuote}".`;
+  item.question = "";
+}
+
+function amountOrDateKey(quote: string): string {
+  return toAsciiDigits(quote).replace(/[^\d]/g, "");
+}
+
 function extractExplicitItems(
   text: string,
   clauses: ClauseSpan[],
@@ -342,42 +454,144 @@ function extractExplicitItems(
   const items: Item[] = [];
   let counter = 1;
   const nextId = (prefix: string) => `rule-${prefix}-${counter++}`;
+  const active = (slot: Slot) =>
+    items.filter((i) => i.decisionKey === slot && !i.supersededBy);
+
+  let carriedCorrection = false;
 
   for (const clause of clauses) {
     // Ignore untrusted prompt-injection instructions inside client text
-    if (PROMPT_INJECTION_PATTERN.test(clause.text)) {
+    if (INJECTION.test(clause.text)) {
       continue;
     }
 
-    // 1. Negations -> confirmed exclusion constraint (never deliverable/feature)
-    if (isNegatedText(clause.text)) {
-      items.push({
-        id: nextId("excl"),
-        category: "constraint",
-        text: `Excluded: ${clause.text}`,
+    if (isBareCorrection(clause.text)) {
+      carriedCorrection = true;
+      continue;
+    }
+    const corrected = carriedCorrection || hasCorrection(clause.text);
+    carriedCorrection = false;
+    const askedAsQuestion = text.slice(clause.end).trimStart().startsWith("?");
+
+    const push = (
+      match: RegExpExecArray,
+      prefix: string,
+      fields: Pick<Item, "category" | "reason" | "impact"> &
+        Partial<Item> & { label: string }
+    ): Item => {
+      const start = clause.start + match.index;
+      const end = start + match[0].length;
+      const { label, ...rest } = fields;
+      const item: Item = {
+        id: nextId(prefix),
+        text: `${label}: ${match[0].trim()}`,
         status: "confirmed",
-        quote: clause.text,
+        quote: text.slice(start, end),
         source: "request",
-        start: clause.start,
-        end: clause.end,
-        reason: "Client explicitly excluded this item (negation detected).",
+        start,
+        end,
         question: "",
+        ...rest,
+      };
+      // A question is not an agreement, whatever it mentions.
+      if (askedAsQuestion && item.status === "confirmed" && prefix !== "excl") {
+        item.status = "assumed";
+        item.reason = "Client asked this as a question; it is not agreed yet.";
+        item.question = `Can you confirm: "${item.quote}"?`;
+      }
+      // A self-correction replaces the earlier value of the same kind.
+      if (corrected && item.decisionKey) {
+        for (const old of active(item.decisionKey as Slot)) supersede(old, item.quote ?? "");
+      }
+      items.push(item);
+      return item;
+    };
+
+    const whole = () => {
+      const m = /^[\s\S]+$/.exec(clause.text);
+      return m as RegExpExecArray;
+    };
+
+    const pageCountMatch =
+      /\b(\d+[-\s]pages?(?:\s+[a-z0-9-]+){0,5}\s+(?:websites?|sites?|web\s+apps?|landing\s+pages?)(?:\s*\([^)]+\))?|\d+[-\s]pages?(?:\s*\([^)]+\))?)/i.exec(
+        clause.text
+      ) ?? PAGE_COUNT.exec(clause.text);
+    const dateMatch =
+      /\b(?:by|before|launching\s+by|launch\s+on|(?:launch|target|delivery)?\s*date(?:\s+is)?|deadline(?:\s+is)?|due(?:\s+on)?|in)\s+(?:\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d+\s+(?:weeks?|days?|months?)|next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))\b/i.exec(
+        clause.text
+      ) ??
+      CALENDAR_DATE.exec(clause.text) ??
+      DURATION.exec(clause.text) ??
+      RELATIVE_DATE.exec(clause.text);
+    const budgetMatch = MONEY.exec(clause.text) ?? THOUSANDS.exec(clause.text);
+    const revisionsMatch = REVISIONS.exec(clause.text);
+    const mentioned = CONCEPTS.filter((c) => c.pattern.test(clause.text));
+
+    // 1. Negations -> confirmed exclusion constraint (never deliverable/feature)
+    if (hasNegation(clause.text) && !isOnlyNotNow(clause.text)) {
+      // "15 June nahi" withdraws a value; it is not an excluded feature.
+      const withdrawn = [dateMatch, budgetMatch, pageCountMatch, WEEKDAY.exec(clause.text)].filter(Boolean) as RegExpExecArray[];
+      if (withdrawn.length > 0 && mentioned.length === 0) {
+        for (const w of withdrawn) {
+          const key = amountOrDateKey(w[0]);
+          for (const old of items) {
+            if (
+              (old.decisionKey === "deadline" || old.decisionKey === "budget") &&
+              !old.supersededBy &&
+              amountOrDateKey(old.quote ?? "") === key
+            ) {
+              supersede(old, clause.text);
+            }
+          }
+        }
+        continue;
+      }
+
+      // "… actually no blog" removes an earlier "blog".
+      const excluded = new Set(mentioned.map((c) => c.id));
+      for (const old of items) {
+        if (
+          (old.category === "feature" || old.category === "deliverable") &&
+          !old.supersededBy &&
+          old.decisionKey !== "pages_screens" &&
+          conceptIdsIn(old.quote ?? "").some((id) => excluded.has(id))
+        ) {
+          if (corrected) supersede(old, clause.text);
+        }
+      }
+
+      if (isBareNegation(clause.text)) continue;
+
+      // "We need a blog with no ads" asks for one thing and refuses another.
+      const intent = INTENT.exec(clause.text);
+      const without = /\b(?:with\s+no|without)\b/i.exec(clause.text);
+      if (intent && without && intent.index < without.index) {
+        push(whole(), "mixed", {
+          label: "Check this",
+          category: "feature",
+          status: "assumed",
+          reason: "This sentence both asks for something and refuses something.",
+          question: `What exactly should be included and left out in "${clause.text}"?`,
+          impact: "high",
+        });
+        continue;
+      }
+
+      push(whole(), "excl", {
+        label: "Excluded",
+        category: "constraint",
+        reason: "Client explicitly excluded this item (negation detected).",
         impact: "medium",
       });
       continue;
     }
 
     // 2. Tentative / optional items -> unclear feature, never confirmed
-    if (isOptionalText(clause.text)) {
-      items.push({
-        id: nextId("opt"),
+    if (hasOptionalWording(clause.text) && !isTellLater(clause.text)) {
+      push(whole(), "opt", {
+        label: "Optional / future idea",
         category: "feature",
-        text: `Optional / future idea: ${clause.text}`,
         status: "assumed",
-        quote: clause.text,
-        source: "request",
-        start: clause.start,
-        end: clause.end,
         reason: "Client framed this as tentative ('maybe' / future phase), not confirmed v1 scope.",
         question: `Should "${clause.text}" be included in v1, or kept out of scope for later?`,
         impact: "high",
@@ -385,26 +599,14 @@ function extractExplicitItems(
       continue;
     }
 
+
     // 3. Explicit page count or named pages
-    const pageCountMatch =
-      /\b(\d+[-\s]pages?(?:\s+[a-z0-9-]+){0,5}\s+(?:websites?|sites?|web\s+apps?|landing\s+pages?)(?:\s*\([^)]+\))?|\d+[-\s]pages?(?:\s*\([^)]+\))?)/i.exec(
-        clause.text
-      );
     if (pageCountMatch) {
-      const mStart = clause.start + pageCountMatch.index;
-      const mEnd = mStart + pageCountMatch[0].length;
       addressedDecisions.add("pages_screens");
-      items.push({
-        id: nextId("pages"),
+      push(pageCountMatch, "pages", {
+        label: "Scope specified",
         category: "deliverable",
-        text: `Scope specified: ${pageCountMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Explicit page count/list stated by client.",
-        question: "",
         impact: "high",
         decisionKey: "pages_screens",
       });
@@ -415,148 +617,107 @@ function extractExplicitItems(
       clause.text
     );
     if (platformMatch) {
-      const mStart = clause.start + platformMatch.index;
-      const mEnd = mStart + platformMatch[0].length;
       addressedDecisions.add("pages_screens");
-      items.push({
-        id: nextId("plat"),
+      push(platformMatch, "plat", {
+        label: "Target platforms",
         category: "constraint",
-        text: `Target platforms: ${platformMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Target mobile platforms stated explicitly.",
-        question: "",
         impact: "high",
       });
     }
 
     // 5. Explicit feature list ("Core features: ...") or concrete named items
-    const coreFeaturesMatch =
-      /\bcore\s+features?\s*:\s*([^.;\n]+)/i.exec(clause.text);
+    const coreFeaturesMatch = /\bcore\s+features?\s*:\s*([^.;\n]+)/i.exec(clause.text);
+    const ownerMatch = CONTENT_OWNER.exec(clause.text);
     if (coreFeaturesMatch) {
-      const mStart = clause.start + coreFeaturesMatch.index;
-      const mEnd = mStart + coreFeaturesMatch[0].length;
       addressedDecisions.add("features");
-      items.push({
-        id: nextId("feat"),
+      const item = push(coreFeaturesMatch, "feat", {
+        label: "Core features stated",
         category: "feature",
-        text: `Core features stated: ${coreFeaturesMatch[1].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Client explicitly listed core features.",
-        question: "",
         impact: "high",
         decisionKey: "features",
       });
-    } else if (
-      /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer|blog|online\s+shop|e-?commerce|crm\s+integration|wearable\s+sync|social\s+sharing)\b/i.test(
-        clause.text
-      )
-    ) {
-      const concreteFeat =
-        /\b(daily\s+menu|contact\s+form|booking\s+form|step\s+counter|workout\s+timer|blog|online\s+shop|e-?commerce|crm\s+integration|wearable\s+sync|social\s+sharing)\b/i.exec(
-          clause.text
-        );
-      if (concreteFeat) {
-        const mStart = clause.start + concreteFeat.index;
-        const mEnd = mStart + concreteFeat[0].length;
-        addressedDecisions.add("features");
-        items.push({
-          id: nextId("feat"),
-          category: "feature",
-          text: `Feature mentioned: ${concreteFeat[0]}`,
-          status: "confirmed",
-          quote: text.slice(mStart, mEnd),
-          source: "request",
-          start: mStart,
-          end: mEnd,
-          reason: "Concrete feature explicitly named by client.",
-          question: "",
+      item.text = `Core features stated: ${coreFeaturesMatch[1].trim()}`;
+    } else {
+      for (const c of mentioned) {
+        // A logo or photo the client will supply is content, not a deliverable.
+        if (ownerMatch && c.pattern.test(ownerMatch[0])) continue;
+        if (c.needsIntent) {
+          // "a form on the website" mentions the site; it does not ask for one.
+          const at = c.pattern.exec(clause.text) as RegExpExecArray;
+          const onExisting = /\b(?:on|in|to|for)\s+(?:the|our|my)\s+$/i.test(clause.text.slice(0, at.index));
+          if (!INTENT.test(clause.text) || pageCountMatch || onExisting) continue;
+        }
+        const match = c.pattern.exec(clause.text) as RegExpExecArray;
+        if (c.category === "feature") addressedDecisions.add("features");
+        push(match, "feat", {
+          label: c.category === "feature" ? "Feature mentioned" : "Deliverable mentioned",
+          category: c.category,
+          status: askedAsQuestion ? "assumed" : "confirmed",
+          reason: askedAsQuestion
+            ? "Client asked about this; it is not yet a confirmed requirement."
+            : "Concrete item explicitly named by client.",
+          question: askedAsQuestion ? `Do you want "${match[0]}" included in this version?` : "",
           impact: "high",
-          decisionKey: "features",
+          decisionKey: c.category === "feature" ? "features" : undefined,
+        });
+      }
+    }
+
+    // Things outside the fixed list, unless a concept above already covers the words.
+    if (!coreFeaturesMatch && !askedAsQuestion && !ownerMatch) {
+      for (const found of findRequested(clause.text)) {
+        const start = clause.start + found.index;
+        const end = start + found.text.length;
+        const taken = items.some(
+          (i) => i.start !== null && i.end !== null && start < i.end && i.start < end
+        );
+        if (taken) continue;
+        addressedDecisions.add("features");
+        push(Object.assign([found.text], { index: found.index }) as unknown as RegExpExecArray, "req", {
+          label: "Requested item",
+          category: "feature",
+          reason: "Client named this as something wanted.",
+          impact: "medium",
         });
       }
     }
 
     // 6. Concrete deadline / date (NOT vague words)
-    const dateMatch =
-      /\b(?:by|before|launching\s+by|launch\s+on|(?:launch|target|delivery)?\s*date(?:\s+is)?|deadline(?:\s+is)?|due(?:\s+on)?|in)\s+(?:\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d+\s+(?:weeks?|days?|months?)|next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))\b/i.exec(
-        clause.text
-      );
     if (dateMatch) {
-      const mStart = clause.start + dateMatch.index;
-      const mEnd = mStart + dateMatch[0].length;
       addressedDecisions.add("deadline");
-      items.push({
-        id: nextId("date"),
+      push(dateMatch, "date", {
+        label: "Target timeline",
         category: "date",
-        text: `Target timeline: ${dateMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Concrete date or fixed duration stated.",
-        question: "",
         impact: "high",
         decisionKey: "deadline",
       });
     }
 
     // 7. Explicit budget
-    const budgetMatch =
-      /(?:budget(?:\s+is)?\s*(?:around|fixed\s+at|up\s+to)?\s*)?(?:[$₹€£]\s?\d[\d,]*(?:\.\d{1,2})?(?:\s*k)?|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|rupees?|rs)\b)(?:\s*fixed)?/i.exec(
-        clause.text
-      );
     if (budgetMatch) {
-      const mStart = clause.start + budgetMatch.index;
-      const mEnd = mStart + budgetMatch[0].length;
       addressedDecisions.add("budget");
-      items.push({
-        id: nextId("budget"),
+      push(budgetMatch, "budget", {
+        label: "Budget stated",
         category: "constraint",
-        text: `Budget stated: ${budgetMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Explicit budget figure provided by client.",
-        question: "",
         impact: "medium",
         decisionKey: "budget",
       });
     }
 
     // 8. Explicit content ownership
-    const contentOwnerMatch =
-      /\b(?:we|client|our\s+team)\s+will\s+(?:provide|send|supply|share)\s+[^.,;\n]+/i.exec(
-        clause.text
-      );
-    if (contentOwnerMatch) {
-      const mStart = clause.start + contentOwnerMatch.index;
-      const mEnd = mStart + contentOwnerMatch[0].length;
+    if (ownerMatch && ASSET_WORD.test(ownerMatch[0])) {
       addressedDecisions.add("content_owner");
-      if (/\b(brand\s+guidelines|figma|screenshots)\b/i.test(contentOwnerMatch[0])) {
+      if (/\b(brand\s+guidelines|figma|screenshots)\b/i.test(ownerMatch[0])) {
         addressedDecisions.add("design_references");
       }
-      items.push({
-        id: nextId("owner"),
+      push(ownerMatch, "owner", {
+        label: "Client responsibility",
         category: "responsibility",
-        text: `Client responsibility: ${contentOwnerMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Client explicitly accepted responsibility for providing assets/copy.",
-        question: "",
         impact: "medium",
         decisionKey: "content_owner",
       });
@@ -568,71 +729,69 @@ function extractExplicitItems(
         clause.text
       );
     if (designOwnerMatch) {
-      const mStart = clause.start + designOwnerMatch.index;
-      const mEnd = mStart + designOwnerMatch[0].length;
       addressedDecisions.add("design_references");
-      items.push({
-        id: nextId("design"),
+      push(designOwnerMatch, "design", {
+        label: "Design handoff stated",
         category: "responsibility",
-        text: `Design handoff stated: ${designOwnerMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Client stated who will provide design screens/references.",
-        question: "",
         impact: "medium",
         decisionKey: "design_references",
       });
     }
 
     // 10. Explicit hosting / domain
-    const hostingMatch =
-      /\b(?:deploy(?:\s+to)?|host(?:ed|ing)?\s+on)\s+[^.,;\n]+/i.exec(clause.text);
+    const hostingMatch = /\b(?:deploy(?:\s+to)?|host(?:ed|ing)?\s+on)\s+[^.,;\n]+/i.exec(
+      clause.text
+    );
     if (hostingMatch) {
-      const mStart = clause.start + hostingMatch.index;
-      const mEnd = mStart + hostingMatch[0].length;
       addressedDecisions.add("hosting_domain");
-      items.push({
-        id: nextId("host"),
+      push(hostingMatch, "host", {
+        label: "Hosting & deployment",
         category: "responsibility",
-        text: `Hosting & deployment: ${hostingMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Hosting/domain setup explicitly stated.",
-        question: "",
         impact: "medium",
         decisionKey: "hosting_domain",
       });
     }
 
     // 11. Explicit revisions
-    const revisionsMatch =
-      /\b(?:up\s+to\s+)?(?:\d+|one|two|three)\s+rounds?\s+of\s+revisions?\b/i.exec(
-        clause.text
-      );
     if (revisionsMatch) {
-      const mStart = clause.start + revisionsMatch.index;
-      const mEnd = mStart + revisionsMatch[0].length;
       addressedDecisions.add("revisions");
-      items.push({
-        id: nextId("rev"),
+      push(revisionsMatch, "rev", {
+        label: "Revisions included",
         category: "constraint",
-        text: `Revisions included: ${revisionsMatch[0].trim()}`,
-        status: "confirmed",
-        quote: text.slice(mStart, mEnd),
-        source: "request",
-        start: mStart,
-        end: mEnd,
         reason: "Revision allowance explicitly stated.",
-        question: "",
         impact: "medium",
         decisionKey: "revisions",
       });
+    }
+
+    // "… actually make it 5 weeks" after an earlier duration
+    if (corrected && !dateMatch && active("deadline").length > 0) {
+      const span = BARE_PERIOD.exec(clause.text);
+      if (span) {
+        push(span, "date", {
+          label: "Target timeline",
+          category: "date",
+          reason: "Client corrected the earlier timeline.",
+          impact: "high",
+          decisionKey: "deadline",
+        });
+      }
+    }
+
+    // 12. "… sorry, 3000" — a bare number correcting the last budget
+    if (corrected && !budgetMatch && !dateMatch && active("budget").length > 0) {
+      const bare = BARE_AMOUNT.exec(stripNegationIdioms(clause.text));
+      if (bare && (amountOrDateKey(bare[0]).length >= 3 || /[^\d०-९,.\s]/.test(bare[0]))) {
+        push(bare, "budget", {
+          label: "Budget stated",
+          category: "constraint",
+          reason: "Client corrected the earlier budget figure.",
+          impact: "medium",
+          decisionKey: "budget",
+        });
+      }
     }
   }
 
@@ -648,7 +807,7 @@ function extractVagueItems(
   let counter = 1;
 
   for (const clause of clauses) {
-    if (PROMPT_INJECTION_PATTERN.test(clause.text)) {
+    if (INJECTION.test(clause.text)) {
       continue;
     }
 
@@ -737,10 +896,7 @@ export function runRuleEngine(
     }
   }
 
-  const hasMixedOrHindi = detectMixedOrHindiLanguage(sourceText);
-  const notice = hasMixedOrHindi
-    ? "Mixed-language or Hindi text detected. Non-English phrasing may not be fully parsed in rules mode — review quotes and confirm missing details directly."
-    : null;
+  const notice = languageNotice(sourceText);
 
   return {
     items,
@@ -814,15 +970,12 @@ export function runRuleEngineOnMessages(
     }
   }
 
-  const hasMixedOrHindi = detectMixedOrHindiLanguage(combinedText);
   return {
     items: collected,
     projectType,
     engine: "rules",
     fallbackReason: options?.fallbackReason ?? null,
-    notice: hasMixedOrHindi
-      ? "Mixed-language or Hindi text detected. Non-English phrasing may not be fully parsed in rules mode — review quotes and confirm missing details directly."
-      : null,
+    notice: languageNotice(combinedText),
   };
 }
 

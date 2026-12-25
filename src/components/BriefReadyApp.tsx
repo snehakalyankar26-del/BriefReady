@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronRight, FileCheck2 } from "lucide-react";
 import {
-  AnalyzeResponseSchema,
   ApprovalRecordSchema,
   createDefaultMessages,
   EMPTY_DRAFT_STATE,
@@ -14,7 +13,12 @@ import {
   type ItemCategory,
   type Stage,
 } from "@/lib/schema";
-import { SAMPLE_PROJECT_MESSAGES, type SampleRequest } from "@/lib/samples";
+import {
+  JUDGE_DEMO_MESSAGES,
+  SAMPLE_PROJECT_MESSAGES,
+  type SampleRequest,
+} from "@/lib/samples";
+import { runRuleEngineOnMessages } from "@/lib/rule-engine";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
 import { generateBriefMarkdown } from "@/lib/brief-template";
 import {
@@ -24,10 +28,15 @@ import {
   rejectChangeRequest,
   restoreVersionSnapshot,
 } from "@/lib/versions";
+import { analyze } from "@/lib/analyze-client";
+import { reverifyItems } from "@/lib/evidence";
+import { OfflineStatus } from "./OfflineStatus";
 import { StagePaste } from "./StagePaste";
 import { StageReview } from "./StageReview";
 import { StageBudgetTimeline } from "./StageBudgetTimeline";
 import { StageApproval } from "./StageApproval";
+import { StageCompare } from "./StageCompare";
+import { StagePlan } from "./StagePlan";
 import { AnalysisSkeleton } from "./AnalysisSkeleton";
 
 const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
@@ -38,8 +47,13 @@ const STAGES: { id: Stage; label: string; shortLabel: string }[] = [
     label: "Budget and timeline",
     shortLabel: "3. Budget & time",
   },
-  { id: "approval", label: "Client approval", shortLabel: "4. Approval" },
+  { id: "compare", label: "Compare", shortLabel: "4. Compare" },
+  { id: "plan", label: "Plan & sign-off", shortLabel: "5. Plan" },
+  { id: "approval", label: "Client approval", shortLabel: "6. Approval" },
 ];
+
+const snapshot = (messages: ClientMessage[]) =>
+  Object.fromEntries(messages.map((m) => [m.id, m.text]));
 
 const emptySubscribe = () => () => {};
 
@@ -100,6 +114,27 @@ function BriefReadyWorkspace() {
     }));
   }
 
+  /** Quotes are re-checked on the way out of an edit, before anything relies on them. */
+  function goToStage(stage: Stage) {
+    setDraft((prev) => {
+      const items = reverifyItems(
+        prev.items,
+        [...prev.messages, ...prev.sources],
+        prev.reviewed
+      );
+      const changed = items.some((item, i) => item.status !== prev.items[i].status);
+      return {
+        ...prev,
+        stage,
+        items,
+        briefMarkdown:
+          changed && !prev.briefEditedByUser
+            ? generateBriefMarkdown(items, prev.projectType)
+            : prev.briefMarkdown,
+      };
+    });
+  }
+
   function handleAddMessage() {
     setErrorMessage(null);
     setDraft((prev) => {
@@ -142,6 +177,33 @@ function BriefReadyWorkspace() {
     }));
   }
 
+  /** Loads a fresh sample project and reviews it on this device. */
+  function handleLoadJudgeDemo() {
+    const hasWork = draft.items.length > 0 || draft.signOffs.length > 0;
+    if (hasWork && !window.confirm("Replace your current project with the demo project?")) return;
+    const messages = JUDGE_DEMO_MESSAGES.map((m) => ({ ...m }));
+    const review = runRuleEngineOnMessages(messages, { mode: "request" });
+    const briefMarkdown = generateBriefMarkdown(review.items, review.projectType);
+    setErrorMessage(null);
+    setApprovalError(null);
+    setDraft({
+      ...EMPTY_DRAFT_STATE,
+      stage: "review",
+      messages,
+      rulesOnly: true,
+      reviewed: snapshot(messages),
+      items: review.items,
+      projectType: review.projectType,
+      engine: review.engine,
+      briefMarkdown,
+      versions: createVersionSnapshot([], {
+        label: "Initial review",
+        items: review.items,
+        briefMarkdown,
+      }),
+    });
+  }
+
   function handleSelectSample(sample: SampleRequest) {
     setErrorMessage(null);
     setDraft((prev) => ({
@@ -179,62 +241,43 @@ function BriefReadyWorkspace() {
     setErrorMessage(null);
     setIsAnalyzing(true);
     try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: draft.messages,
-          rulesOnly: draft.rulesOnly,
-          mode: "request",
-        }),
+      const result = await analyze({
+        messages: draft.messages,
+        rulesOnly: draft.rulesOnly,
+        mode: "request",
       });
-
-      const json: unknown = await res.json();
-      if (!res.ok) {
-        const msg =
-          typeof json === "object" &&
-          json !== null &&
-          "error" in json &&
-          typeof (json as { error: unknown }).error === "string"
-            ? (json as { error: string }).error
-            : "Could not review the request. Please try again.";
-        setErrorMessage(msg);
-        return;
-      }
-
-      const parsed = AnalyzeResponseSchema.safeParse(json);
-      if (!parsed.success) {
-        setErrorMessage("Received an unexpected review response from the server.");
+      if (!result.ok) {
+        setErrorMessage(result.error);
         return;
       }
 
       setDraft((prev) => {
         const nextBrief = generateBriefMarkdown(
-          parsed.data.items,
-          parsed.data.projectType
+          result.data.items,
+          result.data.projectType
         );
         const nextVersions = createVersionSnapshot(prev.versions ?? [], {
           label: "Initial review",
-          items: parsed.data.items,
+          items: result.data.items,
           briefMarkdown: nextBrief,
         });
         return {
           ...prev,
           stage: "review",
-          items: parsed.data.items,
-          projectType: parsed.data.projectType,
-          engine: parsed.data.engine,
-          fallbackReason: parsed.data.fallbackReason,
-          notice: parsed.data.notice,
+          items: result.data.items,
+          projectType: result.data.projectType,
+          engine: result.data.engine,
+          fallbackReason: result.data.fallbackReason,
+          notice: result.data.notice,
           briefMarkdown: nextBrief,
           briefEditedByUser: false,
+          sources: [],
+          reviewed: snapshot(prev.messages),
           versions: nextVersions,
         };
       });
     } catch {
-      setErrorMessage(
-        "Network error while contacting the review service. You can retry or switch on 'Rules only'."
-      );
+      setErrorMessage("Could not review these messages. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -271,6 +314,12 @@ function BriefReadyWorkspace() {
   }
 
   function handleClearAll() {
+    if (
+      draft.signOffs.length > 0 &&
+      !window.confirm("This deletes the locked, acknowledged plans stored in this browser. Continue?")
+    ) {
+      return;
+    }
     clearDraft();
     setErrorMessage(null);
     setApprovalError(null);
@@ -289,7 +338,8 @@ function BriefReadyWorkspace() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          existingId: draft.approvalId ?? null,
+          existingId: draft.approvalOwnerKey ? draft.approvalId : null,
+          ownerKey: draft.approvalOwnerKey,
           projectType: draft.projectType,
           briefMarkdown: draft.briefMarkdown,
           items: draft.items,
@@ -323,6 +373,7 @@ function BriefReadyWorkspace() {
         ...prev,
         approvalId: parsed.data.id,
         approvalRecord: parsed.data,
+        approvalOwnerKey: (json as { ownerKey?: string }).ownerKey ?? prev.approvalOwnerKey,
       }));
     } catch {
       setApprovalError("Network error while creating shareable link.");
@@ -429,8 +480,8 @@ function BriefReadyWorkspace() {
 
       {/* Header & 4-Step Stepper */}
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 xl:flex-row xl:items-center xl:justify-between sm:px-6">
+          <div className="flex shrink-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-900 text-white">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -444,7 +495,7 @@ function BriefReadyWorkspace() {
             </div>
           </div>
 
-          <nav aria-label="Workflow steps" className="w-full lg:w-auto">
+          <nav aria-label="Workflow steps" className="w-full xl:w-auto">
             <ol className="grid grid-cols-2 gap-1.5 rounded-lg border border-stone-200 bg-stone-100 p-1 sm:flex sm:flex-wrap sm:items-center">
               {STAGES.map((stage, idx) => {
                 const active = draft.stage === stage.id;
@@ -452,9 +503,7 @@ function BriefReadyWorkspace() {
                   <li key={stage.id} className="flex items-center">
                     <button
                       type="button"
-                      onClick={() =>
-                        setDraft((prev) => ({ ...prev, stage: stage.id }))
-                      }
+                      onClick={() => goToStage(stage.id)}
                       aria-current={active ? "step" : undefined}
                       className={`w-full rounded-md px-2.5 py-1.5 text-center text-xs font-semibold transition-colors sm:w-auto sm:text-xs ${
                         active
@@ -476,6 +525,7 @@ function BriefReadyWorkspace() {
               })}
             </ol>
           </nav>
+          <OfflineStatus />
         </div>
       </header>
 
@@ -495,6 +545,7 @@ function BriefReadyWorkspace() {
                 onToggleRulesOnly={handleToggleRulesOnly}
                 onAnalyze={handleAnalyze}
                 onTrySampleProject={handleTrySampleProject}
+                onLoadJudgeDemo={handleLoadJudgeDemo}
                 onSelectSample={handleSelectSample}
                 onClear={() =>
                   setDraft((prev) => ({
@@ -509,17 +560,32 @@ function BriefReadyWorkspace() {
 
             {draft.stage === "review" && (
               <StageReview
-                messages={draft.messages}
+                messages={[...draft.messages, ...draft.sources]}
                 items={draft.items}
                 engine={draft.engine}
                 fallbackReason={draft.fallbackReason}
                 notice={draft.notice}
                 onUpdateItem={handleUpdateItem}
-                onGoToPaste={() =>
-                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                onReplaceItems={(items, label = "Added a missed point") =>
+                  setDraft((prev) => {
+                    const briefMarkdown = prev.briefEditedByUser
+                      ? prev.briefMarkdown
+                      : generateBriefMarkdown(items, prev.projectType);
+                    return {
+                      ...prev,
+                      items,
+                      briefMarkdown,
+                      versions: createVersionSnapshot(prev.versions, {
+                        label,
+                        items,
+                        briefMarkdown,
+                      }),
+                    };
+                  })
                 }
-                onGoToBudgetTimeline={() =>
-                  setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
+                onGoToPaste={() => goToStage("paste")
+                }
+                onGoToBudgetTimeline={() => goToStage("budget_timeline")
                 }
                 onRunReview={() => void handleAnalyze()}
               />
@@ -553,7 +619,7 @@ function BriefReadyWorkspace() {
                   setDraft((prev) => ({ ...prev, replyText: value }))
                 }
                 rulesOnly={draft.rulesOnly}
-                onApplyReplyUpdates={(nextItems) =>
+                onApplyReplyUpdates={(nextItems, source) =>
                   setDraft((prev) => {
                     const nextBrief = prev.briefEditedByUser
                       ? prev.briefMarkdown
@@ -562,6 +628,8 @@ function BriefReadyWorkspace() {
                       ...prev,
                       items: nextItems,
                       briefMarkdown: nextBrief,
+                      sources: [...prev.sources, source],
+                      reviewed: { ...prev.reviewed, ...snapshot([source]) },
                       versions: createVersionSnapshot(prev.versions ?? [], {
                         label: "Applied client reply",
                         items: nextItems,
@@ -571,14 +639,68 @@ function BriefReadyWorkspace() {
                   })
                 }
                 onClearAll={handleClearAll}
-                onGoToPaste={() =>
-                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                onGoToPaste={() => goToStage("paste")
                 }
-                onGoToApproval={() =>
-                  setDraft((prev) => ({ ...prev, stage: "approval" }))
+                onGoToApproval={() => goToStage("approval")
                 }
                 hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
                 onRunReview={() => void handleAnalyze()}
+              />
+            )}
+
+            {draft.stage === "compare" && (
+              <StageCompare
+                items={draft.items}
+                briefMarkdown={draft.briefMarkdown}
+                versions={draft.versions ?? []}
+                changeRequests={draft.changeRequests ?? []}
+                onGoToPaste={() => goToStage("paste")}
+                onSaveVersion={(label) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    versions: createVersionSnapshot(prev.versions, {
+                      label,
+                      items: prev.items,
+                      briefMarkdown: prev.briefMarkdown,
+                    }),
+                  }))
+                }
+                onApply={(nextItems, source, changeRequestId) =>
+                  setDraft((prev) => {
+                    const nextBrief = generateBriefMarkdown(nextItems, prev.projectType);
+                    return {
+                      ...prev,
+                      items: nextItems,
+                      briefMarkdown: nextBrief,
+                      briefEditedByUser: false,
+                      sources: [...prev.sources, source],
+                      reviewed: { ...prev.reviewed, ...snapshot([source]) },
+                      changeRequests: prev.changeRequests.map((cr) =>
+                        cr.id === changeRequestId
+                          ? { ...cr, status: "accepted", resolvedAt: new Date().toISOString() }
+                          : cr
+                      ),
+                      versions: createVersionSnapshot(prev.versions, {
+                        label: `Approved ${source.label.toLowerCase()}`,
+                        items: nextItems,
+                        briefMarkdown: nextBrief,
+                      }),
+                    };
+                  })
+                }
+              />
+            )}
+
+            {draft.stage === "plan" && (
+              <StagePlan
+                items={draft.items}
+                plan={draft.plan}
+                signOffs={draft.signOffs}
+                onChangePlan={(plan) => setDraft((prev) => ({ ...prev, plan }))}
+                onSignOff={(signOff) =>
+                  setDraft((prev) => ({ ...prev, signOffs: [...prev.signOffs, signOff] }))
+                }
+                onGoToReview={() => goToStage("review")}
               />
             )}
 
@@ -601,11 +723,9 @@ function BriefReadyWorkspace() {
                 onAcceptChangeRequest={handleAcceptChangeRequest}
                 onRejectChangeRequest={handleRejectChangeRequest}
                 onRestoreVersion={handleRestoreVersion}
-                onGoToPaste={() =>
-                  setDraft((prev) => ({ ...prev, stage: "paste" }))
+                onGoToPaste={() => goToStage("paste")
                 }
-                onGoToBudgetTimeline={() =>
-                  setDraft((prev) => ({ ...prev, stage: "budget_timeline" }))
+                onGoToBudgetTimeline={() => goToStage("budget_timeline")
                 }
                 hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
                 onRunReview={() => void handleAnalyze()}

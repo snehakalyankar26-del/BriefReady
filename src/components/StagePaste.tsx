@@ -13,7 +13,10 @@ import {
   Wand2,
 } from "lucide-react";
 import { MAX_INPUT_CHARS, type ClientMessage } from "@/lib/schema";
-import { SAMPLE_REQUESTS, type SampleRequest } from "@/lib/samples";
+import {
+  MULTILINGUAL_SAMPLES,
+  SAMPLE_REQUESTS, type SampleRequest,
+} from "@/lib/samples";
 
 interface StagePasteProps {
   messages: ClientMessage[];
@@ -24,6 +27,7 @@ interface StagePasteProps {
   onToggleRulesOnly: (value: boolean) => void;
   onAnalyze: () => void;
   onTrySampleProject: () => void;
+  onLoadJudgeDemo: () => void;
   onSelectSample: (sample: SampleRequest) => void;
   onClear: () => void;
   isAnalyzing: boolean;
@@ -41,6 +45,7 @@ export function StagePaste({
   onToggleRulesOnly,
   onAnalyze,
   onTrySampleProject,
+  onLoadJudgeDemo,
   onSelectSample,
   onClear,
   isAnalyzing,
@@ -75,6 +80,14 @@ export function StagePaste({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onLoadJudgeDemo}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Judge demo (one click)</span>
+            </button>
             <button
               type="button"
               onClick={onTrySampleProject}
@@ -301,9 +314,9 @@ export function StagePaste({
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" aria-hidden="true" />
         <p className="leading-relaxed">
           <strong className="font-semibold text-stone-900">AI &amp; Privacy notice:</strong>{" "}
-          When &ldquo;Rules only&rdquo; is off and an API key is configured on the server, your
-          pasted text is sent only to the Gemini API to extract candidate items and is never
-          logged or stored on our server. Drafts stay in your browser&apos;s local storage.
+          With &ldquo;Rules only&rdquo; on, or when you are offline, your text is processed on
+          this device and not sent anywhere. With it off, the text goes to our server, which
+          passes it to the Gemini API if a key is configured. It is not logged or stored there. Drafts stay in your browser&apos;s local storage.
         </p>
       </div>
 
@@ -313,10 +326,10 @@ export function StagePaste({
           <h3 className="text-sm font-semibold text-stone-800">
             Single-message presets
           </h3>
-          <span className="text-xs text-stone-500">Click to load into Message 1</span>
+          <span className="text-xs text-stone-600">Click to load into Message 1</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          {SAMPLE_REQUESTS.map((sample) => (
+          {[...SAMPLE_REQUESTS, ...MULTILINGUAL_SAMPLES].map((sample) => (
             <button
               key={sample.id}
               type="button"
