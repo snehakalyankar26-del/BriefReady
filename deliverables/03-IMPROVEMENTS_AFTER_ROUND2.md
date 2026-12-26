@@ -7,7 +7,7 @@ Round 3 commits to delivering the three major improvements promised in Round 2, 
 Implemented in [`src/components/StageCompare.tsx`](../src/components/StageCompare.tsx) and [`src/lib/compare.ts`](../src/lib/compare.ts).
 
 - **Version & change comparison:** Save named snapshots (`v1`, `v2`, …) and compare any two versions or compare a pasted/logged change request against a brief version.
-- **Visual + accessible diff labels:** Marks every difference with icon/symbol, border/fill color, and text (**Added** `+`, **Removed** `−`, **Edited** `~`, **Status changed** `⇄` such as `Missing → Confirmed`, and **Unchanged** `=`). Also renders a line-by-line brief text diff (`diffLines`) for version-to-version comparisons *(note: line-by-line text diff is tested in Vitest, not in Playwright)*.
+- **Visual + accessible diff labels:** Marks every difference with icon/symbol, border/fill color, and text (**Added** `+`, **Removed** `−`, **Edited** `~`, **Status changed** `⇄` such as `Missing → Confirmed`, and **Unchanged** `=`). Also renders a line-by-line brief text diff (`diffLines`) for version-to-version comparisons (covered by Vitest and Playwright E2E) plus next-step navigation into Planning and Client Approval.
 - **Quote-backed approval gate:** Displays client source quotes and message attribution (`Message 1`, `Change request`, etc.) on both sides. Nothing mutates the active brief unless you check **Approve** on specific rows and click **Apply approved**.
 - **Responsive design:** Renders side-by-side two-column diffs on desktop (`md:grid-cols-2`) and stacks cleanly on `360px` mobile screens.
 
@@ -34,7 +34,7 @@ Implemented in [`src/lib/lexicon.ts`](../src/lib/lexicon.ts), [`src/lib/rule-eng
 
 - **Four supported languages offline:** English, Hinglish (Latin Hindi-English), Hindi (Devanagari), and Spanish — handling messy voice-note fillers, run-ons, negations, tentative options, self-corrections, head-word requests, relative dates, and number words.
 - **100% browser execution when offline / Rules-only:** Sends zero text to the server; paired with `public/sw.js` service worker so production reloads work without network access.
-- **Benchmarked honestly:** Evaluated across `304` labelled cases in 5 suites (`Development 1`, `Development 2`, `Former held-out 1`, `Held-out 2`, and blind `Held-out 3`). Unseen held-out rule extraction scores **73%–91% precision** and **48%–67% recall** (reported transparently alongside every error in [04-TESTING_DETAILS.md](04-TESTING_DETAILS.md)). AI comparison was not run because no `GEMINI_API_KEY` was available.
+- **Benchmarked honestly:** Evaluated across `304` labelled cases in 5 suites (`Development 1`, `Development 2`, `Former held-out 1`, `Held-out 2`, and blind `Held-out 3`). Unseen held-out rule extraction scores **73.5%–90.5% precision** and **49.0%–67.4% recall** (reported transparently alongside every error in [04-TESTING_DETAILS.md](04-TESTING_DETAILS.md)). AI comparison was not run because no `GEMINI_API_KEY` was available.
 
 ![Offline Hindi Devanagari extraction with Evidence Lock](../docs/screenshots/09-multilingual-hindi.png)
 

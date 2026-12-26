@@ -8,7 +8,7 @@ All three promised improvements are built. Automated tests exercise each area; g
 - Rows are labelled **Added**, **Removed**, **Edited** or **Status changed** (for example Missing → Confirmed), with a symbol and a colour.
 - Each side shows the source quote and which message it came from.
 - Nothing changes until you tick **Approve** and press **Apply approved**. Unticked rows stay as they were.
-- Line-by-line diff of the brief text (version-to-version). *Not covered by a browser test.*
+- Line-by-line diff of the brief text (version-to-version), covered by both Vitest and Playwright E2E.
 - Two columns on desktop, stacked on a phone.
 
 ## 2. Milestone schedule builder

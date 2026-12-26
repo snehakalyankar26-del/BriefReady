@@ -18,15 +18,15 @@ Judged by the builder against its own tests, so treat it as an estimate.
 - Change requests and plan updates gave wrong results: fixed.
 - No accessibility check: added for contrast, names and ids; one failure fixed.
 - No testing notes or project document: written.
-- Low recall: raised from 54% to 67% on held-out set 2, and from 26% to 48% on the new set 3.
+- Low recall: raised from 54% to 67% on held-out set 2, and from 26% to 49% on the new set 3.
 - Conflicts between messages had no action: one click now settles them.
 
 ## Evidence for each mark
 
 | Area | Evidence | Why not full marks |
 |---|---|---|
-| Improvements, 25 | All three built; unit and browser tests; 4 languages with labelled tuning and unseen cases | Unseen recall is 48% to 67%; AI never measured |
-| Reliability, 21 | 17 browser tests on a production build + live Render smoke test (`https://briefready-oghr.onrender.com`); offline reload; bad input | Chromium only; Render `/tmp` shared links reset on container restart |
+| Improvements, 25 | All three built; unit and browser tests; 4 languages with labelled tuning and unseen cases | Unseen recall is 49% to 67%; AI never measured |
+| Reliability, 21 | 18 browser tests on a production build + live Render smoke test (`https://briefready-oghr.onrender.com`); offline reload; bad input | Chromium only; Render `/tmp` shared links reset on container restart |
 | Technical, 17 | Quotes re-verified; strict types; downgrade-only AI check; no key in the client | Pattern rules; in-memory rate limit; local storage only |
 | Usability, 11 | One-click demo; 360px layout; labels as well as colour | No user testing; six stages to learn; English interface |
 | Documentation and testing, 9 | README, technical notes, testing notes, benchmark with every error | Labels not checked by native speakers |

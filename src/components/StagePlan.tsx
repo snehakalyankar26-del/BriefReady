@@ -20,6 +20,7 @@ interface StagePlanProps {
   onChangePlan: (plan: Plan) => void;
   onSignOff: (signOff: SignOff) => void;
   onGoToReview: () => void;
+  onGoToApproval?: () => void;
 }
 
 const card = "rounded-xl border border-stone-200 bg-white p-4";
@@ -100,7 +101,7 @@ function SignedRecord({ signOff, outdated }: { signOff: SignOff; outdated: boole
   );
 }
 
-export function StagePlan({ items, plan, signOffs, onChangePlan, onSignOff, onGoToReview }: StagePlanProps) {
+export function StagePlan({ items, plan, signOffs, onChangePlan, onSignOff, onGoToReview, onGoToApproval }: StagePlanProps) {
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,13 +143,20 @@ export function StagePlan({ items, plan, signOffs, onChangePlan, onSignOff, onGo
 
   return (
     <section aria-labelledby="plan-heading" className="mx-auto max-w-4xl space-y-4">
-      <div>
-        <h2 id="plan-heading" className="text-lg font-semibold text-stone-900">
-          5. Milestone plan &amp; sign-off
-        </h2>
-        <p className="text-sm text-stone-600">
-          Built only from Confirmed points. Costs and dates the client did not state stay marked missing until you enter them.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="plan-heading" className="text-lg font-semibold text-stone-900">
+            5. Milestone plan &amp; sign-off
+          </h2>
+          <p className="text-sm text-stone-600">
+            Built only from Confirmed points. Costs and dates the client did not state stay marked missing until you enter them.
+          </p>
+        </div>
+        {onGoToApproval && (
+          <button type="button" onClick={onGoToApproval} className={primary}>
+            Next: Client approval →
+          </button>
+        )}
       </div>
 
       {!plan && (

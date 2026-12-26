@@ -134,3 +134,22 @@ test("a missed point is added only when the quote is real, and bad input is refu
   await page.reload();
   await expect(page.getByRole("heading", { name: /1\. Paste/ })).toBeVisible();
 });
+
+test("version-to-version comparison shows line-by-line brief text diff in the browser", async ({ page }) => {
+  await page.getByRole("button", { name: /Judge demo/ }).click();
+  await step(page, /Compare/);
+  await page.getByRole("button", { name: "Save version" }).click();
+  await expect(page.getByText("Version saved.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Use sample change" }).click();
+  await page.getByRole("button", { name: "Show differences" }).click();
+  const revRow = page.locator('[data-testid^="diff-"]', { hasText: "3 rounds" });
+  await revRow.getByRole("checkbox", { name: /Approve/ }).check();
+  await page.getByRole("button", { name: "Apply approved (1)" }).click();
+
+  await page.getByRole("button", { name: "Two versions" }).click();
+  await page.getByText("Brief text, line by line").click();
+  await expect(page.locator("details", { hasText: "Brief text, line by line" })).toContainText("3 rounds of revisions");
+  await page.getByRole("button", { name: /Next: Plan & sign-off/i }).click();
+  await expect(page.getByRole("heading", { name: /5\. Milestone plan/i })).toBeVisible();
+});

@@ -641,6 +641,8 @@ function BriefReadyWorkspace() {
                 onClearAll={handleClearAll}
                 onGoToPaste={() => goToStage("paste")
                 }
+                onGoToCompare={() => goToStage("compare")
+                }
                 onGoToApproval={() => goToStage("approval")
                 }
                 hasInputText={draft.messages.some((m) => m.text.trim().length > 0)}
@@ -655,6 +657,7 @@ function BriefReadyWorkspace() {
                 versions={draft.versions ?? []}
                 changeRequests={draft.changeRequests ?? []}
                 onGoToPaste={() => goToStage("paste")}
+                onGoToPlan={() => goToStage("plan")}
                 onSaveVersion={(label) =>
                   setDraft((prev) => ({
                     ...prev,
@@ -701,6 +704,7 @@ function BriefReadyWorkspace() {
                   setDraft((prev) => ({ ...prev, signOffs: [...prev.signOffs, signOff] }))
                 }
                 onGoToReview={() => goToStage("review")}
+                onGoToApproval={() => goToStage("approval")}
               />
             )}
 

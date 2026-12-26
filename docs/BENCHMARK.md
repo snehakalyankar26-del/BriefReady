@@ -32,11 +32,11 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
-| en | 25 | 42 | 3 | 11 | 93.3% | 79.2% |
+| en | 25 | 44 | 3 | 9 | 93.6% | 83.0% |
 | hinglish | 25 | 40 | 6 | 12 | 87.0% | 76.9% |
-| hi | 25 | 30 | 4 | 10 | 88.2% | 75.0% |
-| es | 25 | 34 | 2 | 14 | 94.4% | 70.8% |
-| all | 100 | 146 | 15 | 47 | 90.7% | 75.6% |
+| hi | 25 | 31 | 4 | 9 | 88.6% | 77.5% |
+| es | 25 | 35 | 2 | 13 | 94.6% | 72.9% |
+| all | 100 | 150 | 15 | 43 | 90.9% | 77.7% |
 
 <details><summary>Every error</summary>
 
@@ -44,12 +44,11 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-en-03`: wrong scope: calculator
 - `dev2-en-05`: wrong optional: maybe 900
 - `dev2-en-07`: missed scope: tenants report maintenance issues; scope: attach a photo
-- `dev2-en-12`: missed owner: I'll write all the text; scope: design
+- `dev2-en-12`: missed scope: design
 - `dev2-en-15`: missed scope: customers pick dates; scope: which cars are free; scope: upload their driving licence
 - `dev2-en-19`: missed date: in 3 weeks
 - `dev2-en-22`: missed scope: check their kid's attendance and marks
 - `dev2-en-23`: wrong optional: is it possible to add multi-language later
-- `dev2-en-24`: missed owner: copy and product descriptions I'd like you to write
 - `dev2-hinglish-01`: missed scope: weekly menu · wrong scope: website
 - `dev2-hinglish-03`: wrong exclude: live classes abhi nahi
 - `dev2-hinglish-06`: missed owner: content aap likh lo
@@ -69,7 +68,6 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-hi-06`: missed scope: रोज़ का दूध बढ़ा या घटा सकें
 - `dev2-hi-09`: missed scope: हिंदी में
 - `dev2-hi-12`: missed budget: बारह हज़ार
-- `dev2-hi-17`: missed owner: लिखने का काम आप ही कर दीजिए
 - `dev2-hi-18`: missed scope: रसीद एसएमएस से
 - `dev2-hi-19`: missed scope: फ़ोन नंबर बड़ा करके
 - `dev2-hi-21`: missed scope: माप
@@ -83,7 +81,6 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-es-15`: missed date: en dos semanas; scope: landing
 - `dev2-es-16`: missed scope: menú con alérgenos
 - `dev2-es-18`: missed exclude: ventanas emergentes
-- `dev2-es-19`: missed owner: Mi socia enviará las descripciones
 - `dev2-es-20`: missed optional: Versión en inglés, ya veremos
 - `dev2-es-21`: missed date: el lunes que viene
 - `dev2-es-22`: missed scope: compren como invitados
@@ -105,8 +102,8 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 | en | 10 | 28 | 5 | 5 | 84.8% | 84.8% |
 | hinglish | 10 | 24 | 0 | 7 | 100.0% | 77.4% |
 | hi | 10 | 21 | 3 | 6 | 87.5% | 77.8% |
-| es | 10 | 28 | 3 | 3 | 90.3% | 90.3% |
-| all | 40 | 101 | 11 | 21 | 90.2% | 82.8% |
+| es | 10 | 29 | 3 | 2 | 90.6% | 93.5% |
+| all | 40 | 102 | 11 | 20 | 90.3% | 83.6% |
 
 <details><summary>Every error</summary>
 
@@ -126,7 +123,7 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `held-hi-08`: missed scope: साइट
 - `held-hi-09`: missed scope: वेबसाइट
 - `held-es-06`: missed exclude: lo del chat en vivo quítalo · wrong budget: 2000 euros
-- `held-es-07`: missed owner: Marta, de nuestro equipo, enviará el contenido · wrong scope: aplicación
+- `held-es-07`: wrong scope: aplicación
 - `held-es-08`: missed scope: landing para el festival
 - `held-es-09`: wrong scope: menú
 
@@ -192,8 +189,8 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 | en | 15 | 15 | 5 | 13 | 75.0% | 53.6% |
 | hinglish | 15 | 14 | 5 | 15 | 73.7% | 48.3% |
 | hi | 15 | 11 | 3 | 12 | 78.6% | 47.8% |
-| es | 15 | 9 | 5 | 13 | 64.3% | 40.9% |
-| all | 60 | 49 | 18 | 53 | 73.1% | 48.0% |
+| es | 15 | 10 | 5 | 12 | 66.7% | 45.5% |
+| all | 60 | 50 | 18 | 52 | 73.5% | 49.0% |
 
 <details><summary>Every error</summary>
 
@@ -239,7 +236,6 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `h3-es-04`: missed budget: 1.100 · wrong budget: 900 euros
 - `h3-es-05`: missed scope: cartel de la feria; date: para el jueves que viene
 - `h3-es-06`: missed scope: carta digital del bar
-- `h3-es-07`: missed owner: textos en inglés te los encargo a ti
 - `h3-es-09`: missed revisions: Con dos me apaño · wrong revisions: dos rondas de cambios
 - `h3-es-10`: missed scope: tests de práctica · wrong exclude: quítalo nadie lo va a usar
 - `h3-es-12`: missed scope: ver las actas; date: en un par de meses

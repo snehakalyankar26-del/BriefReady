@@ -33,6 +33,7 @@ interface StageBudgetTimelineProps {
   onApplyReplyUpdates: (nextItems: Item[], source: ClientMessage) => void;
   onClearAll: () => void;
   onGoToPaste: () => void;
+  onGoToCompare?: () => void;
   onGoToApproval: () => void;
   onRunReview?: () => void;
   hasInputText?: boolean;
@@ -52,6 +53,7 @@ export function StageBudgetTimeline({
   onApplyReplyUpdates,
   onClearAll,
   onGoToPaste,
+  onGoToCompare,
   onGoToApproval,
   onRunReview,
   hasInputText = false,
@@ -192,6 +194,17 @@ export function StageBudgetTimeline({
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear all</span>
           </button>
+
+          {onGoToCompare && (
+            <button
+              type="button"
+              onClick={onGoToCompare}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+            >
+              <span>Compare changes</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
 
           <button
             type="button"

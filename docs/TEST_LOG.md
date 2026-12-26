@@ -7,7 +7,7 @@ Last verified on 26 December 2026 (Windows, Node.js v24.14.0), against a product
 | Check | Result |
 |---|---|
 | Unit tests (Vitest) | 71 of 71 pass |
-| Browser tests (Playwright, Chromium only) | 17 of 17 pass |
+| Browser tests (Playwright, Chromium only) | 18 of 18 pass |
 | Type check and lint | No errors |
 | Accessibility checks at 360px (contrast, control names, duplicate ids) | Pass on all six screens |
 | Demo script replayed step by step | Works, including reload while offline |
@@ -20,14 +20,14 @@ The browser tests cover the full flow (paste, review, confirm, compare, plan, si
 | Set | How it was used | Precision before | Recall before | Precision now | Recall now |
 |---|---|---|---|---|---|
 | Development 1, 64 cases | Tuning | 100.0% | 98.8% | 100.0% | 98.8% |
-| Development 2, 100 cases | Tuning | 79.5% | 36.3% | 90.7% | 75.6% |
-| Former held-out 1, 40 cases | Tuning, in the latest round | 84.1% | 56.6% | 90.2% | 82.8% |
+| Development 2, 100 cases | Tuning | 79.5% | 36.3% | 90.9% | 77.7% |
+| Former held-out 1, 40 cases | Tuning, in the latest round | 84.1% | 56.6% | 90.3% | 83.6% |
 | Held-out 2, 40 cases | Errors never used for tuning | 88.4% | 53.9% | 90.5% | 67.4% |
-| Held-out 3, 60 cases | Written and scored after tuning | 56.3% | 26.5% | 73.1% | 48.0% |
+| Held-out 3, 60 cases | Written and scored after tuning | 56.3% | 26.5% | 73.5% | 49.0% |
 
 - "Before" is the rules as they were before the latest accuracy work.
-- Quote the held-out rows: **73% to 91% precision, 48% to 67% recall**. Depending on the wording, a third to a half of requests are missed, so a person must read the review and complete it.
-- Held-out 3 is the hardest set: there, about one extracted point in four is wrong. Spanish is weakest (64.3% precision, 40.9% recall).
+- Quote the held-out rows: **73.5% to 90.5% precision, 49% to 67.4% recall**. Depending on the wording, a third to half of requests are missed, so a person must read the review and complete it.
+- Held-out 3 is the hardest set: there, about one extracted point in four is wrong. Spanish is weakest (66.7% precision, 45.5% recall).
 - The one development 1 miss is deliberate: "Can you have it ready in 3 weeks?" is a question, so it is now Assumed.
 - The test messages were written by AI, not by native speakers, and have not been checked by one.
 - Held-out 3 was written by an AI agent that was not shown the code or other cases, and the rules were not changed after it was scored.

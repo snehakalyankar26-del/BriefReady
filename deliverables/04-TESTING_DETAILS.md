@@ -9,7 +9,7 @@ Verified against the current repository state (`HEAD`) on Windows (`Node.js v24.
 | Type check | `npm run typecheck` (`next typegen && tsc --noEmit`) | **Pass** (0 errors) | Strict TypeScript across `src/` and Next.js routes |
 | Lint | `npm run lint` (`eslint`) | **Pass** (0 errors) | Next.js Core Web Vitals + TypeScript rules |
 | Unit tests | `npm test` (`vitest run`) | **Pass** (`15` files, `71/71` tests) | Covers rule engine, multilingual EN/Hinglish/HI/ES, quote verifier, AI mock fallback/downgrade, contradictions, ask-first ranking, reply diff, compare, planner/cycles, approvals, PDF export, versions, schemas |
-| End-to-End & Accessibility | `npm run test:e2e` (`playwright test`) | **Pass** (`17/17` tests) | Chromium against live production build; covers 6-step judge flow, `360px` mobile layout, offline service-worker reload + Hindi, zero network in Rules-only mode, circular dependencies, missed points, approval links, change requests, reload persistence, and contrast/label/unique-id checks on all 6 screens |
+| End-to-End & Accessibility | `npm run test:e2e` (`playwright test`) | **Pass** (`18/18` tests) | Chromium against live production build; covers 6-step judge flow, version-to-version line diff, `360px` mobile layout, offline service-worker reload + Hindi, zero network in Rules-only mode, circular dependencies, missed points, approval links, change requests, reload persistence, and contrast/label/unique-id checks on all 6 screens |
 | Live Render Smoke Check | Playwright Chromium vs. `https://briefready-oghr.onrender.com` | **Pass** (`200 OK`) | Verified home load (`200`), Judge demo → Review, Compare (`4` diffs), Plan & Sign-off lock, and live `/api/approvals` → `/approve/[id]` (`200 OK`) |
 | Benchmark runner | `npm run benchmark` | **Pass** (`1` file, `304` cases total) | Scores offline rule extraction across 5 datasets (`dev`, `dev2`, `heldout`, `heldout2`, `heldout3`) |
 
@@ -22,12 +22,12 @@ A prediction counts as correct (`TP`) when its normalized kind (`scope`, `exclud
 | Dataset | Purpose | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|---|---|
 | Development 1 | Tuning | all (16 each) | 64 | 83 | 0 | 1 | **100.0%** | **98.8%** |
-| Development 2 | Tuning | en | 25 | 42 | 3 | 11 | 93.3% | 79.2% |
+| Development 2 | Tuning | en | 25 | 44 | 3 | 9 | 93.6% | 83.0% |
 | Development 2 | Tuning | hinglish | 25 | 40 | 6 | 12 | 87.0% | 76.9% |
-| Development 2 | Tuning | hi | 25 | 30 | 4 | 10 | 88.2% | 75.0% |
-| Development 2 | Tuning | es | 25 | 34 | 2 | 14 | 94.4% | 70.8% |
-| **Development 2 Total** | **Tuning** | **all** | **100** | **146** | **15** | **47** | **90.7%** | **75.6%** |
-| Former Held-out 1 | Retuned | all (10 each) | 40 | 101 | 11 | 21 | **90.2%** | **82.8%** |
+| Development 2 | Tuning | hi | 25 | 31 | 4 | 9 | 88.6% | 77.5% |
+| Development 2 | Tuning | es | 25 | 35 | 2 | 13 | 94.6% | 72.9% |
+| **Development 2 Total** | **Tuning** | **all** | **100** | **150** | **15** | **43** | **90.9%** | **77.7%** |
+| Former Held-out 1 | Retuned | all (10 each) | 40 | 102 | 11 | 20 | **90.3%** | **83.6%** |
 | Held-out 2 | Unseen errors | en | 10 | 28 | 3 | 9 | 90.3% | 75.7% |
 | Held-out 2 | Unseen errors | hinglish | 10 | 23 | 1 | 12 | 95.8% | 65.7% |
 | Held-out 2 | Unseen errors | hi | 10 | 19 | 4 | 15 | 82.6% | 55.9% |
@@ -36,8 +36,8 @@ A prediction counts as correct (`TP`) when its normalized kind (`scope`, `exclud
 | Held-out 3 (Blind) | Unseen post-tuning | en | 15 | 15 | 5 | 13 | 75.0% | 53.6% |
 | Held-out 3 (Blind) | Unseen post-tuning | hinglish | 15 | 14 | 5 | 15 | 73.7% | 48.3% |
 | Held-out 3 (Blind) | Unseen post-tuning | hi | 15 | 11 | 3 | 12 | 78.6% | 47.8% |
-| Held-out 3 (Blind) | Unseen post-tuning | es | 15 | 9 | 5 | 13 | 64.3% | 40.9% |
-| **Held-out 3 Total** | **Blind unseen** | **all** | **60** | **49** | **18** | **53** | **73.1%** | **48.0%** |
+| Held-out 3 (Blind) | Unseen post-tuning | es | 15 | 10 | 5 | 12 | 66.7% | 45.5% |
+| **Held-out 3 Total** | **Blind unseen** | **all** | **60** | **50** | **18** | **52** | **73.5%** | **49.0%** |
 
 Full per-case error logs are preserved transparently in [`../docs/BENCHMARK.md`](../docs/BENCHMARK.md).
 
@@ -56,7 +56,7 @@ Full per-case error logs are preserved transparently in [`../docs/BENCHMARK.md`]
 ## Known Limits & Not Tested
 
 - **Known limits:**
-  - Unseen rule recall ranges from `48.0%` (`Held-out 3`) to `67.4%` (`Held-out 2`) — freelancers must still inspect the Review tab and use **Add a point the review missed** for unusual phrasing.
+  - Unseen rule recall ranges from `49.0%` (`Held-out 3`) to `67.4%` (`Held-out 2`) — freelancers must still inspect the Review tab and use **Add a point the review missed** for unusual phrasing.
   - Benchmark sentences were AI-authored rather than reviewed by native Hindi/Spanish speakers.
   - Cross-message corrections raise conflicts for one-click manual selection rather than auto-overwriting.
   - Local drafts live in browser `localStorage` (up to `30` versions); clearing site storage removes them.

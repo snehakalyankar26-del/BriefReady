@@ -28,6 +28,7 @@ interface StageCompareProps {
   onSaveVersion: (label: string) => void;
   onApply: (nextItems: Item[], source: ClientMessage, changeRequestId: string | null) => void;
   onGoToPaste: () => void;
+  onGoToPlan?: () => void;
 }
 
 const KIND_META: Record<ChangeKind, { label: string; mark: string; className: string }> = {
@@ -131,6 +132,7 @@ export function StageCompare({
   onSaveVersion,
   onApply,
   onGoToPaste,
+  onGoToPlan,
 }: StageCompareProps) {
   const [mode, setMode] = useState<"versions" | "change">("change");
   const [leftId, setLeftId] = useState("");
@@ -263,13 +265,20 @@ export function StageCompare({
 
   return (
     <section aria-labelledby="compare-heading" className="mx-auto max-w-5xl space-y-4">
-      <div>
-        <h2 id="compare-heading" className="text-lg font-semibold text-stone-900">
-          4. Compare changes
-        </h2>
-        <p className="text-sm text-stone-600">
-          See what differs, with the client&apos;s own words. Nothing updates the brief until you approve it.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="compare-heading" className="text-lg font-semibold text-stone-900">
+            4. Compare changes
+          </h2>
+          <p className="text-sm text-stone-600">
+            See what differs, with the client&apos;s own words. Nothing updates the brief until you approve it.
+          </p>
+        </div>
+        {onGoToPlan && (
+          <button type="button" onClick={onGoToPlan} className={primary}>
+            Next: Plan &amp; sign-off →
+          </button>
+        )}
       </div>
 
       <div className="rounded-xl border border-stone-200 bg-white p-4">

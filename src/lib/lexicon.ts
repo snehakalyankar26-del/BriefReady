@@ -287,6 +287,8 @@ export const RELATIVE_DATE = words(
     "(?:a\\s+)?(?:fin(?:al)?|finales)\\s+de\\s+mes",
     `(?:en|plazo\\s+es\\s+de)\\s+(?:un|una|dos|tres|cuatro)\\s+(?:mes|meses|semanas?)`,
     "(?:एक|दो|तीन|चार)\\s+(?:हफ़्ते|हफ्ते|महीने|महीना)\\s+(?:के\\s+अंदर|में|तक)",
+    `(?:दो|तीन|चार|पाँच|पांच|दस|पंद्रह|[\\d०-९]+)\\s+(?:दिन|हफ़्ते|हफ्ते|महीने)\\s+(?:में|के\\s+अंदर|तक)`,
+    `${NUM}\\s+(?:din|hafte|hapte|mahine)\\s+(?:mein|me|ke\\s+andar|tak)`,
   ].join("|")
 );
 
@@ -303,7 +305,7 @@ export const DURATION = words(
 );
 
 const WORD_AMOUNT =
-  "(?:(?:ek|do|teen|char|chaar|paanch|panch|das|barah|baarah|pandrah|bees|pachees|pachaas|एक|दो|तीन|चार|पांच|पाँच|दस|बारह|पंद्रह|बीस|पच्चीस|तीस|चालीस|पचास|one|two|three|four|five|six|ten|twenty|fifty|un|dos|tres|cuatro|cinco|diez|veinte)\\s+(?:hazaar|hazar|lakh|हज़ार|हजार|लाख|thousand|mil|hundred|sau|सौ))";
+  "(?:(?:ek|do|teen|char|chaar|paanch|panch|das|barah|baarah|pandrah|bees|pachees|tees|chaalees|pachaas|saath|satthar|assi|nabbe|एक|दो|तीन|चार|पांच|पाँच|दस|बारह|पंद्रह|बीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|one|two|three|four|five|six|ten|fifteen|twenty|twenty-five|thirty|forty|fifty|sixty|seventy|eighty|ninety|un|dos|tres|cuatro|cinco|diez|quince|veinte)\\s+(?:hazaar|hazar|lakh|हज़ार|हजार|लाख|thousand|mil|hundred|sau|सौ))";
 const AMOUNT = `(?:[\\d०-९](?:[\\d०-९,.]*[\\d०-९])?|${WORD_AMOUNT})`;
 const MULTIPLIER = "(?:\\s?(?:k(?![\\p{L}])|lakh|lac|hazaar|hazar|thousand|mil|लाख|हज़ार|हजार))?";
 const CURRENCY_WORD = "USD|INR|EUR|GBP|rupees?|rupaye|rupay|rs|dollars?|euros?|dólares|dolares|pesos|रुपये|रुपए|रूपये|रुपया|डॉलर";
@@ -311,10 +313,10 @@ const BUDGET_WORD = "budget|presupuesto|बजट|बज़ट";
 
 export const MONEY = new RegExp(
   [
-    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,28})?[$₹€£]\\s?${AMOUNT}${MULTIPLIER}(?:\\s*fixed)?`,
-    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,28})?(?:(?<!${EDGE})rs\\.?\\s?)${AMOUNT}${MULTIPLIER}`,
-    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,28})?(?<!${EDGE})${AMOUNT}${MULTIPLIER}\\s*(?:${CURRENCY_WORD})(?!${EDGE})`,
-    `(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,28}${AMOUNT}${MULTIPLIER}(?!${EDGE})(?!\\s*(?:${PERIOD}|pages?|पेज|páginas?))`,
+    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?[$₹€£]\\s?${AMOUNT}${MULTIPLIER}(?:\\s*fixed)?`,
+    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?(?:(?<!${EDGE})rs\\.?\\s?)${AMOUNT}${MULTIPLIER}`,
+    `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?(?<!${EDGE})${AMOUNT}${MULTIPLIER}\\s*(?:${CURRENCY_WORD})(?!${EDGE})`,
+    `(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40}${AMOUNT}${MULTIPLIER}(?!${EDGE})(?!\\s*(?:${PERIOD}|pages?|पेज|páginas?))`,
   ].join("|"),
   "iu"
 );
@@ -334,9 +336,9 @@ export const REVISIONS = words(
   ].join("|")
 );
 
-const ASSET_EN = "photos?|pictures?|images?|copy|text|content|logo|assets?|screenshots?|brand\\s+guidelines";
+const ASSET_EN = "photos?|pictures?|images?|copy|texts?|descriptions?|wording|content|logo|assets?|screenshots?|brand\\s+guidelines";
 const ASSET_HINGLISH = "photos?|pics?|images?|content|text|logo|matter|saman|details";
-const ASSET_HI = "फोटो|फ़ोटो|तस्वीरें|कंटेंट|टेक्स्ट|लोगो|सामग्री|डिटेल्स|मैटर";
+const ASSET_HI = "फोटो|फ़ोटो|तस्वीरें|कंटेंट|टेक्स्ट|लिखने\\s+का\\s+काम|लोगो|सामग्री|डिटेल्स|मैटर";
 const ASSET_ES = "fotos?|imágenes|textos?|contenidos?|descripciones|planos|logo(?:tipo)?|material(?:es)?";
 const GIVE_HINGLISH = "(?:de|bhej|provide\\s+kar|send\\s+kar|share\\s+kar)\\s*(?:denge|dunga|dungi|doonga|doongi|enge|unga|ungi|dege|karenge)|denge|dunga|dungi|bhejenge|bhejunga|bhejungi";
 const GIVE_HI = "(?:दे|भेज|प्रोवाइड\\s+कर|शेयर\\s+कर)\\s*(?:देंगे|दूंगा|दूँगा|दूंगी|दूँगी|ेंगे|ूंगा|ूँगा|ूंगी|करेंगे)|देंगे|दूंगा|दूँगा|दूंगी|दूँगी|भेजेंगे|भेजूंगा|भेजूँगा";
@@ -344,7 +346,8 @@ const GIVE_ES = "enviaremos|daremos|mandaremos|proporcionaremos|entregaremos|pon
 
 export const CONTENT_OWNER = words(
   [
-    `(?:we|i|client|our\\s+team)(?:'ll|\\s+will|\\s+shall)\\s+(?:provide|send|supply|share|give|handle)\\s+[^.,;\\n]+`,
+    `(?:we|i|client|our\\s+team)(?:'ll|\\s+will|\\s+shall)\\s+(?:provide|send|supply|share|give|handle|write|shoot|deliver)\\s+[^.,;\\n]+`,
+    `(?:${ASSET_EN})[^.,;\\n]*?(?:i'?d\\s+like\\s+you\\s+to\\s+write|you(?:'ll|\\s+will|\\s+can)?\\s+(?:write|handle|prepare))`,
     `(?:hum|ham|main|mai|hamari\\s+team|client)\\s+[^.,;\\n]*?(?:${ASSET_HINGLISH})[^.,;\\n]*?(?:${GIVE_HINGLISH})`,
     `(?:${ASSET_HINGLISH})\\s+[^.,;\\n]*?(?:hum|ham|main|mai)\\s+[^.,;\\n]*?(?:${GIVE_HINGLISH})`,
     `(?:हम|मैं|हमारी\\s+टीम)\\s+[^।.,;\\n]*?(?:${ASSET_HI})[^।.,;\\n]*?(?:${GIVE_HI})`,
@@ -352,10 +355,10 @@ export const CONTENT_OWNER = words(
     // any named person: "Priya will write the copy", "photos … मेरा बेटा भेज देगा"
     `[\\p{L}]+\\s+will\\s+(?:write|send|provide|supply|take|shoot)\\s+(?:all\\s+)?(?:the\\s+)?(?:${ASSET_EN})[^.,;\\n]*`,
     `(?:${ASSET_EN})[^.,;\\n]*?will\\s+come\\s+from\\s+(?:our|my)\\s+[\\p{L}]+`,
-    `(?:${ASSET_HINGLISH})[^.,;\\n]*?(?:${GIVE_HINGLISH}|bhej\\s+dega|bhej\\s+degi|likh\\s+(?:lo|lenge|do))`,
-    `(?:${ASSET_HI}|लिखने\\s+का\\s+काम)[^।.,;\\n]*?(?:${GIVE_HI}|भेज\\s+(?:देगा|देगी|देंगे)|कर\\s+दीजिए)`,
-    `[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*?(?:pongo\\s+yo|enviará|mandará|te\\s+(?:los|las)\\s+(?:dejo|mando|paso)|os\\s+(?:los|las)\\s+(?:mandamos|enviamos))[^.,;\\n]*`,
-    `(?:nosotros\\s+|yo\\s+)?(?:${GIVE_ES})\\s+[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*`,
+    `(?:${ASSET_HINGLISH})[^.,;\\n]*?(?:${GIVE_HINGLISH}|aap\\s+(?:likh|bhej|de|kar)\\s*(?:lo|lijiye|do|dijiye)|likh\\s+(?:lo|lenge|do)|bhej\\s+de(?:ga|gi|nge))`,
+    `(?:${ASSET_HI})[^।.,;\\n]*?(?:${GIVE_HI}|आप\\s+(?:ही\\s+)?(?:कर|लिख|देख)\\s*(?:दो|दीजिए|दें|लें|लीजिए)|भेज\\s+(?:देगा|देगी|देंगे)|कर\\s+दीजिए)`,
+    `[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*?(?:pongo\\s+yo|enviará|mandará|te\\s+(?:los|las|lo|la)?\\s*(?:dejo|mando|paso|encarg[oa])|os\\s+(?:los|las)\\s+(?:mandamos|enviamos))[^.,;\\n]*`,
+    `(?:nosotros\\s+|yo\\s+|mi\\s+[\\p{L}]+\\s+|nuestro\\s+[\\p{L}]+\\s+)?(?:${GIVE_ES}|enviará|mandará|escribirá)\\s+[^.,;\\n]*?(?:${ASSET_ES})[^.,;\\n]*`,
     `(?:las?|los|el)\\s+(?:${ASSET_ES})[^.,;\\n]*?(?:${GIVE_ES})[^.,;\\n]*`,
   ].join("|")
 );
