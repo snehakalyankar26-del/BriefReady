@@ -121,3 +121,28 @@ export function clearDraft(): boolean {
     return false;
   }
 }
+
+export function exportDraftJson(draft: DraftState): string {
+  return JSON.stringify(draft, null, 2);
+}
+
+export function importDraftJson(
+  raw: string
+): { ok: true; draft: DraftState } | { ok: false; error: string } {
+  if (!raw.trim()) {
+    return { ok: false, error: "Backup file is empty." };
+  }
+  if (raw.length > 500_000) {
+    return { ok: false, error: "Backup file is too large (max 500 KB)." };
+  }
+  try {
+    const parsedJson: unknown = JSON.parse(raw);
+    const result = DraftStateSchema.safeParse(parsedJson);
+    if (!result.success) {
+      return { ok: false, error: "That file is not a valid BriefReady backup." };
+    }
+    return { ok: true, draft: result.data };
+  } catch {
+    return { ok: false, error: "Backup file contains invalid JSON." };
+  }
+}

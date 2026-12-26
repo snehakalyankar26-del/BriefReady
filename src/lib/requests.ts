@@ -33,9 +33,13 @@ const ES_HEAD = words(
 );
 const HI_HEAD = words("पेज|बटन|फॉर्म|फ़ॉर्म|सेक्शन|विकल्प|बिल|रसीद|जानकारी|सुविधा", "giu");
 
-/** What people should be able to do: "parents to log in", "que puedan reservar". */
-const ABILITY =
-  /(?<=(?<![\p{L}])(?:customers|people|users|visitors|guests|patients|students|parents|members|tenants|clients)\s+(?:can|to|should\s+be\s+able\s+to|to\s+be\s+able\s+to)\s+)[\p{L}][^,.;!?\n]{2,60}?(?=\s+and\s|[,.;!?\n]|$)|(?<=(?<![\p{L}])(?:puedan?|podrán)\s+)[\p{L}][^,.;!?\n]{2,60}?(?=\s+y\s|[,.;!?\n]|$)/giu;
+/** What people should be able to do: "parents to log in", "customers pick dates", "que puedan reservar". */
+const ABILITY_VERB =
+  "pick|book|order|view|see|check|upload|download|report|track|pay|cancel|select|manage|add|log|sign|register|rate|filter|search|browse|reserve|message|chat|schedule|request|compare|choose";
+const ABILITY = new RegExp(
+  `(?<=(?<![\\p{L}])(?:customers|people|users|visitors|guests|patients|students|parents|members|tenants|clients)\\s+(?:(?:can|to|should\\s+be\\s+able\\s+to|to\\s+be\\s+able\\s+to)\\s+(?=[\\p{L}])|(?=(?:${ABILITY_VERB})(?![\\p{L}]))))[\\p{L}][^.;!?\\n]{2,110}?(?=[.;!?\\n]|$)|(?<=(?<![\\p{L}])que\\s+)(?:puedan?|podrán|compren|reserven|paguen|vean|suban)\\s+[\\p{L}][^,.;!?\\n]{2,60}?(?=\\s+y\\s|[,.;!?\\n]|$)|(?<=(?<![\\p{L}])(?:puedan?|podrán)\\s+)[\\p{L}][^,.;!?\\n]{2,60}?(?=\\s+y\\s|[,.;!?\\n]|$)`,
+  "giu"
+);
 
 /** Words that end a description when reading leftwards from the head noun. */
 const STOP = new Set(

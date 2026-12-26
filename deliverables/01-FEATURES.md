@@ -9,7 +9,7 @@ BriefReady is a 6-step client brief verification, comparison, planning, and ackn
    - One-click **Judge demo (one click)** and **Try a sample project** buttons plus 6 single-message presets across English (Vague bakery site, Mobile app MVP, Detailed B2B site) and multilingual scenarios (Hinglish voice note, Hindi Devanagari request, Spanish request).
    - **Rules only (no AI)** switch ensuring zero pasted text leaves the browser when enabled or offline.
    - Inline validation (`5,000` char cap), loading skeleton (`AnalysisSkeleton.tsx`), and inline error alert with **Retry** and **Use Rules-only** fallback buttons.
-   - Browser-local draft persistence (`localStorage` key `briefready.draft.v2` wrapped in `try/catch`).
+   - Browser-local draft persistence (`localStorage` key `briefready.draft.v2` wrapped in `try/catch`) plus Zod-validated **Export backup (.json)** and **Restore backup** for transferring or backing up workspaces offline.
 
 2. **Step 2 — Review requirements & evidence (`src/components/StageReview.tsx`, `SourceQuoteViewer.tsx`, `ItemCard.tsx`, `AddMissedPoint.tsx`)**
    - Groups extracted items under **Confirmed**, **Assumed**, and **Missing** using distinct color, icon, and text labels (`StatusBadge.tsx`).
@@ -39,7 +39,7 @@ BriefReady is a 6-step client brief verification, comparison, planning, and ackn
    - **Dependency & deadline validation (`validatePlan`):** Depth-first search detects circular dependencies, impossible ordering (milestone due before dependency finishes), and insufficient time before a deadline.
    - **Scope-change staleness tracking (`scopeSignature`):** Flags the plan and any prior acknowledgement as **Outdated** when confirmed scope changes, while retaining custom edits/renames on update.
    - **Client acknowledgement & lock (`SignOff`):** Locks an immutable copy of the plan with client name and date, explicitly disclosed as a recorded acknowledgement (*not* a legal e-signature).
-   - Exports via browser `jsPDF` download (**Download PDF**) or browser **Print / Save as PDF** (used when text contains Devanagari/non-Latin scripts unsupported by the default PDF font).
+   - Exports directly via browser `jsPDF` download (**Download PDF**) across both Latin and Devanagari/Hindi scripts (rendered cleanly via offline HTML5 Canvas pages in `renderUnicodeDocumentToPdf`), plus browser **Print / Save as PDF**.
 
 6. **Step 6 — Client approval (`src/components/StageApproval.tsx`, `ClientApprovalView.tsx`, `VersionHistoryPanel.tsx`)**
    - Creates a shareable `/approve/[id]` link backed by `@netlify/blobs` on Netlify or `/tmp` + memory fallback on Node/Render (`src/lib/approval-store.ts`), protected against unauthorized overwrites by a SHA-256 `approvalOwnerKey` hash.

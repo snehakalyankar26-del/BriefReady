@@ -31,7 +31,7 @@ export function kindOf(item: Item): Kind | null {
   if (REVISIONS.test(item.quote)) return "revisions";
   if (item.category === "responsibility") return "owner";
   if (item.category === "constraint") {
-    if (MONEY.test(item.quote)) return "budget";
+    if (MONEY.test(item.quote) || /^budget stated:/i.test(item.text)) return "budget";
     return item.text.toLowerCase().startsWith("excluded") ? "exclude" : null;
   }
   if (item.category === "deliverable" || item.category === "feature") return "scope";

@@ -19,7 +19,7 @@ All three promised improvements are built. Automated tests exercise each area; g
 - Errors for circular dependencies, impossible order, and durations that cannot meet a date. Warnings for missed deadlines.
 - "Plan outdated" when confirmed scope changes; updating keeps your entries.
 - Acknowledgement with name and date locks a copy. It is labelled as **not** a legal e-signature.
-- PDF download, and Print / Save as PDF for scripts the PDF font cannot draw.
+- Direct PDF download for Latin and Devanagari/Unicode scripts (via Canvas page rendering in `pdf-export.ts`), plus Print / Save as PDF.
 
 ## 3. Multilingual offline extraction
 - Rules for English, Hinglish, Hindi (Devanagari) and Spanish: negations, maybe/later ideas, self-corrections, voice-note run-ons.
@@ -35,7 +35,7 @@ All three promised improvements are built. Automated tests exercise each area; g
 - Editing an item dropped the client's wording; reply items highlighted the wrong message.
 - Quotes stayed Confirmed after the source message was edited.
 - Anyone with an approval link could overwrite the shared brief.
-- PDF export garbled Devanagari.
+- PDF export garbled Devanagari (fixed with offline Canvas-backed Unicode PDF pages).
 
 ## Added beyond the brief
 - One-click judge demo and Hinglish, Hindi and Spanish presets.

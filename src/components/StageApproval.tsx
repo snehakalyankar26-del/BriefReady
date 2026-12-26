@@ -157,13 +157,7 @@ export function StageApproval({
   async function handleExportPdf() {
     setIsExportingPdf(true);
     try {
-      const { downloadApprovedBriefPdf, isPdfSafe } = await import("@/lib/pdf-export");
-      const text = briefMarkdown + items.map((i) => `${i.text}${i.quote ?? ""}`).join("");
-      if (!isPdfSafe(text)) {
-        // The PDF font cannot draw this script; the browser can.
-        window.print();
-        return;
-      }
+      const { downloadApprovedBriefPdf } = await import("@/lib/pdf-export");
       downloadApprovedBriefPdf({
         briefMarkdown,
         items,

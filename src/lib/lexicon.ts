@@ -289,6 +289,7 @@ export const RELATIVE_DATE = words(
     "(?:एक|दो|तीन|चार)\\s+(?:हफ़्ते|हफ्ते|महीने|महीना)\\s+(?:के\\s+अंदर|में|तक)",
     `(?:दो|तीन|चार|पाँच|पांच|दस|पंद्रह|[\\d०-९]+)\\s+(?:दिन|हफ़्ते|हफ्ते|महीने)\\s+(?:में|के\\s+अंदर|तक)`,
     `${NUM}\\s+(?:din|hafte|hapte|mahine)\\s+(?:mein|me|ke\\s+andar|tak)`,
+    `(?:diwali|holi|eid|christmas|new\\s+year|festivals?|events?|sales?|launch)(?:\\s+[\\p{L}0-9]+){0,2}\\s+(?:se\\s+pehle|tak|से\\s+पहले|तक)`,
   ].join("|")
 );
 
@@ -305,24 +306,25 @@ export const DURATION = words(
 );
 
 const WORD_AMOUNT =
-  "(?:(?:ek|do|teen|char|chaar|paanch|panch|das|barah|baarah|pandrah|bees|pachees|tees|chaalees|pachaas|saath|satthar|assi|nabbe|एक|दो|तीन|चार|पांच|पाँच|दस|बारह|पंद्रह|बीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|one|two|three|four|five|six|ten|fifteen|twenty|twenty-five|thirty|forty|fifty|sixty|seventy|eighty|ninety|un|dos|tres|cuatro|cinco|diez|quince|veinte)\\s+(?:hazaar|hazar|lakh|हज़ार|हजार|लाख|thousand|mil|hundred|sau|सौ))";
+  "(?:(?:ek|do|teen|char|chaar|paanch|panch|chhe|saat|aath|nau|das|barah|baarah|pandrah|bees|pachees|tees|chaalees|pachaas|saath|satthar|assi|nabbe|एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|बारह|पंद्रह|बीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|twenty-five|thirty|forty|fifty|sixty|seventy|eighty|ninety|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte)\\s+(?:hazaar|hazar|lakh|हज़ार|हजार|लाख|thousand|mil|hundred|sau|सौ))";
 const AMOUNT = `(?:[\\d०-९](?:[\\d०-९,.]*[\\d०-९])?|${WORD_AMOUNT})`;
 const MULTIPLIER = "(?:\\s?(?:k(?![\\p{L}])|lakh|lac|hazaar|hazar|thousand|mil|लाख|हज़ार|हजार))?";
 const CURRENCY_WORD = "USD|INR|EUR|GBP|rupees?|rupaye|rupay|rs|dollars?|euros?|dólares|dolares|pesos|रुपये|रुपए|रूपये|रुपया|डॉलर";
 const BUDGET_WORD = "budget|presupuesto|बजट|बज़ट";
+
+export const THOUSANDS = words(
+  `(?:${WORD_AMOUNT}|[\\d०-९]+\\s?(?:hazaar|hazar|lakh|हज़ार|हजार|लाख))`
+);
 
 export const MONEY = new RegExp(
   [
     `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?[$₹€£]\\s?${AMOUNT}${MULTIPLIER}(?:\\s*fixed)?`,
     `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?(?:(?<!${EDGE})rs\\.?\\s?)${AMOUNT}${MULTIPLIER}`,
     `(?:(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40})?(?<!${EDGE})${AMOUNT}${MULTIPLIER}\\s*(?:${CURRENCY_WORD})(?!${EDGE})`,
+    `(?<!${EDGE})(?:${WORD_AMOUNT}|[\\d०-९]+\\s?(?:hazaar|hazar|lakh|हज़ार|हजार|लाख))(?!${EDGE})`,
     `(?<!${EDGE})(?:${BUDGET_WORD})[^\\d०-९$₹€£\\n]{0,40}${AMOUNT}${MULTIPLIER}(?!${EDGE})(?!\\s*(?:${PERIOD}|pages?|पेज|páginas?))`,
   ].join("|"),
   "iu"
-);
-
-export const THOUSANDS = words(
-  `(?:${WORD_AMOUNT}|[\\d०-९]+\\s?(?:hazaar|hazar|lakh|हज़ार|हजार|लाख))`
 );
 
 export const BARE_AMOUNT = words(`${AMOUNT}${MULTIPLIER}`);

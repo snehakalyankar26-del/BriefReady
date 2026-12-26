@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { isPdfSafe, sanitizePdfText } from "./pdf-export";
+import { isPdfSafe, renderUnicodeDocumentToPdf, sanitizePdfText } from "./pdf-export";
 import { totals } from "./plan";
 import type { SignOff } from "./schema";
 
@@ -29,10 +29,17 @@ export function signOffLines(signOff: SignOff): string[] {
 }
 
 export const canDownloadSignOffPdf = (signOff: SignOff) =>
-  isPdfSafe(signOffLines(signOff).join("\n"));
+  typeof document !== "undefined" || isPdfSafe(signOffLines(signOff).join("\n"));
 
 export function createSignOffPdfDoc(signOff: SignOff): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const lines = signOffLines(signOff);
+  if (
+    !isPdfSafe(lines.join("\n")) &&
+    renderUnicodeDocumentToPdf(doc, "BriefReady - Acknowledged milestone plan", lines)
+  ) {
+    return doc;
+  }
   const margin = 44;
   const bottom = doc.internal.pageSize.getHeight() - margin;
   const width = doc.internal.pageSize.getWidth() - margin * 2;

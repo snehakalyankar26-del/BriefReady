@@ -96,7 +96,7 @@ const NEW_STATEMENT = [
   "queremos|necesitamos|quiero|quizás|quizá|también|solo|sólo|presupuesto",
 ].join("|");
 
-const CONTRAST = "but|however|lekin|magar|लेकिन|मगर|परंतु|किन्तु|pero|aunque";
+const CONTRAST = "but|however|lekin|magar|पर|लेकिन|मगर|परंतु|किन्तु|pero|aunque";
 
 const BOUNDARY = new RegExp(
   [

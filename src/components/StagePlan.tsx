@@ -92,11 +92,6 @@ function SignedRecord({ signOff, outdated }: { signOff: SignOff; outdated: boole
           Print / Save as PDF
         </button>
       </div>
-      {!canDownload && (
-        <p className="mt-1 text-xs text-stone-700">
-          This plan contains a script the PDF font cannot draw. Use Print and choose “Save as PDF”.
-        </p>
-      )}
     </li>
   );
 }

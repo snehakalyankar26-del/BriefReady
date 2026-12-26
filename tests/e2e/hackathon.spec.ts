@@ -81,8 +81,10 @@ test("works offline after the first load, including reload and Hindi", async ({ 
   await page.getByLabel(/Client's full name/).fill("Asha");
   await page.getByLabel(/I have read this plan/).check();
   await page.getByRole("button", { name: /Record acknowledgement/ }).click();
-  // Devanagari cannot be drawn by the PDF font, so only the print route is offered.
-  await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+  // Hindi Devanagari plans also download directly as a real PDF while offline.
+  const hindiPdf = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await hindiPdf).suggestedFilename()).toBe("briefready-signed-plan-v1.pdf");
   expect(external).toEqual([]);
 });
 
@@ -152,4 +154,27 @@ test("version-to-version comparison shows line-by-line brief text diff in the br
   await expect(page.locator("details", { hasText: "Brief text, line by line" })).toContainText("3 rounds of revisions");
   await page.getByRole("button", { name: /Next: Plan & sign-off/i }).click();
   await expect(page.getByRole("heading", { name: /5\. Milestone plan/i })).toBeVisible();
+});
+
+test("workspace JSON backup exports and restores cleanly while rejecting invalid JSON", async ({ page }) => {
+  await page.getByRole("button", { name: /Judge demo/ }).click();
+  await step(page, /Paste/);
+  const backupDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export backup/i }).click();
+  const dl = await backupDownload;
+  expect(dl.suggestedFilename()).toMatch(/^briefready-backup-.*\.json$/);
+  const path = await dl.path();
+  expect(path).toBeTruthy();
+
+  await page.getByRole("button", { name: /Clear text/i }).click();
+  await page.getByLabel(/Restore BriefReady backup JSON file/i).setInputFiles(path!);
+  await expect(page.getByRole("status").filter({ hasText: "Workspace backup restored." })).toBeVisible();
+  await expect(page.locator("#client-request-input")).toHaveValue(/bakery/);
+
+  await page.getByLabel(/Restore BriefReady backup JSON file/i).setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{bad"),
+  });
+  await expect(page.getByRole("alert").filter({ hasText: "invalid JSON" })).toBeVisible();
 });

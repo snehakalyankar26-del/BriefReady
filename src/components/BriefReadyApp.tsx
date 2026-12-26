@@ -19,7 +19,7 @@ import {
   type SampleRequest,
 } from "@/lib/samples";
 import { runRuleEngineOnMessages } from "@/lib/rule-engine";
-import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
+import { clearDraft, exportDraftJson, importDraftJson, loadDraft, saveDraft } from "@/lib/storage";
 import { generateBriefMarkdown } from "@/lib/brief-template";
 import {
   acceptChangeRequest,
@@ -553,6 +553,24 @@ function BriefReadyWorkspace() {
                     messages: createDefaultMessages(""),
                   }))
                 }
+                onExportBackup={() => {
+                  const blob = new Blob([exportDraftJson(draft)], {
+                    type: "application/json",
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `briefready-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                onImportBackup={(raw) => {
+                  const res = importDraftJson(raw);
+                  if (!res.ok) return { ok: false, error: res.error };
+                  setErrorMessage(null);
+                  setDraft(res.draft);
+                  return { ok: true };
+                }}
                 isAnalyzing={isAnalyzing}
                 errorMessage={errorMessage}
               />

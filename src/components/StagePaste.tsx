@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef, useState } from "react";
 import {
   AlertTriangle,
+  Download,
   FileText,
   Loader2,
   MessageSquarePlus,
@@ -10,6 +12,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  Upload,
   Wand2,
 } from "lucide-react";
 import { MAX_INPUT_CHARS, type ClientMessage } from "@/lib/schema";
@@ -30,6 +33,8 @@ interface StagePasteProps {
   onLoadJudgeDemo: () => void;
   onSelectSample: (sample: SampleRequest) => void;
   onClear: () => void;
+  onExportBackup?: () => void;
+  onImportBackup?: (raw: string) => { ok: boolean; error?: string };
   isAnalyzing: boolean;
   errorMessage: string | null;
 }
@@ -48,9 +53,13 @@ export function StagePaste({
   onLoadJudgeDemo,
   onSelectSample,
   onClear,
+  onExportBackup,
+  onImportBackup,
   isAnalyzing,
   errorMessage,
 }: StagePasteProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [backupFeedback, setBackupFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const combinedCharCount = messages
     .map((m) => m.text)
     .filter((t) => t.trim().length > 0)
@@ -309,15 +318,82 @@ export function StagePaste({
         </div>
       </div>
 
-      {/* AI Privacy Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-[#f1eee7] px-4 py-3 text-xs text-stone-700">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" aria-hidden="true" />
-        <p className="leading-relaxed">
-          <strong className="font-semibold text-stone-900">AI &amp; Privacy notice:</strong>{" "}
-          With &ldquo;Rules only&rdquo; on, or when you are offline, your text is processed on
-          this device and not sent anywhere. With it off, the text goes to our server, which
-          passes it to the Gemini API if a key is configured. It is not logged or stored there. Drafts stay in your browser&apos;s local storage.
-        </p>
+      {/* AI Privacy Notice & Local Backup */}
+      <div className="space-y-2.5 rounded-xl border border-stone-200 bg-[#f1eee7] px-4 py-3 text-xs text-stone-700">
+        <div className="flex items-start gap-3">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-stone-700" aria-hidden="true" />
+          <p className="leading-relaxed">
+            <strong className="font-semibold text-stone-900">AI &amp; Privacy notice:</strong>{" "}
+            With &ldquo;Rules only&rdquo; on, or when you are offline, your text is processed on
+            this device and not sent anywhere. With it off, the text goes to our server, which
+            passes it to the Gemini API if a key is configured. It is not logged or stored there. Drafts stay in your browser&apos;s local storage.
+          </p>
+        </div>
+
+        {(onExportBackup || onImportBackup) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-300/70 pt-2.5">
+            <span className="text-stone-700">
+              Back up or transfer your workspace across devices without leaving offline mode:
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {onExportBackup && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onExportBackup();
+                    setBackupFeedback({ kind: "ok", text: "Backup JSON downloaded." });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Export backup (.json)</span>
+                </button>
+              )}
+              {onImportBackup && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    aria-label="Restore BriefReady backup JSON file"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      const raw = await file.text();
+                      const res = onImportBackup(raw);
+                      setBackupFeedback(
+                        res.ok
+                          ? { kind: "ok", text: "Workspace backup restored." }
+                          : { kind: "err", text: res.error ?? "Invalid backup file." }
+                      );
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Restore backup</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {backupFeedback && (
+          <p
+            role={backupFeedback.kind === "err" ? "alert" : "status"}
+            className={`font-semibold ${
+              backupFeedback.kind === "err" ? "text-rose-800" : "text-emerald-900"
+            }`}
+          >
+            {backupFeedback.text}
+          </p>
+        )}
       </div>
 
       {/* Quick Single-Message Samples */}

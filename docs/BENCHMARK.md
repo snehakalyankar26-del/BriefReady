@@ -32,11 +32,11 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
-| en | 25 | 44 | 3 | 9 | 93.6% | 83.0% |
-| hinglish | 25 | 40 | 6 | 12 | 87.0% | 76.9% |
-| hi | 25 | 31 | 4 | 9 | 88.6% | 77.5% |
-| es | 25 | 35 | 2 | 13 | 94.6% | 72.9% |
-| all | 100 | 150 | 15 | 43 | 90.9% | 77.7% |
+| en | 25 | 45 | 3 | 8 | 93.8% | 84.9% |
+| hinglish | 25 | 42 | 7 | 10 | 85.7% | 80.8% |
+| hi | 25 | 32 | 4 | 8 | 88.9% | 80.0% |
+| es | 25 | 36 | 2 | 12 | 94.7% | 75.0% |
+| all | 100 | 155 | 16 | 38 | 90.6% | 80.3% |
 
 <details><summary>Every error</summary>
 
@@ -45,15 +45,15 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-en-05`: wrong optional: maybe 900
 - `dev2-en-07`: missed scope: tenants report maintenance issues; scope: attach a photo
 - `dev2-en-12`: missed scope: design
-- `dev2-en-15`: missed scope: customers pick dates; scope: which cars are free; scope: upload their driving licence
+- `dev2-en-15`: missed scope: which cars are free; scope: upload their driving licence
 - `dev2-en-19`: missed date: in 3 weeks
 - `dev2-en-22`: missed scope: check their kid's attendance and marks
 - `dev2-en-23`: wrong optional: is it possible to add multi-language later
 - `dev2-hinglish-01`: missed scope: weekly menu · wrong scope: website
 - `dev2-hinglish-03`: wrong exclude: live classes abhi nahi
 - `dev2-hinglish-06`: missed owner: content aap likh lo
-- `dev2-hinglish-07`: missed date: 15 din mein; date: Diwali sale se pehle
-- `dev2-hinglish-10`: missed budget: 15 hazaar
+- `dev2-hinglish-07`: missed date: 15 din mein
+- `dev2-hinglish-10`: wrong budget: 10 hazaar
 - `dev2-hinglish-11`: wrong scope: mehndi designs
 - `dev2-hinglish-13`: missed scope: online token system
 - `dev2-hinglish-15`: missed scope: WhatsApp pe order
@@ -64,10 +64,9 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-hinglish-23`: missed scope: catalogue
 - `dev2-hinglish-24`: missed date: 12 tareekh · wrong date: 5 tareekh
 - `dev2-hi-01`: missed scope: गिफ्ट बॉक्स ऑनलाइन ऑर्डर · wrong scope: वेबसाइट
-- `dev2-hi-03`: wrong scope: वेबसाइट
 - `dev2-hi-06`: missed scope: रोज़ का दूध बढ़ा या घटा सकें
 - `dev2-hi-09`: missed scope: हिंदी में
-- `dev2-hi-12`: missed budget: बारह हज़ार
+- `dev2-hi-12`: wrong budget: पंद्रह हज़ार
 - `dev2-hi-18`: missed scope: रसीद एसएमएस से
 - `dev2-hi-19`: missed scope: फ़ोन नंबर बड़ा करके
 - `dev2-hi-21`: missed scope: माप
@@ -76,7 +75,6 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `dev2-hi-25`: missed owner: तस्वीरें मेरा बेटा भेज देगा
 - `dev2-es-01`: wrong scope: una página
 - `dev2-es-05`: missed scope: ver el estado de su reparación
-- `dev2-es-10`: missed budget: 1.200
 - `dev2-es-12`: missed scope: mostrar el recorrido en un mapa; scope: avisar al dueño
 - `dev2-es-15`: missed date: en dos semanas; scope: landing
 - `dev2-es-16`: missed scope: menú con alérgenos
@@ -100,10 +98,10 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
 | en | 10 | 28 | 5 | 5 | 84.8% | 84.8% |
-| hinglish | 10 | 24 | 0 | 7 | 100.0% | 77.4% |
-| hi | 10 | 21 | 3 | 6 | 87.5% | 77.8% |
+| hinglish | 10 | 24 | 1 | 7 | 96.0% | 77.4% |
+| hi | 10 | 21 | 4 | 6 | 84.0% | 77.8% |
 | es | 10 | 29 | 3 | 2 | 90.6% | 93.5% |
-| all | 40 | 102 | 11 | 20 | 90.3% | 83.6% |
+| all | 40 | 102 | 13 | 20 | 88.7% | 83.6% |
 
 <details><summary>Every error</summary>
 
@@ -114,13 +112,13 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `held-en-08`: missed scope: log their workouts; scope: progress charts · wrong optional: thats phase two honestly
 - `held-hinglish-02`: missed scope: attendance mark ho jaye
 - `held-hinglish-05`: missed owner: photos bhi hum hi bhejenge
-- `held-hinglish-06`: missed exclude: chatbot bola tha na wo rehne do nahi chahiye
+- `held-hinglish-06`: missed exclude: chatbot bola tha na wo rehne do nahi chahiye · wrong budget: 50 hazaar
 - `held-hinglish-07`: missed scope: WhatsApp pe confirmation
 - `held-hinglish-08`: missed scope: filter ho colour wise; scope: payment UPI se; optional: wishlist agar possible ho toh baad mein
 - `held-hi-02`: missed scope: लोग ऑर्डर कर सकें
 - `held-hi-03`: wrong date: 10 मार्च तक; exclude: माफ़ कीजिए, 10 नहीं
 - `held-hi-06`: missed scope: संपर्क पेज; scope: सेवाओं की सूची; optional: आगे चलकर शायद हिंदी अंग्रेज़ी दोनों भाषा · wrong scope: ब्लॉग
-- `held-hi-08`: missed scope: साइट
+- `held-hi-08`: missed scope: साइट · wrong budget: बजट बीस हज़ार
 - `held-hi-09`: missed scope: वेबसाइट
 - `held-es-06`: missed exclude: lo del chat en vivo quítalo · wrong budget: 2000 euros
 - `held-es-07`: wrong scope: aplicación
@@ -139,14 +137,15 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
-| en | 10 | 28 | 3 | 9 | 90.3% | 75.7% |
+| en | 10 | 28 | 4 | 9 | 87.5% | 75.7% |
 | hinglish | 10 | 23 | 1 | 12 | 95.8% | 65.7% |
-| hi | 10 | 19 | 4 | 15 | 82.6% | 55.9% |
+| hi | 10 | 20 | 4 | 14 | 83.3% | 58.8% |
 | es | 10 | 25 | 2 | 10 | 92.6% | 71.4% |
-| all | 40 | 95 | 10 | 46 | 90.5% | 67.4% |
+| all | 40 | 96 | 11 | 45 | 89.7% | 68.1% |
 
 <details><summary>Every error</summary>
 
+- `held2-en-01`: wrong scope: pick a slot
 - `held2-en-03`: missed scope: class timings; scope: member check in with qr · wrong scope: trainer list
 - `held2-en-05`: missed optional: A blog would be nice someday · wrong budget: Budget was $1,200; scope: blog
 - `held2-en-06`: missed scope: menu with photos; owner: my nephew will click them
@@ -163,7 +162,7 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `held2-hi-02`: missed scope: होमवर्क दिखे; scope: फीस की जानकारी; scope: अटेंडेंस
 - `held2-hi-03`: missed scope: डॉक्टर का परिचय
 - `held2-hi-05`: missed scope: क्लास का टाइम टेबल; scope: मेंबरशिप के प्लान
-- `held2-hi-06`: missed budget: 50,000 रुपये · wrong budget: 40,000 रुपये
+- `held2-hi-06`: wrong budget: 40,000 रुपये
 - `held2-hi-07`: missed exclude: होम डिलीवरी का कोई ऑप्शन नहीं रखना; date: तीन हफ्ते में
 - `held2-hi-08`: wrong optional: कुछ बढ़िया सा बना दीजिए जो अच्छा लगे, जल्दी हो तो अच्छा है, पैसों की बात बाद में कर लेंगे
 - `held2-hi-09`: missed scope: वेबसाइट चाहिए; scope: गैलरी; scope: संपर्क फ़ॉर्म
@@ -187,10 +186,10 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 | Language | Cases | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|
 | en | 15 | 15 | 5 | 13 | 75.0% | 53.6% |
-| hinglish | 15 | 14 | 5 | 15 | 73.7% | 48.3% |
-| hi | 15 | 11 | 3 | 12 | 78.6% | 47.8% |
+| hinglish | 15 | 15 | 6 | 14 | 71.4% | 51.7% |
+| hi | 15 | 12 | 3 | 11 | 80.0% | 52.2% |
 | es | 15 | 10 | 5 | 12 | 66.7% | 45.5% |
-| all | 60 | 50 | 18 | 52 | 73.5% | 49.0% |
+| all | 60 | 52 | 19 | 50 | 73.2% | 51.0% |
 
 <details><summary>Every error</summary>
 
@@ -208,18 +207,18 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `h3-en-15`: missed date: monday is fine · wrong date: by friday
 - `h3-hinglish-01`: missed scope: pause bhi kar sakein
 - `h3-hinglish-02`: missed exclude: online payment mat daalna · wrong scope: payment
-- `h3-hinglish-03`: missed budget: 12 hazaar
+- `h3-hinglish-03`: missed budget: 12 hazaar · wrong budget: 15 hazaar
 - `h3-hinglish-04`: missed scope: invitation video; date: 10 din ke andar
 - `h3-hinglish-05`: missed scope: fees ka structure
 - `h3-hinglish-08`: wrong exclude: Kal aapka phone nahi laga
 - `h3-hinglish-09`: missed revisions: Changes do baar
 - `h3-hinglish-10`: wrong scope: chatbot; exclude: rehne do
 - `h3-hinglish-11`: missed scope: logo
-- `h3-hinglish-13`: missed date: Diwali se pehle; scope: pre-order lena hai online
+- `h3-hinglish-13`: missed scope: pre-order lena hai online
 - `h3-hinglish-14`: missed owner: content meri wife degi; scope: QR code wala digital menu; budget: 4k
 - `h3-hinglish-15`: missed date: ek mahina; scope: property listing wali site · wrong exclude: actually ek mahina le lo koi jaldi nahi
 - `h3-hi-01`: missed scope: समय बुक हो सके
-- `h3-hi-02`: missed budget: आठ हज़ार रुपये · wrong exclude: पूरे काम के आठ हज़ार रुपये दूँगा, इससे ऊपर मत सोचिए
+- `h3-hi-02`: missed budget: आठ हज़ार रुपये
 - `h3-hi-03`: missed scope: बच्चों की हाज़िरी; scope: होमवर्क दिखे
 - `h3-hi-04`: wrong exclude: मंदिर ट्रस्ट की है, अच्छा नहीं लगता
 - `h3-hi-05`: missed date: बीस तक
@@ -228,7 +227,7 @@ A prediction counts as correct when its kind (scope, exclude, optional, date, bu
 - `h3-hi-09`: missed revisions: तय रहा तीन बार
 - `h3-hi-10`: missed scope: पता नक्शे के साथ · wrong exclude: पहले गाना लगवाने को कहा था वेबसाइट खुलते ही, वो रहने दीजिए
 - `h3-hi-12`: missed scope: खुद बदल सकूँ
-- `h3-hi-14`: missed budget: सात सौ रुपये
+- `h3-hi-14`: wrong budget: पाँच सौ
 - `h3-hi-15`: missed optional: छोटा वीडियो भी बनवा लेंगे
 - `h3-es-01`: missed scope: reservar cita desde el móvil · wrong exclude: quiero que las clientas puedan reservar cita desde el móvil, que el teléfono no para de sonar
 - `h3-es-02`: missed scope: mapas para que sepan llegar
