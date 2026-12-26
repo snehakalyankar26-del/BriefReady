@@ -15,7 +15,7 @@
 | Legal e-signature ambiguity | Honest recorded **Client acknowledgement** with explicit non-e-signature notice | App has no client identity verification |
 | Measure AI vs. offline rules | Offline rules measured on `304` cases; AI benchmark marked **Not run** | No `GEMINI_API_KEY` available during evaluation |
 | Expected high recall across languages | `48%–67%` recall (`73%–91%` precision) reported openly on unseen sets | Fixed pattern rules miss unseen phrasing; compensated by **Add a point the review missed** |
-| Netlify-only deploy config | Added `render.yaml` & `package.json` `engines` alongside `netlify.toml` | Netlify account Free credits hit `403 Forbidden`; Render Web Service configured as alternate host |
+| Netlify-only deploy | Deployed live on Render (`https://briefready-oghr.onrender.com`, `render.yaml`, Node `22`) | Netlify Free credits were exhausted (`403 Forbidden`); Render Web Service hosts the Round 3 build live |
 
 ## Self-Score (Out of 100)
 
@@ -24,14 +24,14 @@ Estimated strictly against observed code and verified test runs.
 | Rubric Area | Max | Score | Evidence | Why Not Full Marks |
 |---|---|---|---|---|
 | **Three improvements** | 30 | **25** | All 3 built and covered by unit + E2E tests across 4 languages and labelled/unseen benchmarks | Unseen rule recall is `48%–67%`; live AI accuracy unmeasured without API key |
-| **End-to-end reliability** | 25 | **21** | `17/17` Playwright E2E tests pass on production build (including offline reload, circular deps, bad inputs, reload persistence) | Not yet verified live on Render/Netlify Blobs; Chromium-only testing |
+| **End-to-end reliability** | 25 | **21** | `17/17` Playwright E2E tests pass on production build plus live Render smoke test (`200 OK` including `/approve/[id]`) | Chromium-only testing; Render `/tmp` approval fallback resets on container restart |
 | **Technical implementation** | 20 | **17** | Substring quote verifier, downgrade-only AI check, strict TS + Zod boundaries, no client key exposure, SHA-256 owner key | Pattern rules have finite vocabulary; rate limit & Render `/tmp` approval fallback are ephemeral in-memory/temp |
 | **Usability and practicality** | 15 | **11** | One-click Judge demo, presets, `360px` responsive layout, icon+color+text badges | No user study with external freelancers yet; 6 stages to learn; English UI chrome only |
 | **Documentation and testing** | 10 | **9** | Complete deliverables suite, technical architecture, testing log, and error-transparent benchmarks | AI-generated non-English test cases not yet audited by native speakers |
 | **Total** | **100** | **83** | — | — |
 
 ## Biggest Remaining Gaps
-1. Complete deployment on Render (`render.yaml` / `prj-dcn8alqvcj2c73ctqd50`) or replenish Netlify credits and verify `/api/approvals` live.
+1. Replace ephemeral Render `/tmp/briefready-approvals` storage with a persistent database (e.g. Render PostgreSQL).
 2. Benchmark live Gemini extraction with a configured `GEMINI_API_KEY`.
 3. Have native Hindi and Spanish speakers audit the unseen benchmark cases and expand phrasing coverage.
 4. Run live usability testing with 2–3 real freelancers.

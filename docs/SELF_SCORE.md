@@ -26,14 +26,14 @@ Judged by the builder against its own tests, so treat it as an estimate.
 | Area | Evidence | Why not full marks |
 |---|---|---|
 | Improvements, 25 | All three built; unit and browser tests; 4 languages with labelled tuning and unseen cases | Unseen recall is 48% to 67%; AI never measured |
-| Reliability, 21 | 17 browser tests on a production build; offline reload; bad input | Not deployed; Chromium only; shared links untested live |
+| Reliability, 21 | 17 browser tests on a production build + live Render smoke test (`https://briefready-oghr.onrender.com`); offline reload; bad input | Chromium only; Render `/tmp` shared links reset on container restart |
 | Technical, 17 | Quotes re-verified; strict types; downgrade-only AI check; no key in the client | Pattern rules; in-memory rate limit; local storage only |
 | Usability, 11 | One-click demo; 360px layout; labels as well as colour | No user testing; six stages to learn; English interface |
 | Documentation and testing, 9 | README, technical notes, testing notes, benchmark with every error | Labels not checked by native speakers |
 
 ## Biggest remaining gaps
 
-1. Deploy to Netlify and test the shared approval link there.
+1. Replace Render `/tmp` approval storage with a persistent database.
 2. Run the AI benchmark with a real key.
 3. Have a Hindi speaker and a Spanish speaker check the cases and add more phrasing.
 4. Try the flow with two or three real freelancers.

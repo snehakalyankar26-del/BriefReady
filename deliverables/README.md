@@ -4,11 +4,9 @@ This folder collects every document required for **Round 3 — The Final Round**
 
 ## Submission Links & Deployment Status
 
+- **Live App (Render):** [https://briefready-oghr.onrender.com](https://briefready-oghr.onrender.com)
+  - *Status:* Live and verified via Playwright Chromium against the production Render Node Web Service (`render.yaml`, `NODE_VERSION=22`), including Steps 1–6 and live `/api/approvals` → `/approve/[id]` sharing (`200 OK`).
 - **Source-code repository:** [https://github.com/snehakalyankar26-del/BriefReady](https://github.com/snehakalyankar26-del/BriefReady)
-- **Render deployment target (configured in `render.yaml`):** [Render Project `prj-dcn8alqvcj2c73ctqd50`](https://dashboard.render.com/project/prj-dcn8alqvcj2c73ctqd50)
-  - *Status:* Blueprint and Node engine configuration (`render.yaml`, `"engines": { "node": ">=20.9.0" }` in `package.json`) are committed for Render Free Web Service deployment (`npm install && npm run build` → `npm run start`, `NODE_VERSION=22`, `GEMINI_MODEL=gemini-3.8-flash`). Creating/linking the Web Service in the Render dashboard produces the live `https://<service>.onrender.com` URL; no `.onrender.com` URL is fabricated before deployment completes.
-- **Earlier Netlify Round 2 URL (frozen):** [https://briefready-review-app.netlify.app](https://briefready-review-app.netlify.app)
-  - *Status:* Serving the `2026-12-21` Round 2 deploy (`6b2916bd12f3ac14b14995a6`). CLI deploys (`netlify deploy --prod --no-build`) of the Round 3 code are currently blocked by Netlify billing (`403 Forbidden`: `"Account credit usage exceeded - new deploys are blocked until credits are added"`).
 - **Local verified production build:** `npm install && npm run build && npm run start` → `http://localhost:3000`.
 
 ## Deliverables Index

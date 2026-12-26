@@ -4,9 +4,9 @@ Derived directly from the verified gaps and limits in [04-TESTING_DETAILS.md](04
 
 ## Phase 1 — Live Deployment, Persistent Approvals & Live AI Benchmarking (Immediate)
 
-1. **Complete Render Web Service & Durable Approval Storage**
-   - Deploy `render.yaml` on Render ([project `prj-dcn8alqvcj2c73ctqd50`](https://dashboard.render.com/project/prj-dcn8alqvcj2c73ctqd50)) or resolve Netlify billing credits on `briefready-review-app`.
-   - Replace the single-node `/tmp/briefready-approvals` fallback in `src/lib/approval-store.ts` with a persistent database (e.g. Render PostgreSQL) so shared `/approve/[id]` links and `approvalOwnerKey` hashes survive container restarts and horizontal scaling.
+1. **Durable Database for Shared Approval Links on Render**
+   - Live on [`https://briefready-oghr.onrender.com`](https://briefready-oghr.onrender.com), shared `/approve/[id]` records currently fall back to `/tmp/briefready-approvals` + in-memory cache (`src/lib/approval-store.ts`).
+   - Replace that ephemeral storage with a persistent database (e.g. Render PostgreSQL) so approval records and `approvalOwnerKey` hashes survive container restarts and horizontal scaling.
 2. **Distributed Rate Limiting**
    - Move `src/lib/rate-limit.ts` from in-memory sliding windows to shared Redis/KV backing so limits hold across serverless cold starts and multi-instance workers.
 3. **Live Gemini Benchmark Evaluation**

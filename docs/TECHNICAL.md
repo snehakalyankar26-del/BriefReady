@@ -46,5 +46,5 @@ Production only. Network-first for pages, cache-first for hashed assets, `/api/`
 - Request bodies are validated; pasted text is not logged; rate limit 30 requests a minute per IP (in memory, resets on cold start).
 
 ## Deploy (Render & Netlify)
-- **Render (`render.yaml`):** Configured as a Free Node Web Service (`npm install && npm run build` → `npm run start`, `NODE_VERSION=22`, `GEMINI_MODEL=gemini-3.8-flash`) targeting Render project `prj-dcn8alqvcj2c73ctqd50`. Shared approval links fall back from Netlify Blobs to `/tmp/briefready-approvals` + in-memory cache (`approval-store.ts`). **Not yet deployed or tested live on Render.**
-- **Netlify (`netlify.toml`):** Builds with `npm run build` on Node 22 with `@netlify/plugin-nextjs`. Set `GEMINI_API_KEY` in the site's environment for AI mode. **This branch has not been deployed on Netlify** (CLI deploy currently returns `403 Forbidden: Account credit usage exceeded`).
+- **Render (`render.yaml` — Live at [`https://briefready-oghr.onrender.com`](https://briefready-oghr.onrender.com)):** Deployed as a Free Node Web Service (`npm install && npm run build` → `npm run start`, `NODE_VERSION=22`, `GEMINI_MODEL=gemini-3.8-flash`). Shared approval links fall back from Netlify Blobs to `/tmp/briefready-approvals` + in-memory cache (`approval-store.ts`), which resets on container restarts.
+- **Netlify (`netlify.toml`):** Configured for Node 22 with `@netlify/plugin-nextjs` and `@netlify/blobs`, not updated for Round 3 due to Free plan credit limits.

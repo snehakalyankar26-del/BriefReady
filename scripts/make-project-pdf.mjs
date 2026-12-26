@@ -75,7 +75,8 @@ table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:9pt}th,td{borde
 tr,figure,li{break-inside:avoid}img{max-width:100%;max-height:330pt;border:1px solid #d6d3d1}figure{margin:8pt 0}figcaption{font-size:9pt;color:#57534e}
 </style>
 <h1>BriefReady</h1>
-<p>Evidence-backed project brief review. Project document for the 72-hour hackathon final, ${new Date().toISOString().slice(0, 10)}.</p>
+<p>Evidence-backed project brief review. Project document for the 72-hour hackathon final, ${new Date().toISOString().slice(0, 10)}.<br>
+<strong>Live App:</strong> https://briefready-oghr.onrender.com &nbsp;|&nbsp; <strong>GitHub:</strong> https://github.com/snehakalyankar26-del/BriefReady</p>
 <p><strong>Problem.</strong> Client requests arrive as messy chat messages. Freelancers guess the missing parts and disagree with the client later. BriefReady separates what the client actually said from what is unclear or missing, and keeps each confirmed point tied to the client's words.</p>
 ${toHtml(read("docs/IMPROVEMENTS.md"))}
 <h2>Screens</h2>

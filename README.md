@@ -2,8 +2,7 @@
 
 **BriefReady** turns unstructured client messages (English, Hinglish, Hindi, Spanish) into evidence-backed project briefs, side-by-side change comparisons, milestone plans, and acknowledged records — without guessing or presenting unverified assumptions as facts.
 
-**Live App (Round 2 Netlify — frozen due to credit limit):** [https://briefready-review-app.netlify.app](https://briefready-review-app.netlify.app)  
-**Render Deploy Target (configured via [`render.yaml`](render.yaml)):** [Render Project `prj-dcn8alqvcj2c73ctqd50`](https://dashboard.render.com/project/prj-dcn8alqvcj2c73ctqd50) *(pending dashboard deployment link)*  
+**Live App:** [https://briefready-oghr.onrender.com](https://briefready-oghr.onrender.com)  
 **Round 3 Deliverables Folder:** [`deliverables/`](deliverables/README.md)
 
 ---

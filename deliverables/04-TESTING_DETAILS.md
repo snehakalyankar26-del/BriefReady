@@ -10,6 +10,7 @@ Verified against the current repository state (`HEAD`) on Windows (`Node.js v24.
 | Lint | `npm run lint` (`eslint`) | **Pass** (0 errors) | Next.js Core Web Vitals + TypeScript rules |
 | Unit tests | `npm test` (`vitest run`) | **Pass** (`15` files, `71/71` tests) | Covers rule engine, multilingual EN/Hinglish/HI/ES, quote verifier, AI mock fallback/downgrade, contradictions, ask-first ranking, reply diff, compare, planner/cycles, approvals, PDF export, versions, schemas |
 | End-to-End & Accessibility | `npm run test:e2e` (`playwright test`) | **Pass** (`17/17` tests) | Chromium against live production build; covers 6-step judge flow, `360px` mobile layout, offline service-worker reload + Hindi, zero network in Rules-only mode, circular dependencies, missed points, approval links, change requests, reload persistence, and contrast/label/unique-id checks on all 6 screens |
+| Live Render Smoke Check | Playwright Chromium vs. `https://briefready-oghr.onrender.com` | **Pass** (`200 OK`) | Verified home load (`200`), Judge demo → Review, Compare (`4` diffs), Plan & Sign-off lock, and live `/api/approvals` → `/approve/[id]` (`200 OK`) |
 | Benchmark runner | `npm run benchmark` | **Pass** (`1` file, `304` cases total) | Scores offline rule extraction across 5 datasets (`dev`, `dev2`, `heldout`, `heldout2`, `heldout3`) |
 
 ## Multilingual Extraction Benchmark (`npm run benchmark`)
@@ -62,6 +63,6 @@ Full per-case error logs are preserved transparently in [`../docs/BENCHMARK.md`]
   - Sign-off locks an acknowledgement record in browser storage; it is not identity-verified and not a legal e-signature.
   - App chrome/labels are English only (`Ready to work offline`, etc.).
 - **Not tested:**
-  - Live deployment & shared `/api/approvals` persistence on Render (`/tmp`) or Netlify Blobs (`@netlify/blobs`).
+  - Container-restart durability of Render `/tmp/briefready-approvals` shared links (ephemeral disk resets when a Render instance restarts).
   - Live Gemini (`gemini-3.8-flash`) responses and AI-vs-rules comparison numbers.
   - Firefox, WebKit/Safari, real mobile handsets, screen readers, and live user studies with freelancers.

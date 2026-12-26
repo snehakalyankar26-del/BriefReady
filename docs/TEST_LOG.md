@@ -11,6 +11,7 @@ Last verified on 26 December 2026 (Windows, Node.js v24.14.0), against a product
 | Type check and lint | No errors |
 | Accessibility checks at 360px (contrast, control names, duplicate ids) | Pass on all six screens |
 | Demo script replayed step by step | Works, including reload while offline |
+| Live Render deployment (`https://briefready-oghr.onrender.com`) | Home + Review + Compare + Plan sign-off + `/approve/[id]` pass (`200 OK`) |
 
 The browser tests cover the full flow (paste, review, confirm, compare, plan, sign off, export), offline reload with Hindi, no text sent in rules-only mode, circular dependencies, a 360px phone and bad input.
 
@@ -54,7 +55,7 @@ The browser tests cover the full flow (paste, review, confirm, compare, plan, si
 
 ## Not tested
 
-- Deployment on Render (`render.yaml`) or Netlify, and live Netlify Blobs / Render `/tmp` shared approval persistence.
+- Container-restart persistence of Render `/tmp/briefready-approvals` shared links (ephemeral filesystem).
 - A live Gemini response.
 - Firefox, Safari and real phones.
 - Screen readers, a full accessibility audit, or any real users.
