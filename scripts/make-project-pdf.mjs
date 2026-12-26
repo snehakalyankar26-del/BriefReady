@@ -92,7 +92,13 @@ ${toHtml(read("docs/TEST_LOG.md"))}
 ${toHtml(read("docs/CHANGES_FROM_PLAN.md"))}
 ${toHtml(read("docs/SELF_SCORE.md"))}
 <h2>Team contributions</h2>
-<table><tr><th>Team member</th><th>Contribution</th></tr><tr><td>&nbsp;</td><td></td></tr><tr><td>&nbsp;</td><td></td></tr><tr><td>&nbsp;</td><td></td></tr></table>`;
+<table>
+<tr><th>Team member</th><th>Contribution</th></tr>
+<tr><td><strong>Sneha Kalyankar</strong></td><td>Team Lead &amp; Full-Stack Architecture — 6-step workflow, Next.js API routes (/api/analyze, /api/approvals, /approve/[id]), quote verification, deterministic brief template, Render deployment &amp; integration</td></tr>
+<tr><td><strong>Prasad Gadkari</strong></td><td>Comparison Engine, Milestone Planner &amp; Exports — Side-by-side comparison &amp; approval gate, version history &amp; change requests, milestone planner with DFS cycle validation, Latin/Unicode PDF exports &amp; JSON workspace backup</td></tr>
+<tr><td><strong>Siddhi Mutkule</strong></td><td>Multilingual Offline Rules, Reply Loop &amp; Benchmarking — EN/Hinglish/Hindi/Spanish offline rules &amp; lexicon, contradiction detection, Ask-First ranking, Reply Loop diffing, and 304-case extraction benchmark suite</td></tr>
+<tr><td><strong>Agast Kamble</strong></td><td>UI/UX, Accessibility, Offline PWA &amp; QA/Documentation — Responsive 360px screens &amp; Evidence Lock, offline service worker, Vitest &amp; Playwright E2E/accessibility suites, screenshots, and Round 3 deliverables/docs</td></tr>
+</table>`;
 
 const browser = await chromium.launch(
   process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}

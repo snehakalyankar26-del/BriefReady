@@ -38,9 +38,9 @@ All screenshots are stored in [`../docs/screenshots/`](../docs/screenshots/):
 
 ## Team Contributions
 
-*(Left blank intentionally for the team leader to fill in truthfully before submitting.)*
-
 | Team member | Role / Contribution |
 |---|---|
-|  |  |
-|  |  |
+| **Sneha Kalyankar** | Team Lead & Full-Stack Architecture — Core 6-step workflow (`BriefReadyApp.tsx`), Next.js API routes (`/api/analyze`, `/api/approvals`, `/approve/[id]`), quote verification (`quote-verifier.ts`), deterministic brief template (`brief-template.ts`), Render/Netlify deployment, and submission integration |
+| **Prasad Gadkari** | Comparison Engine, Milestone Planner & Exports — Side-by-side comparison & approval gate (`StageCompare.tsx`, `compare.ts`), version history & change requests (`versions.ts`), milestone planner with DFS dependency checks (`StagePlan.tsx`, `plan.ts`), and Latin/Unicode PDF exports & JSON workspace backup (`pdf-export.ts`, `plan-pdf.ts`, `storage.ts`) |
+| **Siddhi Mutkule** | Multilingual Offline Rules, Reply Loop & Benchmarking — English, Hinglish, Hindi (Devanagari), and Spanish offline extraction (`lexicon.ts`, `rule-engine.ts`, `requests.ts`), contradiction detection & Ask-First ranking (`contradictions.ts`, `ask-first.ts`), Reply Loop (`reply-diff.ts`), and `304`-case benchmark suite (`tests/benchmark/`) |
+| **Agast Kamble** | UI/UX, Accessibility, Offline PWA & QA/Documentation — Responsive `360px` UI screens & Evidence Lock (`StagePaste.tsx`, `StageReview.tsx`, `SourceQuoteViewer.tsx`, `StageBudgetTimeline.tsx`, `StageApproval.tsx`), service worker offline PWA (`public/sw.js`), Vitest + Playwright E2E/a11y test suites, screenshots, and Round 3 documentation (`deliverables/`, `docs/`) |
