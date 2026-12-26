@@ -2,7 +2,9 @@
 
 **BriefReady** turns unstructured client messages (English, Hinglish, Hindi, Spanish) into evidence-backed project briefs, side-by-side change comparisons, milestone plans, and acknowledged records — without guessing or presenting unverified assumptions as facts.
 
-**Live App:** [https://briefready-review-app.netlify.app](https://briefready-review-app.netlify.app)
+**Live App (Round 2 Netlify — frozen due to credit limit):** [https://briefready-review-app.netlify.app](https://briefready-review-app.netlify.app)  
+**Render Deploy Target (configured via [`render.yaml`](render.yaml)):** [Render Project `prj-dcn8alqvcj2c73ctqd50`](https://dashboard.render.com/project/prj-dcn8alqvcj2c73ctqd50) *(pending dashboard deployment link)*  
+**Round 3 Deliverables Folder:** [`deliverables/`](deliverables/README.md)
 
 ---
 
@@ -33,8 +35,19 @@
 ### Step 3 — Budget, timeline, clarifying questions & editable brief
 ![Budget and timeline stage](docs/screenshots/03-budget-and-timeline.png)
 
-### Step 4 — Shareable client approval, version history, change requests & PDF export
+### Step 4 — Side-by-side comparison (`Compare` & approval gate)
+![Side-by-side comparison stage](docs/screenshots/06-compare.png)
+
+### Step 5 — Milestone schedule builder & client acknowledgement
+![Milestone plan stage](docs/screenshots/07-plan.png)
+
+![Locked client acknowledgement and PDF export](docs/screenshots/08-plan-signoff.png)
+
+### Step 6 — Shareable client approval, version history, change requests & PDF export
 ![Client approval stage](docs/screenshots/04-client-approval.png)
+
+### Multilingual offline review (`Hindi` Devanagari + Evidence Lock)
+![Offline Hindi review stage](docs/screenshots/09-multilingual-hindi.png)
 
 ### Mobile view (390px responsive layout)
 ![Mobile review view](docs/screenshots/05-mobile-review.png)
@@ -109,7 +122,7 @@ npm run benchmark   # rewrites docs/BENCHMARK.md (AI runs only if GEMINI_API_KEY
 
 Current results, limits and known failures: [docs/TEST_LOG.md](docs/TEST_LOG.md). Benchmark: [docs/BENCHMARK.md](docs/BENCHMARK.md). Self-assessment: [docs/SELF_SCORE.md](docs/SELF_SCORE.md).
 
-More: [improvements](docs/IMPROVEMENTS.md) · [technical details](docs/TECHNICAL.md) · [changes from plan](docs/CHANGES_FROM_PLAN.md) · [demo script](docs/DEMO_SCRIPT.md) · [project PDF](docs/BriefReady_Project.pdf)
+More: [deliverables folder](deliverables/README.md) · [improvements](docs/IMPROVEMENTS.md) · [technical details](docs/TECHNICAL.md) · [roadmap](deliverables/05-PRODUCT_ROADMAP.md) · [changes from plan](docs/CHANGES_FROM_PLAN.md) · [demo script](docs/DEMO_SCRIPT.md) · [project PDF](docs/BriefReady_Project.pdf)
 
 ---
 

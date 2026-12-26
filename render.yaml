@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: briefready
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      # Optional: add GEMINI_API_KEY in Render Dashboard -> Environment for AI mode.
+      # Without it, BriefReady runs in offline/browser Rules-only mode automatically.

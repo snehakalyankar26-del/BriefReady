@@ -1,6 +1,6 @@
 # Testing notes
 
-Last run on 25 December 2026, on macOS, against a production build.
+Last verified on 26 December 2026 (Windows, Node.js v24.14.0), against a production build.
 
 ## Results
 
@@ -54,7 +54,7 @@ The browser tests cover the full flow (paste, review, confirm, compare, plan, si
 
 ## Not tested
 
-- Deployment on Netlify, and Netlify Blobs for shared approval links.
+- Deployment on Render (`render.yaml`) or Netlify, and live Netlify Blobs / Render `/tmp` shared approval persistence.
 - A live Gemini response.
-- Firefox, Safari and real phones. The browser used was Chromium build 1248, not the build pinned by the installed Playwright (1259).
+- Firefox, Safari and real phones.
 - Screen readers, a full accessibility audit, or any real users.

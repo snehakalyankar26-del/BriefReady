@@ -1,6 +1,6 @@
-// Builds docs/BriefReady_Project.pdf from the Markdown docs, using the browser
-// so that Hindi and Spanish text render correctly.
-import { readFileSync } from "node:fs";
+// Builds docs/BriefReady_Project.pdf and deliverables/BriefReady_Final_Product.pdf
+// from the Markdown docs, using Chromium so Hindi and Spanish text render cleanly.
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -80,9 +80,12 @@ tr,figure,li{break-inside:avoid}img{max-width:100%;max-height:330pt;border:1px s
 ${toHtml(read("docs/IMPROVEMENTS.md"))}
 <h2>Screens</h2>
 ${figure("02-review-requirements.png", "Review: each item with its source quote")}
+${figure("09-multilingual-hindi.png", "Multilingual offline review: Hindi (Devanagari) with Evidence Lock")}
 ${figure("06-compare.png", "Compare: a change request against the current brief")}
 ${figure("07-plan.png", "Plan: missing costs and dates stay marked")}
+${figure("08-plan-signoff.png", "Client acknowledgement: locked plan record and PDF download")}
 ${toHtml(read("docs/TECHNICAL.md"))}
+${toHtml(read("deliverables/05-PRODUCT_ROADMAP.md"))}
 ${toHtml(benchmark)}
 ${toHtml(read("docs/TEST_LOG.md"))}
 ${toHtml(read("docs/CHANGES_FROM_PLAN.md"))}
@@ -95,10 +98,13 @@ const browser = await chromium.launch(
 );
 const page = await browser.newPage();
 await page.setContent(html);
+const pdfPath = path.join(root, "docs/BriefReady_Project.pdf");
 await page.pdf({
-  path: path.join(root, "docs/BriefReady_Project.pdf"),
+  path: pdfPath,
   format: "A4",
   margin: { top: "16mm", bottom: "16mm", left: "15mm", right: "15mm" },
   printBackground: true,
 });
+mkdirSync(path.join(root, "deliverables"), { recursive: true });
+copyFileSync(pdfPath, path.join(root, "deliverables/BriefReady_Final_Product.pdf"));
 await browser.close();
